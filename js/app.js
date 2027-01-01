@@ -1,5 +1,6 @@
 import { KANJI } from './data.js';
 import { gradeStroke, scoreWriting, LEVELS } from './grader.js';
+import { buildIndex, search, toRomaji } from './search.js';
 import { dayNumber, newCard, review, level, buildQueue } from './srs.js';
 
 const BY = Object.fromEntries(KANJI.map((c) => [c.k, c]));
@@ -35,6 +36,7 @@ const logToday = () => (db.log[dayNumber()] ??= { n: 0, r: 0 });
 
 /* ---------- Mảnh giao diện ---------- */
 const I = {
+  search: 'M11 4a7 7 0 110 14 7 7 0 010-14zM20 20l-4-4',
   close: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6',
   sound: 'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11',
 };
@@ -70,15 +72,20 @@ function speak(text) {
 }
 const sayBtn = (w) => (voice ? `<button class="icon" data-say="${esc(w[1])}" aria-label="Nghe ${esc(w[1])}">${icon('sound')}</button>` : '');
 
+// Âm on (gốc Hán, hay gặp trong từ ghép) và âm kun (gốc Nhật), kèm romaji.
+const TAG = { on: 't-on', kun: 't-kun', riêng: 't-own' };
+const readings = (c) => `<dl class="yomi2">
+    <div><dt><i class="tag t-on">on</i></dt><dd><span lang="ja">${c.on}</span><small>${toRomaji(c.on)}</small></dd></div>
+    <div><dt><i class="tag t-kun">kun</i></dt><dd><span lang="ja">${c.kun}</span><small>${toRomaji(c.kun)}</small></dd></div></dl>`;
 function infoHTML(c) {
   const a = c.alike && BY[c.alike];
   return `<div class="info"><div id="anim">${animated(c)}</div><div>
       <p class="hv">${c.hv}</p><p class="mean">${c.mean}</p>
-      <p class="facts"><span class="soft">Âm Nhật</span> <span lang="ja">${c.kun}<br>${c.on}</span></p>
       <button class="link" id="replay" style="padding:0">Xem lại nét</button></div></div>
+    ${readings(c)}
     <p class="tip">${c.tip}</p>
     <ul class="words">${c.words.map((w) => `<li${voice ? '' : ' class="plain"'}><span class="w" lang="ja">${w[0]}</span>
-      <span>${w[2]}<small><span lang="ja">${w[1]}</span>${w[3] ? `, Hán Việt: ${w[3]}` : ''}</small></span>${sayBtn(w)}</li>`).join('')}</ul>
+      <span>${w[2]} <i class="tag ${TAG[w[4]]}">${w[4] === 'riêng' ? 'đọc riêng' : w[4]}</i><small><span lang="ja">${w[1]}</span>${w[3] ? `, Hán Việt: ${w[3]}` : ''}</small></span>${sayBtn(w)}</li>`).join('')}</ul>
     ${a ? `<div class="vs"><div class="box">${small(a)}</div><p>Dễ nhầm với <b>${a.hv}</b> (${a.mean}).</p></div>` : ''}`;
 }
 function bindInfo(c) {
@@ -120,11 +127,13 @@ function home() {
   </div></section>
   <section class="home wrap">
     <div class="row"><h2>${learned}/${ORDER.length} chữ</h2><span class="soft">Học ${active}/7 ngày qua</span></div>
+    <button class="finder" id="find">${icon('search')}<span>Tìm và chọn chữ để tập</span></button>
     <div class="tiles">${KANJI.map((c) => { const l = level(db.cards[c.k]); return `<button class="tile l${l}" data-k="${c.k}" aria-label="${c.k}, ${c.hv}, ${NAMES[l]}">${small(c)}</button>`; }).join('')}</div>
     <div class="key">${NAMES.map((t, i) => `<span><i class="l${i}"></i>${t}</span>`).join('')}</div>
     ${canSave ? '' : '<p class="tip" style="margin-top:16px">Trình duyệt này không cho lưu dữ liệu, nên tiến độ sẽ mất khi đóng trang.</p>'}
   </section>`);
   on('set', settings);
+  on('find', () => { T.y = 0; table(); });
   if (q.length) on('go', () => startLesson(q));
   else if (moreNew) on('more', () => startLesson(buildQueue(ORDER, db.cards, today, 5)));
   app.querySelectorAll('.tile').forEach((b) => { b.onclick = () => detail(BY[b.dataset.k]); });
@@ -200,6 +209,8 @@ function writer(el, c, mode, { onEnd, say }) {
   function end() {
     const q = scoreWriting({ strokes: total, misses, hints });
     if (mode === 'blank') g('model').innerHTML = paths(c);
+    const side = document.querySelector('.ask .word');
+    if (side) side.outerHTML = readings(c); // viết xong thì nhắc lại âm on, kun
     onEnd({ q, misses, hints });
   }
   aids();
@@ -259,7 +270,7 @@ function askRead(c) {
   on('quit', home);
   on('open', () => {
     document.getElementById('ans').innerHTML = `<p class="yomi" lang="ja">${w[1]}</p><p class="mean">${w[2]}</p>
-      <p class="soft">${c.k === w[0] ? '' : `<span lang="ja">${c.k}</span> là `}${c.hv}: ${c.mean}</p>`;
+      <p class="soft">${c.k === w[0] ? '' : `<span lang="ja">${c.k}</span> là `}${c.hv}: ${c.mean}</p>${readings(c)}`;
     document.getElementById('foot').innerHTML = '<button id="no">Chưa nhớ</button><button class="main" id="yes">Nhớ</button>';
     speak(w[1]);
     on('no', () => { grade(c, 'r', 0); next({ t: 'read', k: c.k }); });
@@ -365,18 +376,18 @@ function finish() {
 const topBar = (title) => `<div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><h2>${title}</h2></div>`;
 const inDays = (due) => { const d = due - dayNumber(); return d <= 0 ? 'hôm nay' : d === 1 ? 'ngày mai' : `sau ${d} ngày`; };
 
-function detail(c) {
+function detail(c, back = home) {
   const e = db.cards[c.k];
   show(`<div class="lesson wrap">${topBar(e ? 'Chữ đã học' : 'Chữ chưa học')}${infoHTML(c)}
     ${e ? `<p class="soft" style="margin-top:14px;font-size:15px">Ôn đọc ${inDays(e.r.due)}, ôn viết ${inDays(e.w.due)}.</p>` : ''}
     <div class="foot row"><button id="p-trace">Tô theo</button><button class="main" id="p-blank">Tự viết</button></div></div>`);
   bindInfo(c);
-  on('back', home);
-  on('p-trace', () => practice(c, 'trace'));
-  on('p-blank', () => practice(c, 'blank'));
+  on('back', back);
+  on('p-trace', () => practice(c, 'trace', back));
+  on('p-blank', () => practice(c, 'blank', back));
 }
 // Luyện tự do không làm thay đổi lịch ôn.
-function practice(c, mode, turn = 0) {
+function practice(c, mode, back, turn = 0) {
   writeScreen({
     top: topBar('Luyện tự do'), c, mode, turn,
     first: mode === 'trace' ? 'Tô theo nét mờ, bắt đầu từ chấm đỏ.' : `Viết chữ này, ${c.p.length} nét.`,
@@ -385,10 +396,94 @@ function practice(c, mode, turn = 0) {
       if (mode === 'blank' && q) praise(q);
       else sayer()(mode === 'trace' ? 'Tốt rồi.' : 'Chưa nhớ, thử viết lại nhé.');
       document.getElementById('foot').innerHTML = '<button class="main" id="same">Viết lại</button>';
-      on('same', () => practice(c, mode, turn + 1));
+      on('same', () => practice(c, mode, back, turn + 1));
     },
   });
-  on('back', () => detail(c));
+  on('back', () => detail(c, back));
+}
+
+/* ---------- Bảng chữ: tìm, xem âm on kun, chọn chữ để tập ---------- */
+const INDEX = buildIndex(KANJI);
+const T = { q: '', pick: new Set(), y: 0 }; // giữ lại khi vào xem chữ rồi quay ra
+
+function table() {
+  show(`<div class="table"><div class="sticky"><div class="wrap">${topBar('Bảng chữ')}
+      <div class="searchbox">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gaku, がく, học, 学" aria-label="Tìm chữ bằng romaji, kana, Hán Việt hoặc nghĩa">
+        <button class="icon" id="clear" aria-label="Xóa ô tìm">${icon('close')}</button></div>
+      <div class="row count"><span id="n" aria-live="polite"></span><button class="link" id="all"></button></div></div></div>
+    <ul class="list wrap" id="list"></ul>
+    <div class="pickbar" id="bar"><div class="wrap"><div class="row"><b id="picked"></b><button class="link" id="none">Bỏ chọn</button></div>
+      <div class="row"><button id="t-trace">Tô theo</button><button class="main" id="t-blank">Tự viết</button></div></div></div></div>`);
+  const $ = (id) => document.getElementById(id);
+  const input = $('q');
+  let found = [];
+  function picks() {
+    const n = T.pick.size;
+    $('bar').hidden = n === 0;
+    $('picked').textContent = `Đã chọn ${n} chữ`;
+    const allIn = found.length > 0 && found.every((c) => T.pick.has(c.k));
+    $('all').hidden = found.length === 0 || allIn;
+    $('all').textContent = `Chọn cả ${found.length} chữ`;
+    $('list').querySelectorAll('input').forEach((x) => { x.checked = T.pick.has(x.value); });
+  }
+  function draw() {
+    found = search(INDEX, T.q);
+    $('clear').hidden = !T.q;
+    $('n').textContent = T.q.trim() ? `${found.length} kết quả` : `${found.length} chữ`;
+    $('list').innerHTML = found.map((c) => {
+      const l = level(db.cards[c.k]);
+      return `<li><label class="check"><input type="checkbox" value="${c.k}" aria-label="Chọn chữ ${c.k}, ${c.hv}"></label>
+        <button class="entry" data-k="${c.k}"><span class="face l${l}" role="img" aria-label="${c.k}, ${NAMES[l]}">${small(c)}</span>
+        <span class="what"><b>${c.hv}</b> <span>${c.mean}</span>
+          <span class="r"><i class="tag t-on">on</i> <span lang="ja">${c.on}</span> <small>${toRomaji(c.on)}</small></span>
+          <span class="r"><i class="tag t-kun">kun</i> <span lang="ja">${c.kun}</span> <small>${toRomaji(c.kun)}</small></span></span></button></li>`;
+    }).join('') || `<li class="empty">Không thấy chữ nào. Thử gõ cách đọc (mizu, みず), âm Hán Việt (thủy) hoặc nghĩa (nước). Bản này mới có ${KANJI.length} chữ.</li>`;
+    picks();
+  }
+  input.value = T.q;
+  input.oninput = () => { T.q = input.value; draw(); scrollTo(0, 0); };
+  on('clear', () => { T.q = input.value = ''; draw(); input.focus(); });
+  on('all', () => { found.forEach((c) => T.pick.add(c.k)); picks(); });
+  on('none', () => { T.pick.clear(); picks(); });
+  $('list').onchange = (e) => { T.pick[e.target.checked ? 'add' : 'delete'](e.target.value); picks(); };
+  const leave = (fn) => { T.y = scrollY; fn(); };
+  $('list').onclick = (e) => {
+    const b = e.target.closest('.entry');
+    if (b) leave(() => detail(BY[b.dataset.k], table));
+  };
+  const go = (mode) => leave(() => drill(ORDER.filter((k) => T.pick.has(k)).map((k) => BY[k]), mode));
+  on('t-trace', () => go('trace'));
+  on('t-blank', () => go('blank'));
+  on('back', home);
+  draw();
+  scrollTo(0, T.y);
+}
+
+// Tập lần lượt các chữ đã chọn. Cũng như luyện tự do, không đổi lịch ôn.
+function drill(list, mode, i = 0, turn = 0) {
+  if (i >= list.length) {
+    show(`<div class="lesson wrap"><div class="done">${FLOWER}<h1>Đã tập ${list.length} chữ</h1><p class="chars" lang="ja">${list.map((c) => c.k).join(' ')}</p></div>
+      <div class="foot row"><button id="again">${mode === 'trace' ? 'Giờ tự viết' : 'Tập lại'}</button><button class="main" id="out">Về bảng chữ</button></div></div>`);
+    on('again', () => drill(list, 'blank', 0, turn + 1));
+    on('out', table);
+    return;
+  }
+  const c = list[i];
+  writeScreen({
+    top: `<div class="row top"><button class="icon" id="back" aria-label="Dừng, về bảng chữ">${icon('close')}</button><h2>Chữ ${i + 1}/${list.length}</h2></div>`,
+    c, mode, turn,
+    first: mode === 'trace' ? 'Tô theo nét mờ, bắt đầu từ chấm đỏ.' : `Viết chữ này, ${c.p.length} nét.`,
+    foot: '<button id="hint">Gợi ý nét tiếp</button>',
+    done: ({ q }) => {
+      if (mode === 'blank' && q) praise(q);
+      else sayer()(mode === 'trace' ? 'Tốt rồi.' : 'Chưa nhớ, thử viết lại nhé.');
+      const last = i === list.length - 1;
+      document.getElementById('foot').innerHTML = `<button id="same">Viết lại</button><button class="main" id="next">${last ? 'Xong' : 'Chữ tiếp'}</button>`;
+      on('same', () => drill(list, mode, i, turn + 1));
+      on('next', () => drill(list, mode, i + 1, turn));
+    },
+  });
+  on('back', table);
 }
 
 /* ---------- Cài đặt ---------- */

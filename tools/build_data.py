@@ -78,6 +78,7 @@ def main():
     known = {it["k"] for it in items}
     for it in items:
         assert all(it["k"] in w[0] for w in it["words"]), it["k"]
+        assert all(w[4] in ("on", "kun", "riêng") for w in it["words"]), it["k"]
         assert it.get("alike", it["k"]) in known, it["k"]
         it["d"] = re.findall(r'<path [^>]*\bd="([^"]+)"', svg(it["k"]))
         it["p"] = [resample(flatten(d), N) for d in it["d"]]

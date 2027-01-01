@@ -105,6 +105,27 @@ def run(p, w, h, scheme):
         pg.click(f'[data-k="{k}"]'); pg.click("#p-blank"); write(pg, k)
         assert "Hoàn hảo" in pg.inner_text("#say"), k
         pg.click("#back"); pg.click("#back")
+    # bảng chữ: tìm, chọn, tập lần lượt
+    pg.click("#find"); fits(pg); pg.wait_for_timeout(150); shot(pg, tag + "-12-bang")
+    assert pg.locator("#list li").count() == len(DATA) and pg.locator("#bar").is_hidden()
+    faces = lambda: pg.eval_on_selector_all(".entry", "b => b.map(x => x.dataset.k).join('')")
+    for q, k in (("gaku", "学"), ("みず", "水"), ("ヤマ", "山"), ("hoa", "火"), ("nước", "水")):
+        pg.fill("#q", q); assert faces()[0] == k, (q, faces())
+    pg.fill("#q", "sen"); shot(pg, tag + "-13-tim"); pg.check('#list input[value="先"]')
+    pg.click("#clear"); assert len(faces()) == len(DATA)
+    pg.check('#list input[value="一"]'); pg.check('#list input[value="川"]')
+    assert "3 chữ" in pg.inner_text("#picked"); shot(pg, tag + "-14-chon")
+    before = pg.evaluate("localStorage['kanji-tap-viet']")
+    pg.click('.entry[data-k="川"]'); pg.wait_for_timeout(1900); fits(pg); shot(pg, tag + "-15-onkun"); pg.click("#back")
+    assert "3 chữ" in pg.inner_text("#picked")
+    pg.click("#t-blank")
+    for k in "一川先":
+        write(pg, k); assert "セン" in pg.inner_text(".ask") or k == "一"
+        shot(pg, tag + "-16-tap"); pg.click("#next")
+    assert "Đã tập 3 chữ" in pg.inner_text("h1"); pg.click("#out")
+    assert pg.evaluate("localStorage['kanji-tap-viet']") == before, "tập tự do không được đổi lịch ôn"
+    pg.click("#none"); assert pg.locator("#bar").is_hidden()
+    pg.fill("#q", "qqq"); assert "Không thấy" in pg.inner_text("#list")
     assert not errs, errs
     br.close(); print("OK", tag)
 

@@ -111,6 +111,51 @@ svg{display:block}
 .ans .yomi{font-size:28px;font-weight:700}
 .ans .mean{font-size:20px}
 
+/* Âm on (chữ đỏ) và âm kun (nền vàng) */
+.tag{display:inline-block;min-width:34px;padding:0 6px;border-radius:5px;font-style:normal;font-weight:700;font-size:13px;line-height:20px;text-align:center;border:1.5px solid var(--red);color:var(--red)}
+.t-kun{border-color:var(--firm);background:var(--firm);color:var(--ink)}
+.t-own{border-color:var(--line);color:var(--soft)}
+.yomi2{margin:0;display:grid;gap:6px;text-align:left}
+.yomi2 div{display:flex;gap:10px;align-items:baseline}
+.yomi2 dt,.yomi2 dd{margin:0}
+.yomi2 dt{flex:none}
+.yomi2 dd{font-size:18px;line-height:1.35}
+.yomi2 small{margin-left:10px;font-size:14px;color:var(--soft)}
+.ask .yomi2{gap:2px;max-width:62%}
+.ask .yomi2 dd{font-size:15px}
+.ask .yomi2 small{display:none}
+.ans .yomi2{margin-top:14px}
+.info+.yomi2{margin-bottom:16px}
+
+/* Bảng chữ */
+.finder{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;color:var(--soft);font-weight:400;text-align:left}
+.sticky{position:sticky;top:0;z-index:2;background:var(--cover);padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}
+.sticky .top{margin:0 -12px 4px}
+.searchbox{position:relative;color:#1d1a22}
+.searchbox>svg{position:absolute;left:14px;top:12px;pointer-events:none}
+.searchbox input{width:100%;height:48px;padding:0 48px 0 48px;border:2px solid #1d1a22;border-radius:12px;background:#fff;color:#1d1a22;font:inherit;font-size:17px}
+.searchbox input::placeholder{color:#6b6573}
+.searchbox .icon{position:absolute;right:0;top:0}
+.count{justify-content:space-between;min-height:44px;font-size:15px}
+.row.count>button{flex:none;min-height:44px;padding:0;font-size:15px}
+.list{list-style:none;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:150px}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line)}
+.list .empty{display:block;padding:32px 0;color:var(--soft);border:0}
+.check{display:grid;align-items:center;align-self:stretch;cursor:pointer}
+.check input{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--soft);border-radius:7px;background:var(--page) center/18px no-repeat;cursor:pointer}
+.check input:checked{border-color:var(--red);background-color:var(--red);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.entry{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px 0;border:0;border-radius:0;background:none;font-weight:400;text-align:left}
+.face{position:relative;display:block;aspect-ratio:1;padding:7px;border:1.5px solid var(--line);border-radius:6px;color:var(--ink)}
+.face.l1,.face.l2,.face.l3{border-color:var(--firm)}
+.what>b{font-size:18px;font-weight:800}
+.what .r{display:block;margin-top:3px;line-height:1.4}
+.what small{font-size:14px;color:var(--soft)}
+.pickbar{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--page);border-top:2px solid var(--ink);padding:4px 0 max(12px,env(safe-area-inset-bottom))}
+.pickbar .row:first-child{justify-content:space-between}
+.row>button.link{flex:none}
+[hidden]{display:none!important}
+.chars{font-size:26px;line-height:1.5}
+
 /* Thông tin chữ */
 .info{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:18px;align-items:center;margin-bottom:16px}
 .info .hv{font-weight:800;font-size:30px;line-height:1.1}

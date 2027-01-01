@@ -2,12 +2,14 @@
 
 App cá nhân để tập viết tay và nhận mặt kanji cơ bản (N5, sau đó N4), giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản thử 0.1 có 30 chữ N5.
+Bản 0.2 có 30 chữ N5.
 
 ## App làm gì
 
 - **Học chữ mới qua 4 bước:** xem thứ tự nét, tô theo nét mờ, viết khi chỉ còn điểm đầu nét, tự viết từ trí nhớ.
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
+- **Bảng chữ:** xem tất cả chữ cùng âm on, âm kun và romaji; tick chọn nhiều chữ rồi tập viết lần lượt.
+- **Tìm chữ** bằng romaji (`gaku`, `juu`/`jū`/`ju`), hiragana, katakana, kanji, Hán Việt hoặc nghĩa, có dấu hay không dấu đều được.
 - **Hai lịch ôn riêng** cho nhận mặt và viết, giãn dần khi bạn nhớ tốt.
 - **Chạy offline** sau lần mở đầu tiên. Tiến độ nằm trong máy, có mã sao lưu ở phần Cài đặt.
 
@@ -30,7 +32,7 @@ Mở địa chỉ đó trên điện thoại rồi:
 
 ## Thêm chữ
 
-1. Thêm một dòng vào `tools/kanji_n5.json`. Mỗi từ ví dụ gồm: từ, cách đọc, nghĩa, âm Hán Việt (để trống nếu không cần).
+1. Thêm một dòng vào `tools/kanji_n5.json`. Mỗi từ ví dụ gồm: từ, cách đọc, nghĩa, âm Hán Việt (để trống nếu không cần), và chữ đang học được đọc theo âm nào (`on`, `kun`, hoặc `riêng` khi phải học cả từ, như 大人).
 2. Chạy `npm run data`. Nét viết được tự tải từ KanjiVG.
 3. Chạy `npm test`.
 
@@ -42,6 +44,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 |---|---|
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
+| `js/search.js` | Tìm chữ, đổi kana sang romaji |
 | `js/app.js` | Giao diện và buổi học |
 | `js/data.js` | Dữ liệu chữ, tạo tự động |
 | `sw.js` | Chạy offline |
