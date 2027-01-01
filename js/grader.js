@@ -94,6 +94,29 @@ function relativeLength(user, refs, i, drawn) {
 }
 
 /**
+ * Chữ nhiều nét có các nét song song sát nhau (言, 書). Nét vừa viết hợp với nét i,
+ * nhưng nếu nằm gần như trùng một nét khác thì người viết đang viết nét kia.
+ * Trừ trước độ lệch chung của cả chữ, để ai viết hơi cao hay thấp không bị bắt oan.
+ */
+function mistaken(user, refs, i, tol, drawn) {
+  let ox = 0, oy = 0, n = 0;
+  for (let j = 0; j < i; j++) {
+    if (!drawn[j]) continue;
+    const a = center(resample(drawn[j], refs[j].length)), b = center(refs[j]);
+    ox += a[0] - b[0]; oy += a[1] - b[1]; n++;
+  }
+  if (n) { ox /= n; oy /= n; }
+  const u = center(resample(user, refs[i].length));
+  const off = (k) => { const r = center(refs[k]); return Math.hypot(u[0] - ox - r[0], u[1] - oy - r[1]); };
+  const mine = off(i);
+  if (mine < 4) return -1;
+  for (let j = 0; j < refs.length; j++) {
+    if (j !== i && off(j) < 0.35 * mine && compare(user, refs[j], tol).ok) return j;
+  }
+  return -1;
+}
+
+/**
  * @param user  dãy điểm [[x, y], ...] người dùng vừa viết
  * @param refs  toàn bộ nét mẫu của chữ
  * @param i     nét đang cần viết (từ 0)
@@ -105,7 +128,12 @@ export function gradeStroke(user, refs, i, tol = LEVELS.normal, drawn = []) {
     return { ok: false, why: 'tap', msg: 'Nét quá ngắn, hãy kéo ngón tay.' };
   }
   const c = compare(user, refs[i], tol);
-  if (c.ok) return relativeLength(user, refs, i, drawn);
+  if (c.ok) {
+    const j = mistaken(user, refs, i, tol, drawn);
+    if (j > i) return { ok: false, why: 'order', msg: `Sai thứ tự: đây là nét ${j + 1}, cần viết nét ${i + 1} trước.` };
+    if (j >= 0) return { ok: false, why: 'order', msg: `Nét ${j + 1} viết rồi, giờ đến nét ${i + 1}.` };
+    return relativeLength(user, refs, i, drawn);
+  }
 
   for (let j = i + 1; j < refs.length; j++) {
     if (compare(user, refs[j], tol).ok) {

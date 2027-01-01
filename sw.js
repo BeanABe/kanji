@@ -1,6 +1,6 @@
 // Chạy offline: mở từ bộ nhớ đệm trước, đồng thời tải bản mới cho lần mở sau.
 // Đổi VERSION khi thêm hoặc bớt file.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const FONTS = [400, 700, 800].flatMap((w) => ['latin', 'vietnamese'].map((s) => `fonts/be-vietnam-pro-${s}-${w}-normal.woff2`));
 const FILES = ['./', 'css/app.css', 'js/app.js', 'js/data.js', 'js/grader.js', 'js/search.js', 'js/srs.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', ...FONTS];

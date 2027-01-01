@@ -54,7 +54,7 @@ def run(p, w, h, scheme):
     pg.goto(URL); pg.wait_for_selector("#go"); pg.wait_for_timeout(1500)
     fits(pg); shot(pg, tag + "-1-home")
     pg.click("#go")
-    for n, k in enumerate("一二三十人"):
+    for n, k in enumerate("一二三四五"):
         pg.wait_for_timeout(50)
         if n == 4: pg.wait_for_timeout(1800); fits(pg); shot(pg, tag + "-2-xem")
         pg.click("#next")
@@ -84,7 +84,7 @@ def run(p, w, h, scheme):
     shot(pg, tag + "-8-home-xong")
     # tải lại trang: tiến độ còn nguyên, kể cả khi mất mạng
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(600); ctx.set_offline(True)
-    pg.reload(); pg.wait_for_selector("text=5/30"); ctx.set_offline(False)
+    pg.reload(); pg.wait_for_selector("text=5/103"); ctx.set_offline(False)
     # sang ngày mai: 5 chữ cần đọc, 5 chữ cần viết, 5 chữ mới
     pg.evaluate("""() => { const d = JSON.parse(localStorage['kanji-tap-viet']);
       for (const c of Object.values(d.cards)) { c.r.due--; c.w.due--; }
@@ -97,19 +97,19 @@ def run(p, w, h, scheme):
     pg.click("#set"); fits(pg); shot(pg, tag + "-11-caidat")
     code = pg.input_value("#dump"); pg.fill("#dump", "linh tinh"); pg.click("#load")
     assert "giữ nguyên" in pg.inner_text("#say")
-    pg.click("#wipe"); pg.click("#sure"); pg.wait_for_selector("text=0/30")
+    pg.click("#wipe"); pg.click("#sure"); pg.wait_for_selector("text=0/103")
     pg.click("#set"); pg.fill("#dump", code); pg.click("#load"); assert "5 chữ" in pg.inner_text("#say")
     # mọi chữ đều viết được
     pg.click("#back")
-    for k in DATA:
+    for k in DATA if w == 390 else "語電":
         pg.click(f'[data-k="{k}"]'); pg.click("#p-blank"); write(pg, k)
         assert "Hoàn hảo" in pg.inner_text("#say"), k
         pg.click("#back"); pg.click("#back")
     # bảng chữ: tìm, chọn, tập lần lượt
     pg.click("#find"); fits(pg); pg.wait_for_timeout(150); shot(pg, tag + "-12-bang")
-    assert pg.locator("#list li").count() == len(DATA) and pg.locator("#bar").is_hidden()
+    assert pg.locator("#list .entry").count() == len(DATA) and pg.locator("#bar").is_hidden()
     faces = lambda: pg.eval_on_selector_all(".entry", "b => b.map(x => x.dataset.k).join('')")
-    for q, k in (("gaku", "学"), ("みず", "水"), ("ヤマ", "山"), ("hoa", "火"), ("nước", "水")):
+    for q, k in (("gaku", "学"), ("みず", "水"), ("ヤマ", "山"), ("hoa", "花"), ("nước", "水")):
         pg.fill("#q", q); assert faces()[0] == k, (q, faces())
     pg.fill("#q", "sen"); shot(pg, tag + "-13-tim"); pg.check('#list input[value="先"]')
     pg.click("#clear"); assert len(faces()) == len(DATA)

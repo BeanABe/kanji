@@ -42,6 +42,15 @@ test('nét viết tay hơi lệch vẫn được nhận', () => {
   assert.ok(bad / n < 0.02);
 });
 
+test('cả chữ viết lệch hoặc nhỏ hơn mẫu vẫn được nhận', () => {
+  const bad = [];
+  for (const c of KANJI) for (const [k, dx, dy] of [[0.85, 0, 0], [1.1, 0, 0], [1, 9, 0], [1, 0, 9], [1, -7, -7], [0.9, 5, 6]]) {
+    const all = c.p.map((s) => s.map(([x, y]) => [54.5 + (x - 54.5) * k + dx, 54.5 + (y - 54.5) * k + dy]));
+    all.forEach((s, i) => { const g = gradeStroke(s, c.p, i, 1, all); if (!g.ok) bad.push(`${c.k}${i + 1} ${k},${dx},${dy}: ${g.msg}`); });
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('viết ngược chiều bị bắt', () => {
   for (const c of KANJI) c.p.forEach((s, i) => {
     assert.equal(gradeStroke([...s].reverse(), c.p, i, 1.35).ok, false, c.k + (i + 1));

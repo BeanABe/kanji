@@ -2,7 +2,7 @@
 
 App cá nhân để tập viết tay và nhận mặt kanji cơ bản (N5, sau đó N4), giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.2 có 30 chữ N5.
+Bản 0.3 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
@@ -32,7 +32,7 @@ Mở địa chỉ đó trên điện thoại rồi:
 
 ## Thêm chữ
 
-1. Thêm một dòng vào `tools/kanji_n5.json`. Mỗi từ ví dụ gồm: từ, cách đọc, nghĩa, âm Hán Việt (để trống nếu không cần), và chữ đang học được đọc theo âm nào (`on`, `kun`, hoặc `riêng` khi phải học cả từ, như 大人).
+1. Thêm một dòng vào `tools/kanji_n5.json` (`g` là nhóm chủ đề, `kun` để trống nếu chữ không có âm kun thông dụng). Mỗi từ ví dụ gồm: từ, cách đọc, nghĩa, âm Hán Việt (để trống nếu không cần), và chữ đang học được đọc theo âm nào (`on`, `kun`, hoặc `riêng` khi phải học cả từ, như 大人).
 2. Chạy `npm run data`. Nét viết được tự tải từ KanjiVG.
 3. Chạy `npm test`.
 

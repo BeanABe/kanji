@@ -5,6 +5,7 @@ import { dayNumber, newCard, review, level, buildQueue } from './srs.js';
 
 const BY = Object.fromEntries(KANJI.map((c) => [c.k, c]));
 const ORDER = KANJI.map((c) => c.k);
+const GROUPS = [...new Set(KANJI.map((c) => c.g))];
 const KEY = 'kanji-tap-viet';
 const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
@@ -54,7 +55,7 @@ function numbers(c) {
   }).join('');
 }
 const animated = (c, nums = true) => `<div class="box">${svg(GUIDE + `<g class="k draw">${paths(c, 0, undefined, true)}</g>` + (nums ? numbers(c) : ''), `Thứ tự nét của chữ ${c.k}`)}</div>`;
-const small = (c) => svg(`<g class="k">${paths(c)}</g>`);
+const small = (c) => svg(`<g class="k${c.d.length > 9 ? ' dense' : ''}">${paths(c)}</g>`);
 
 // Giọng đọc có sẵn trong máy; không có giọng Nhật thì không hiện nút.
 let voice = null;
@@ -74,9 +75,10 @@ const sayBtn = (w) => (voice ? `<button class="icon" data-say="${esc(w[1])}" ari
 
 // Âm on (gốc Hán, hay gặp trong từ ghép) và âm kun (gốc Nhật), kèm romaji.
 const TAG = { on: 't-on', kun: 't-kun', riêng: 't-own' };
+const kun = (c) => (c.kun ? `<span lang="ja">${c.kun}</span> <small>${toRomaji(c.kun)}</small>` : '<small>không có</small>');
 const readings = (c) => `<dl class="yomi2">
     <div><dt><i class="tag t-on">on</i></dt><dd><span lang="ja">${c.on}</span><small>${toRomaji(c.on)}</small></dd></div>
-    <div><dt><i class="tag t-kun">kun</i></dt><dd><span lang="ja">${c.kun}</span><small>${toRomaji(c.kun)}</small></dd></div></dl>`;
+    <div><dt><i class="tag t-kun">kun</i></dt><dd>${kun(c)}</dd></div></dl>`;
 function infoHTML(c) {
   const a = c.alike && BY[c.alike];
   return `<div class="info"><div id="anim">${animated(c)}</div><div>
@@ -128,8 +130,9 @@ function home() {
   <section class="home wrap">
     <div class="row"><h2>${learned}/${ORDER.length} chữ</h2><span class="soft">Học ${active}/7 ngày qua</span></div>
     <button class="finder" id="find">${icon('search')}<span>Tìm và chọn chữ để tập</span></button>
-    <div class="tiles">${KANJI.map((c) => { const l = level(db.cards[c.k]); return `<button class="tile l${l}" data-k="${c.k}" aria-label="${c.k}, ${c.hv}, ${NAMES[l]}">${small(c)}</button>`; }).join('')}</div>
     <div class="key">${NAMES.map((t, i) => `<span><i class="l${i}"></i>${t}</span>`).join('')}</div>
+    ${GROUPS.map((g) => { const ks = KANJI.filter((c) => c.g === g); return `<h3><span>${g}</span><span class="soft">${ks.filter((c) => db.cards[c.k]).length}/${ks.length}</span></h3>
+    <div class="tiles">${ks.map((c) => { const l = level(db.cards[c.k]); return `<button class="tile l${l}" data-k="${c.k}" aria-label="${c.k}, ${c.hv}, ${NAMES[l]}">${small(c)}</button>`; }).join('')}</div>`; }).join('')}
     ${canSave ? '' : '<p class="tip" style="margin-top:16px">Trình duyệt này không cho lưu dữ liệu, nên tiến độ sẽ mất khi đóng trang.</p>'}
   </section>`);
   on('set', settings);
@@ -265,7 +268,7 @@ function askRead(c) {
   const big = [...w[0]].map((ch) => (ch === c.k ? `<em>${ch}</em>` : ch)).join('');
   show(`<div class="lesson wrap">${head()}
     <div class="read"><p class="soft">Đọc thế nào, nghĩa là gì?</p>
-      <p class="big${w[0].length > 2 ? ' w3' : ''}" lang="ja">${big}</p><div class="ans" id="ans"></div></div>
+      <p class="big${w[0].length > 4 ? ' w5' : w[0].length > 2 ? ' w3' : ''}" lang="ja">${big}</p><div class="ans" id="ans"></div></div>
     <div class="foot row" id="foot"><button class="main" id="open">Xem đáp án</button></div></div>`);
   on('quit', home);
   on('open', () => {
@@ -430,13 +433,14 @@ function table() {
     found = search(INDEX, T.q);
     $('clear').hidden = !T.q;
     $('n').textContent = T.q.trim() ? `${found.length} kết quả` : `${found.length} chữ`;
-    $('list').innerHTML = found.map((c) => {
+    $('list').innerHTML = found.map((c, i) => {
       const l = level(db.cards[c.k]);
-      return `<li><label class="check"><input type="checkbox" value="${c.k}" aria-label="Chọn chữ ${c.k}, ${c.hv}"></label>
+      const title = !T.q.trim() && c.g !== found[i - 1]?.g ? `<li class="gh"><h3>${c.g}</h3></li>` : '';
+      return `${title}<li><label class="check"><input type="checkbox" value="${c.k}" aria-label="Chọn chữ ${c.k}, ${c.hv}"></label>
         <button class="entry" data-k="${c.k}"><span class="face l${l}" role="img" aria-label="${c.k}, ${NAMES[l]}">${small(c)}</span>
         <span class="what"><b>${c.hv}</b> <span>${c.mean}</span>
           <span class="r"><i class="tag t-on">on</i> <span lang="ja">${c.on}</span> <small>${toRomaji(c.on)}</small></span>
-          <span class="r"><i class="tag t-kun">kun</i> <span lang="ja">${c.kun}</span> <small>${toRomaji(c.kun)}</small></span></span></button></li>`;
+          <span class="r"><i class="tag t-kun">kun</i> ${kun(c)}</span></span></button></li>`;
     }).join('') || `<li class="empty">Không thấy chữ nào. Thử gõ cách đọc (mizu, みず), âm Hán Việt (thủy) hoặc nghĩa (nước). Bản này mới có ${KANJI.length} chữ.</li>`;
     picks();
   }

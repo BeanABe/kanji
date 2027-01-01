@@ -25,8 +25,7 @@ export function toRomaji(kana) {
       r = /^(shi|chi|ji)$/.test(r) ? r.slice(0, -1) + y : r.slice(0, -1) + 'y' + y;
       i++;
     }
-    if (dbl && /^[a-z]/.test(r)) r = r[0] + r;
-    dbl = false;
+    if (/^[a-z]/.test(r)) { if (dbl) r = r[0] + r; dbl = false; } // よっ(つ) → yo(ttsu)
     out += r;
   }
   return out;
@@ -104,6 +103,8 @@ export function search(index, raw) {
     if (v) {
       for (const t of e.hv) up([0, 0, 75, 95][textHit(t, v, norm)]);
       up([0, 50, 65, 90][textHit(e.mean, v, norm)]);
+      // gõ "hoa" thì 花 (Hoa) đứng trước 火 (Hỏa)
+      if ([...e.hv, e.mean].some((t) => t.toLowerCase().normalize('NFC') === q.toLowerCase().normalize('NFC'))) up(98);
       if (v.length > 1) for (const t of e.wordMean) up([0, 20, 30, 45][textHit(t, v, norm)]);
     }
     if (s) scored.push([s, e.c]);
