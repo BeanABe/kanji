@@ -14,7 +14,7 @@ export const accent = (w, r) => PITCH[`${w}|${r}`] ?? extra.get(`${w}|${toHiraga
 /** Khoảng âm đọc cao [từ, đến), tính theo âm. */
 export const high = (n, a) => (a === 1 ? [0, 1] : n < 2 ? [0, 0] : [1, a || n]);
 
-/** Tải số liệu cho từ ngoài danh sách của app (Sổ từ, ảnh chụp); trả về true nếu có thêm từ mới. Mất mạng thì thôi, không tô. */
+/** Tải số liệu cho từ ngoài danh sách của app (từ trong Sổ từ); trả về true nếu có thêm từ mới. Mất mạng thì thôi, không tô. */
 export async function load(words) {
   const had = extra.size;
   await Promise.all(words.filter(([w, r]) => w && accent(w, r) === undefined).map(async ([w, r]) => {

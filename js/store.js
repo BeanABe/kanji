@@ -72,19 +72,14 @@ async function del(id) {
   tell();
 }
 
-/** Lưu các từ đã chọn cùng ảnh cắt. Từ đã có thì giữ ngày lưu và nghĩa người dùng đã sửa. */
-export async function save(scan, chosen) {
+/** Lưu từ. Từ đã có thì giữ ngày lưu, nghĩa người dùng đã sửa và ảnh kèm từ trước. */
+export async function save(chosen) {
   await ready;
   const at = Date.now();
-  let sid = '';
-  if (scan?.thumb) {
-    sid = scan.id ||= 's-' + at.toString(36);
-    if (!docs[sid]) await put(sid, { thumb: scan.thumb, text: scan.text, vi: scan.vi, at });
-  }
   for (const w of chosen) {
     const old = saved(w);
-    const { w: word, r, vi, hv, kanji, ex, sure } = w;
-    await put(wordId(w), { w: word, r, vi: old?.edited ? old.vi : vi, hv, kanji, ex, sure, edited: !!old?.edited, at: old?.at || at, scan: sid || old?.scan || '' });
+    const { w: word, r, vi, hv = '', kanji = [], ex = null } = w;
+    await put(wordId(w), { w: word, r, vi: old?.edited ? old.vi : vi, hv, kanji, ex, edited: !!old?.edited, at: old?.at || at, scan: old?.scan || '' });
   }
 }
 export const editMeaning = (w, vi) => { const { id, ...o } = saved(w); return put(wordId(w), { ...o, vi, edited: true }); };

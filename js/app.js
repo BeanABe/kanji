@@ -2,7 +2,9 @@ import { KANJI } from './data.js';
 import { gradeStroke, scoreWriting, LEVELS } from './grader.js';
 import { buildIndex, search, toRomaji, plain } from './search.js';
 import { placeNumbers, numberedWidth, numberScale, PAD } from './numbers.js';
-import { photoScreens } from './photo.js';
+import { bookScreens } from './book.js';
+import * as store from './store.js';
+import { LOGO } from './logo.js';
 import { trackScreens } from './tracks.js';
 import { talkScreens } from './talk.js';
 import { boldJa, romajiWord } from './text.js';
@@ -52,7 +54,6 @@ const logToday = () => (db.log[dayNumber()] ??= { n: 0, r: 0 });
 /* ---------- Mảnh giao diện ---------- */
 const I = {
   search: 'M11 4a7 7 0 110 14 7 7 0 010-14zM20 20l-4-4',
-  cam: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 110 7 3.5 3.5 0 010-7z', pic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', book: 'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h12',
   close: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6',
   star: 'M12 3.5l2.6 5.4 5.9.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z', big: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
@@ -122,7 +123,7 @@ function infoHTML(c) {
 function bindInfo(c) {
   document.getElementById('replay').onclick = () => { document.getElementById('anim').innerHTML = animated(c); };
 }
-const TABS = [['home', 'Hôm nay', 'home'], ['table', 'Tra cứu', 'search'], ['photo', 'Chụp', 'cam'], ['book', 'Sổ từ', 'book']];
+const TABS = [['home', 'Hôm nay', 'home'], ['table', 'Tra cứu', 'search'], ['book', 'Sổ từ', 'book']];
 // Thanh bốn mục có ở mọi màn hình. tab: tên mục khi mở trang gốc của mục đó;
 // không truyền thì là màn hình con (xem chữ, viết, học...) và vẫn thuộc mục đang mở.
 let cur = 'home', root = true, turn = 0;
@@ -140,16 +141,10 @@ function show(html, tab) {
 }
 // Màu của màn hình đi theo tuyến đang học: kanji, vocab hoặc grammar.
 const line = (t) => { document.body.dataset.line = t; };
-// Việc chạy ngầm (đọc ảnh, lưu từ) xem lại số này để không chen ngang khi người dùng đã sang chỗ khác.
+// Việc chạy ngầm (tải nét viết, lưu từ) xem lại số này để không chen ngang khi người dùng đã sang chỗ khác.
 const stamp = () => turn;
 function openTab(t) {
-  if (t === cur && root) { Y[t] = 0; if (t !== 'photo') return scrollTo(0, 0); }
-  if (t === 'photo') {
-    if (t === cur) return P.capture();
-    if (root) Y[cur] = scrollY;
-    cur = t; root = false; // màn hình đang dở mở lại thuộc về mục Chụp
-    return P.resume();
-  }
+  if (t === cur && root) { Y[t] = 0; return scrollTo(0, 0); }
   ({ home, table, book: P.book })[t]();
 }
 // Chạm đúp: cú chạm thứ hai không được ăn vào nút vừa hiện ra ở cùng chỗ (Lật thẻ → Nhớ).
@@ -164,6 +159,12 @@ const on = (id, fn) => { document.getElementById(id).onclick = fn; };
 app.addEventListener('click', (e) => {
   const b = e.target.closest('[data-say]');
   if (b) speak(b.dataset.say);
+  const k = e.target.closest('[data-keep]');
+  if (k) {
+    const [w, r, vi] = JSON.parse(k.dataset.keep), had = store.saved({ w, r });
+    k.setAttribute('aria-pressed', !had);
+    (had ? store.remove({ w, r }) : store.save([{ w, r, vi }])).catch(() => k.setAttribute('aria-pressed', !!had));
+  }
   const t = e.target.closest('[data-tab]')?.dataset.tab;
   if (t) openTab(t);
 });
@@ -203,20 +204,43 @@ function home() {
   scrollTo(0, Y.home || 0);
 }
 // Trang mở đầu: logo và năm lối vào thẳng từng phần.
-const DOORS = [['kanji', '字', 'Viết kanji'], ['vocab', '語', 'Từ mới'], ['grammar', '文', 'Ngữ pháp'], ['talk', '話', 'Câu nói'], ['photo', '', 'Chụp ảnh đọc chữ']];
+const DOORS = [['kanji', '字', 'Viết kanji'], ['vocab', '語', 'Từ mới'], ['grammar', '文', 'Ngữ pháp'], ['talk', '話', 'Câu nói']];
+const LETTERS = ['K', 'a', 'n', 'j', 'i', 'B', 'u', 'd', 'leaf', 'kan', 'ji', 'ba', 'do'];
+const LAYERS = ['base', 'arm', 'head', ...LETTERS.slice(0, 9), 'hand', ...LETTERS.slice(9)];
+// Ngón tay lướt tới chữ nào thì chữ đó rung, từng chữ một. Chạm vào gấu thì gấu vẫy và chào.
+function wobble(logo) {
+  const el = Object.fromEntries([...logo.querySelectorAll('[data-l]')].map((x) => [x.dataset.l, x]));
+  const shake = (k, wait = 0) => { const x = el[k]; x.getAnimations().forEach((a) => a.cancel()); x.style.setProperty('--d', wait + 'ms'); x.classList.remove('jig'); void x.offsetWidth; x.classList.add('jig'); };
+  const hit = (e) => { // ô chứa ngón tay; chữ nằm sát nhau thì lấy chữ có tâm gần hơn
+    const r = logo.getBoundingClientRect(), x = 100 * (e.clientX - r.left) / r.width, y = 100 * (e.clientY - r.top) / r.height;
+    return LETTERS.filter((k) => { const [l, t, w, h] = LOGO[k]; return x >= l && x <= l + w && y >= t && y <= t + h; })
+      .sort((a, b) => far(a, x, y) - far(b, x, y))[0];
+  };
+  const far = (k, x, y) => { const [l, t, w, h] = LOGO[k]; return Math.hypot((x - l - w / 2) / w, (y - t - h / 2) / h); };
+  let last = null;
+  const move = (e) => { const k = hit(e); if (k && k !== last) shake(k); last = k; };
+  logo.onpointerdown = (e) => { last = null; move(e); if (e.pointerType !== 'mouse') logo.releasePointerCapture?.(e.pointerId); };
+  logo.onpointermove = move;
+  logo.onpointerleave = logo.onpointercancel = () => { last = null; };
+  logo.onclick = (e) => {
+    if (e.detail && hit(e)) return;
+    if (!e.detail) LETTERS.forEach((k, i) => shake(k, i * 45)); // mở bằng bàn phím: rung lần lượt cả dòng
+    logo.classList.remove('hi'); void logo.offsetWidth; logo.classList.add('hi'); speak('こんにちは');
+  };
+  LETTERS.forEach((k, i) => shake(k, 250 + i * 55)); // lúc mới mở: gợn một lượt từ trái sang phải
+}
 function start() {
   line('kanji');
   show(`<section class="start"><h1 class="sr">KanjiBud</h1>
-    <button class="logo" id="bud" aria-label="KanjiBud, 漢字バド. Chào bạn gấu"><span><img src="img/logo.webp" width="1228" height="620" alt=""><img class="paw" src="img/logo-arm.webp" alt=""><img class="fore" src="img/logo-front.webp" alt=""></span></button>
-    <div class="doors">${DOORS.map(([k, g, n]) => `<button class="puff" data-go="${k}"><b lang="ja" aria-hidden="true">${g || icon('cam')}</b><span>${n}</span></button>`).join('')}</div></section>`, 'start');
+    <button class="logo" id="bud" aria-label="KanjiBud, 漢字バド. Chào bạn gấu">${LAYERS.map((k) => { const [l, t, w, h] = LOGO[k]; return `<img${LETTERS.includes(k) ? ` data-l="${k}"` : ` class="${k}"`} src="img/logo/${k}.webp" alt="" draggable="false" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">`; }).join('')}</button>
+    <div class="doors">${DOORS.map(([k, g, n]) => `<button class="puff" data-go="${k}"><b lang="ja" aria-hidden="true">${g}</b><span>${n}</span></button>`).join('')}</div></section>`, 'start');
   app.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => {
     const k = b.dataset.go;
-    if (k === 'photo') return openTab('photo');
     if (k !== db.track) { db.track = k; save(); }
     Y.home = 0;
     home();
   }; });
-  on('bud', () => { const m = document.getElementById('bud'); m.classList.remove('jump'); void m.offsetWidth; m.classList.add('jump'); speak('こんにちは'); });
+  wobble(document.getElementById('bud'));
 }
 function kanjiHome() {
   const today = dayNumber();
@@ -240,14 +264,12 @@ function kanjiHome() {
     ${L ? '<button class="main" id="resume">Học tiếp</button>' : q.length ? '<button class="main" id="go">Học hôm nay</button>'
       : moreNew ? `<button class="main" id="more">Học thêm ${Math.min(5, moreNew)} chữ mới</button>` : ''}
   </div></section>
-  <section class="home wrap"><div id="recent">${P.recent()}</div>
-    <div class="row"><h2>Lộ trình kanji N5</h2><span class="soft">${learned}/${ORDER.length} chữ</span></div>
+  <section class="home wrap"><div class="row"><h2>Lộ trình kanji N5</h2><span class="soft">${learned}/${ORDER.length} chữ</span></div>
     <div class="key"><span>${NAMES[0]}</span>${NAMES.map((t, i) => `<i class="l${i}"></i>`).join('')}<span>${NAMES[3]}</span></div>
     <ol class="route">${stops.map((s, i) => `<li class="stop${s.n === s.ks.length ? ' full' : ''}${i === now ? ' now' : ''}"><div class="stophead">${ring('K', i + 1, pc(s))}<b>${s.g}</b><span class="soft">${s.n}/${s.ks.length}</span></div>
     <div class="tiles">${s.ks.map((c) => { const l = level(db.cards[c.k]); return `<button class="tile l${l}" data-k="${c.k}" aria-label="${c.k}, ${c.hv}, ${NAMES[l]}">${small(c)}</button>`; }).join('')}</div></li>`).join('')}</ol>
     ${canSave ? '' : '<p class="tip" style="margin-top:16px">Trình duyệt này không cho lưu dữ liệu, nên tiến độ sẽ mất khi đóng trang.</p>'}
   </section>`, 'home');
-  document.getElementById('recent').onclick = (e) => { const b = e.target.closest('[data-recent]'); if (b) P.openRecent(b.dataset.recent); };
   bindSign(() => detail(KANJI[at - 1], home, KANJI), () => detail(KANJI[at + 1], home, KANJI));
   if (L) on('resume', step);
   else if (q.length) on('go', () => startLesson(q));
@@ -656,16 +678,12 @@ function settings() {
   });
 }
 
-const P = photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line });
+const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line });
 const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 home.find = () => { T.kind = 'talk'; T.q = ''; Y.table = 0; table(); document.getElementById('q').focus(); };
 const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 start();
-const newWords = () => {
-  const r = document.getElementById('recent');
-  if (r) r.innerHTML = P.recent();
-  else if (root && cur === 'home' && db.track === 'vocab') home(); // Sổ từ vừa mở xong: thêm từ đã lưu vào danh sách
-};
+const newWords = () => { if (root && cur === 'home' && db.track === 'vocab') home(); }; // Sổ từ vừa mở xong: thêm từ đã lưu vào danh sách
 P.onWords(newWords);
 // Mở lại app sang ngày mới thì cập nhật bài hôm nay.
 let seen = dayNumber();

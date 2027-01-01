@@ -6,13 +6,12 @@ Bản 0.9 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công b�
 
 ## App làm gì
 
-- **Chụp ảnh để học:** chụp hoặc chọn ảnh, cắt vùng có chữ, Claude đọc và giải nghĩa tiếng Việt. Chỉ chạy khi mở app trong Claude. App Claude trên điện thoại không cho trang mở máy ảnh, nên ở đó phải chụp trước rồi chọn ảnh; mở bằng Chrome thì chụp thẳng được.
-- **Sổ từ:** lưu từ kèm ảnh cắt, sửa nghĩa, xem âm on/kun của từng chữ, tập viết cả chữ ngoài N5 (hơn 6.600 kanji).
+- **Sổ từ:** chạm ngôi sao cạnh một từ để lưu; sửa nghĩa, xem âm on/kun của từng chữ, tập viết cả chữ ngoài N5 (hơn 6.600 kanji).
 - **Học chữ mới qua 4 bước:** xem thứ tự nét, tô theo nét mờ, viết khi chỉ còn điểm đầu nét, tự viết từ trí nhớ.
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
-- **Từ mới:** 344 từ N5 theo 15 chủ đề, học bằng thẻ hai chiều Nhật → Việt và Việt → Nhật, có lịch ôn. Từ bạn lưu khi chụp ảnh được học trước.
+- **Từ mới:** 344 từ N5 theo 15 chủ đề, học bằng thẻ hai chiều Nhật → Việt và Việt → Nhật, có lịch ôn. Từ bạn lưu vào Sổ từ được học trước.
 - **Ngữ pháp N5:** 28 bài ngắn: chia thể danh từ, tính từ い, tính từ な, động từ; trợ từ; mẫu câu. Mỗi bài có ví dụ và phần luyện tập, câu chia thể được sinh tự động.
-- **Trang mở đầu:** chú tanuki trưởng ga (bud là buddy, bạn đồng hành) và năm nút vào thẳng từng phần.
+- **Trang mở đầu:** logo KanjiBud với chú gấu; vuốt tay qua thì từng chữ rung, chạm vào gấu thì gấu vẫy tay và chào. Bốn nút vào thẳng từng phần.
 - **Câu nói hằng ngày:** 32 tình huống (siêu thị, công ty và lab, Kodomoen và tiểu học, nhà hàng, tàu xe, bệnh viện, ủy ban, lễ tết...). Mỗi tình huống có câu sẽ nghe kèm cách đáp, câu muốn nói theo ba cách (ngắn gọn, lịch sự, thân mật), phần luyện tập và lật thẻ.
 - **Romaji và từ khóa:** câu và từ đều có kana, romaji (tắt được ở Cài đặt); từ khóa được tô đậm.
 - **Bảng chữ:** xem tất cả chữ cùng âm on, âm kun và romaji; tick chọn nhiều chữ rồi tập viết lần lượt.
@@ -27,12 +26,12 @@ Mỗi phần học là một tuyến tàu, mỗi bài là một ga có số (K 0
 | Màu | Dùng cho |
 |---|---|
 | Xanh `#1557d0` | Tuyến Kanji, mọi màn hình viết |
-| Cam `#c24e00` | Tuyến Từ mới, Chụp, Sổ từ |
+| Cam `#c24e00` | Tuyến Từ mới, Sổ từ |
 | Tím `#7d3cb5` | Tuyến Ngữ pháp |
 | Xanh ngọc `#00737f` | Tuyến Câu nói |
 | Xanh lá, đỏ | Báo đúng, sai (và hoa điểm mười) |
 | Đỏ kèm gạch trên | Âm đọc cao trong từ |
-| Vàng `#ffc72c` | Nút máy ảnh, âm kun, chuỗi ngày học |
+| Vàng `#ffc72c` | Âm kun, chuỗi ngày học |
 
 Màu đặt ở đầu `css/app.css`; `body[data-line]` quyết định màn hình đang ở tuyến nào.
 
@@ -68,17 +67,16 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
 | `js/tracks.js` | Màn hình Từ mới và Ngữ pháp |
-| `js/pics.js`, `img/s/` | Tranh minh họa 20 tình huống; vẽ bằng mã trong `tools/art/`, tạo lại bằng `npm run art` |
-| `img/logo*.webp`, `img/bear.webp` | Logo, tách lớp bằng `tools/build_logo.py` từ hình của chủ app |
+| `js/pics.js`, `img/s/` | Tranh minh họa cho cả 32 tình huống; vẽ bằng mã trong `tools/art/`, tạo lại bằng `npm run art` |
+| `img/logo/`, `js/logo.js`, `img/bear.webp`, `icons/` | Logo tách thành từng chữ và biểu tượng chú gấu, tạo bằng `tools/build_logo.py` từ hình của chủ app |
 | `js/talk.js` | Màn hình Câu nói |
 | `js/phrases.js` | Câu nói, tạo từ `tools/phrases.txt` bằng `node tools/build_phrases.cjs` (cần kuromoji) |
 | `js/text.js` | Romaji cho cả câu, tô đậm từ khóa |
 | `js/conj.js` | Chia thể và sinh câu hỏi chia thể |
 | `js/grammar.js` | Nội dung bài ngữ pháp |
 | `js/vocab.js` | Từ vựng, tạo từ `tools/vocab_n5.txt` bằng `python3 tools/build_vocab.py` |
-| `js/photo.js` | Màn hình chụp, cắt ảnh, kết quả, chi tiết từ, Sổ từ |
+| `js/book.js` | Sổ từ và trang chi tiết một từ |
 | `js/numbers.js` | Chỗ đặt số thứ tự nét, tránh đè lên nét |
-| `js/scan.js` | Lời nhắc gửi Claude và phần lọc câu trả lời |
 | `js/reading.js` | Đối chiếu cách đọc của từ với âm on/kun từng chữ |
 | `js/pitch.js`, `js/pitchdata.js`, `data/p/` | Tô đỏ âm đọc cao của từ; số liệu tạo bằng `tools/build_pitch.py` |
 | `js/kanji.js`, `data/k/` | Nét viết và cách đọc của mọi kanji, tải theo gói |
@@ -88,7 +86,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/data.js` | Dữ liệu chữ, tạo tự động |
 | `sw.js` | Chạy offline |
 | `tools/` | Nội dung gốc và script tạo dữ liệu, icon |
-| `tests/` | `npm test` cho phần chấm nét và lịch ôn; `python3 tests/e2e.py` chạy thử cả buổi học, `python3 tests/e2e_tracks.py` chạy thử Từ mới và Ngữ pháp, `python3 tests/e2e_photo.py` chạy thử phần chụp ảnh với Claude giả (cần Playwright, Pillow) |
+| `tests/` | `npm test` cho phần chấm nét và lịch ôn; `python3 tests/e2e.py` chạy thử cả buổi học, `python3 tests/e2e_tracks.py` chạy thử Từ mới và Ngữ pháp (cần Playwright, Pillow) |
 
 Tạo lại `data/k/`: xem hướng dẫn đầu file `tools/build_strokes.py`.
 

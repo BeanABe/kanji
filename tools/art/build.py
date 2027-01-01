@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Vẽ 20 tranh tình huống ra img/s/*.webp. Cần: node, Playwright, Pillow, phông Noto Sans CJK. Dùng: npm run art"""
+"""Vẽ 32 tranh tình huống ra img/s/*.webp. Cần: node, Playwright, Pillow, phông Noto Sans CJK. Dùng: npm run art"""
 import io, json, subprocess
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
-js = "import {SCENES} from './tools/art/scenes.mjs';import {MORE} from './tools/art/scenes2.mjs';console.log(JSON.stringify(Object.fromEntries(Object.entries({...SCENES,...MORE}).map(([k,f])=>[k,f()]))))"
+js = "import {SCENES} from './tools/art/scenes.mjs';import {MORE} from './tools/art/scenes2.mjs';import {REST} from './tools/art/scenes3.mjs';console.log(JSON.stringify(Object.fromEntries(Object.entries({...SCENES,...MORE,...REST}).map(([k,f])=>[k,f()]))))"
 svgs = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 (ROOT / "img/s").mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:

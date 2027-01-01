@@ -98,7 +98,9 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
     document.querySelector('.route').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) theme(+b.dataset.i); };
   }
   const size = (w) => (w[0].length > 6 ? ' w5' : w[0].length > 3 ? ' w3' : '');
-  const wordRow = (w) => `<li><span class="w" lang="ja">${face(w)}</span><span>${esc(w[2])}<small>${w[0] === w[1] ? '' : `<span lang="ja">${kanaHi(w[0], w[1])}</span> `}${rj(w[1], w[0])}</small></span>${speakBtn(esc(w[1]))}</li>`;
+  // Ngôi sao: lưu từ vào Sổ từ, chạm lần nữa để bỏ
+  const keepBtn = (w) => { const on = !!store.saved({ w: w[0], r: w[1] }); return `<button class="icon keep" data-keep="${esc(JSON.stringify(w.slice(0, 3)))}" aria-pressed="${on}" aria-label="Lưu ${esc(w[0])} vào Sổ từ">${icon('star')}</button>`; };
+  const wordRow = (w) => `<li><span class="w" lang="ja">${face(w)}</span><span>${esc(w[2])}<small>${w[0] === w[1] ? '' : `<span lang="ja">${kanaHi(w[0], w[1])}</span> `}${rj(w[1], w[0])}</small></span><span class="acts">${speakBtn(esc(w[1]))}${keepBtn(w)}</span></li>`;
   function theme(i) {
     line('vocab');
     const list = themes(), [name, ws] = list[i], go = (n) => theme(n);

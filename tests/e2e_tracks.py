@@ -29,13 +29,25 @@ def run(p, w, h, scheme):
     # dữ liệu cũ (bản chưa có hai phần này) vẫn mở được
     old = {"v": 1, "cards": {"一": {"r": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}, "w": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}}}, "log": {}, "set": {"perDay": 5, "tol": "easy"}}
     pg.goto(URL); pg.evaluate("s => { localStorage['kanji-tap-viet'] = s; localStorage['kanji-so-tu'] = JSON.stringify({'w-539f.3052': {w: '北口', r: 'きたぐち', vi: 'cửa bắc', kanji: [], at: 5}}); }", json.dumps(old)); pg.reload()
-    # --- trang mở đầu: năm nút vào đúng phần ---
-    fits(); one_screen(); shot("00-mo-dau"); pg.click("#bud"); assert pg.locator(".logo.jump").count() == 1
-    for k in ("vocab", "grammar", "talk", "photo", "kanji"):
+    # --- trang mở đầu: bốn nút vào đúng phần ---
+    fits(); one_screen(); shot("00-mo-dau"); assert pg.locator("[data-go]").count() == 4
+    # vuốt ngang qua tên app: từng chữ rung theo thứ tự, không rung cả khối; chạm vào gấu thì gấu vẫy
+    pg.wait_for_timeout(1900); pg.evaluate("window.J = []; document.querySelectorAll('[data-l]').forEach((x) => x.addEventListener('animationstart', () => J.push(x.dataset.l)))"); b = pg.locator("#bud").bounding_box()
+    for i in range(60): pg.mouse.move(b["x"] + 20 + i * (b["width"] - 30) / 59, b["y"] + b["height"] * .5); pg.wait_for_timeout(12)
+    assert pg.evaluate("J") == list("KanjiBud"), pg.evaluate("J")
+    pg.mouse.click(b["x"] + b["width"] * .31, b["y"] + b["height"] * .2); assert pg.locator(".logo.hi").count() == 1
+    for k in ("vocab", "grammar", "talk", "kanji"):
         pg.click(f"[data-go={k}]"); assert pg.locator(".tabs").is_visible()
-        if k == "photo": pg.wait_for_selector("text=Chụp"); pg.click("[data-tab=home]")
-        else: assert pg.get_attribute(f"[data-track={k}]", "aria-pressed") == "true"
+        assert pg.get_attribute(f"[data-track={k}]", "aria-pressed") == "true"
         fits(); pg.click("#start"); assert "KanjiBud" in pg.inner_text("h1")
+    assert pg.locator("[data-tab]").count() == 3 and pg.locator("input[type=file]").count() == 0 # không còn phần chụp ảnh
+    # --- ngôi sao: lưu từ vào Sổ từ, từ đã lưu từ trước vẫn còn ---
+    pg.click("[data-go=vocab]"); pg.click('[data-i="2"]'); pg.locator(".keep").nth(1).click(); pg.locator(".keep").nth(2).click(); pg.wait_for_timeout(150)
+    assert pg.locator(".keep[aria-pressed=true]").count() == 2; pg.click("[data-tab=book]"); assert pg.locator(".word").count() == 3 and "北口" in pg.inner_text("#app"); fits(); shot("00-so-tu")
+    pg.click(".word:has-text('あなた')"); pg.wait_for_selector(".headword"); assert pg.locator("#write").count() == 0 and "Từng chữ" not in pg.inner_text("#app"); fits(); pg.click("#back")
+    pg.click(".word:has-text('người')"); pg.wait_for_selector("#write"); fits(); pg.reload(); pg.click("[data-go=vocab]"); pg.click('[data-i="2"]')
+    for n in (1, 2): pg.locator(".keep").nth(n).click()
+    pg.wait_for_timeout(150); pg.click("[data-tab=book]"); assert pg.locator(".word").count() == 1; pg.click("[data-tab=home]"); pg.click("#start")
     pg.click("[data-go=kanji]")
     pg.wait_for_selector("text=1/103"); fits(); shot("0-kanji")
     # --- từ mới ---
