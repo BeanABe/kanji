@@ -14,26 +14,34 @@ const IN_APP = PHONE && (/; wv\)|\bClaude\b/i.test(UA) || /WebView/i.test(BRANDS
   || (/Android/.test(UA) && !!BRANDS && !/Google Chrome|Edge|Opera|Samsung|Brave|Vivaldi/i.test(BRANDS)));
 const PAGE = 'https://claude.ai/artifact/Rt1WJ4pcvCq5cWeWrqhjw9';
 
-export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain }) {
+export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain }) {
   const $ = (id) => document.getElementById(id);
   const sampleP = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
   const canRead = sampleP.then(async (s) => (s && (await s.limits().catch(() => null))?.images ? s : null));
   const day = (t) => new Intl.DateTimeFormat('vi', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(t);
   const thumb = (src, alt = '') => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="${esc(alt)}">` : '');
 
+  // Việc đang dở ở mục Chụp (đang cắt, đang đọc, hoặc kết quả chưa lưu). Sang mục khác rồi quay lại vẫn còn.
+  let pending = null;
+  const keep = (reopen, news = false) => { pending = reopen; document.body.classList.toggle('news', news); };
+  const resume = () => { document.body.classList.remove('news'); (pending || capture)(); };
+
   /* ---------- Chụp ---------- */
   function capture(note = '') {
+    document.body.classList.remove('news');
+    const left = pending;
     show(`<div class="intro wrap"><h1>Chụp chữ</h1>
       <p class="lead">Chụp biển hiệu, vé tàu hay tờ hướng dẫn. Claude đọc chữ, giải nghĩa tiếng Việt, rồi bạn chọn từ muốn học.</p>
       <div class="finderview" aria-hidden="true">${svg(small.strokes(BY['駅']))}<i></i><i></i><i></i><i></i></div>
       <p class="say${note ? ' err' : ''}" id="say" aria-live="polite">${esc(note)}</p>
-      <div class="stack">${IN_APP ? '' : `<label class="btn main">${icon('cam')}Chụp ảnh<input id="cam" type="file" accept="image/*" capture="environment"></label>`}
+      ${left ? '<button class="link" id="left">Quay lại ảnh đang làm dở</button>' : ''}<div class="stack">${IN_APP ? '' : `<label class="btn main">${icon('cam')}Chụp ảnh<input id="cam" type="file" accept="image/*" capture="environment"></label>`}
         <label class="btn${IN_APP ? ' main' : ''}">${icon('pic')}${IN_APP ? 'Chọn ảnh vừa chụp' : 'Chọn ảnh có sẵn'}<input id="pick" type="file" accept="image/*"></label></div>
       ${IN_APP ? `<div class="tip inapp"><p>App Claude không cho trang này mở máy ảnh. Hãy chụp bằng máy ảnh của điện thoại trước, rồi chọn ảnh ở đây.</p>
         <p>Muốn chụp thẳng: chép liên kết, dán vào Chrome và đăng nhập Claude. Sổ từ dùng chung cho cả hai nơi.</p><button id="link">Chép liên kết</button></div>`
     : PHONE ? '<p class="soft fine">Nếu nút Chụp ảnh chỉ mở thư viện, hãy chụp bằng máy ảnh của điện thoại trước rồi chọn ảnh có sẵn.</p>' : ''}
       <p class="soft fine">Chỉ vùng bạn cắt được gửi cho Claude. Đừng chụp thẻ cư trú, thẻ bảo hiểm hay giấy tờ có số cá nhân.</p></div>`, 'photo');
     for (const el of document.querySelectorAll('.btn input')) el.onchange = () => { const f = el.files[0]; if (f) open(f); };
+    if (left) on('left', resume); // lấy bản mới nhất, vì việc đọc có thể đã xong
     if ($('link')) on('link', async () => {
       try { await navigator.clipboard.writeText(PAGE); $('link').textContent = 'Đã chép'; } catch { $('link').outerHTML = `<p class="url">${PAGE}</p>`; }
     });
@@ -64,6 +72,7 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
       <p class="say${note ? ' err' : ''}" id="say" aria-live="polite">${esc(note) || 'Kéo bốn góc cho vừa dòng chữ muốn học.'}</p>
       <div class="foot row"><button id="turn">Xoay ảnh</button><button class="main" id="read">Đọc chữ</button></div></div>`);
     const shot = $('shot'), cut = $('cut'), b = { ...box };
+    keep(() => crop(canvas, b));
     shot.prepend(canvas);
     shot.style.setProperty('--ratio', canvas.width / canvas.height);
     const draw = () => { cut.style.cssText = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`; };
@@ -123,27 +132,40 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
   }
 
   /* ---------- Đọc ảnh ---------- */
+  // Đọc chạy ngầm được: người dùng sang mục khác thì khi xong chỉ hiện chấm báo ở mục Chụp.
   async function read(canvas, b) {
     const ctl = new AbortController(), img = tiny(canvas, b);
-    show(`<div class="lesson wrap"><div class="done reading"><div class="scanned">${thumb(img)}<i></i></div><h2>Claude đang đọc ảnh</h2>
-      <p class="soft" id="say" aria-live="polite">Thường mất từ 10 giây đến 1 phút.</p></div><div class="foot row"><button id="stop">Dừng</button></div></div>`);
-    on('stop', () => { ctl.abort(); crop(canvas, b); });
+    let note = 'Thường mất từ 10 giây đến 1 phút. Bạn có thể sang mục khác trong lúc chờ.', at = 0;
+    const waiting = () => {
+      show(`<div class="lesson wrap"><div class="done reading"><div class="scanned">${thumb(img)}<i></i></div><h2>Claude đang đọc ảnh</h2>
+        <p class="soft" id="say" aria-live="polite">${note}</p></div><div class="foot row"><button id="stop">Dừng</button></div></div>`);
+      at = stamp();
+      on('stop', () => { ctl.abort(); crop(canvas, b); });
+    };
+    const finish = (open) => { if (stamp() === at) open(); else keep(open, true); };
+    keep(waiting);
+    waiting();
     try {
       const sample = await canRead;
       if (!sample) throw { code: 'images_unavailable' };
       const blob = await new Promise((r) => slice(canvas, b, 1568).toBlob(r, 'image/jpeg', 0.9));
       const raw = await sample.json(PROMPT, { images: [blob], signal: ctl.signal,
-        onText: ({ text }) => { const n = (text.match(/"w"\s*:/g) || []).length; if (n && $('say')) $('say').textContent = `Đã thấy ${n} từ, đang giải nghĩa tiếp.`; } });
+        onText: ({ text }) => {
+          const n = (text.match(/"w"\s*:/g) || []).length;
+          if (!n) return;
+          note = `Đã thấy ${n} từ, đang giải nghĩa tiếp.`;
+          if (stamp() === at) $('say').textContent = note;
+        } });
       if (ctl.signal.aborted) return;
       const scan = parseScan(raw);
-      if (!scan.words.length && !scan.text) return crop(canvas, b, 'Không thấy chữ Nhật nào trong vùng này. Thử cắt lại hoặc chụp gần hơn.');
+      if (!scan.words.length && !scan.text) return finish(() => crop(canvas, b, 'Không thấy chữ Nhật nào trong vùng này. Thử cắt lại hoặc chụp gần hơn.'));
       scan.thumb = img;
       scan.again = () => crop(canvas, b);
       await check(scan.words);
-      if (!ctl.signal.aborted) result(scan, new Set());
+      if (!ctl.signal.aborted) finish(() => result(scan, new Set()));
     } catch (e) {
       if (e?.code === 'cancelled' || ctl.signal.aborted) return;
-      crop(canvas, b, errorText(e));
+      finish(() => crop(canvas, b, errorText(e)));
     }
   }
 
@@ -175,6 +197,7 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
       <ul class="list" id="list">${scan.words.map((w) => row(w, store.saved(w) ? '<i class="tag t-own">đã lưu</i>'
         : `<input type="checkbox" value="${esc(store.wordId(w))}" aria-label="Chọn ${esc(w.w)}">`)).join('')}</ul></div>
       <div class="pickbar"><div class="wrap"><p class="say" id="say" aria-live="polite" hidden></p><div class="row"><button id="again">Chụp tiếp</button><button class="main" id="save"></button></div></div></div></div>`);
+    keep(() => result(scan, pick, y));
     const list = $('list'), find = (id) => scan.words.find((w) => store.wordId(w) === id);
     const sync = () => {
       list.querySelectorAll('input').forEach((x) => { x.checked = pick.has(x.value); });
@@ -182,12 +205,22 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
       $('save').disabled = !pick.size;
     };
     list.onchange = (e) => { pick[e.target.checked ? 'add' : 'delete'](e.target.value); sync(); };
-    list.onclick = (e) => { const b = e.target.closest('.word'); if (b) { const at = scrollY; word(find(b.dataset.w), scan, () => result(scan, pick, at)); } };
+    list.onclick = (e) => { const b = e.target.closest('.word'); if (b) { y = scrollY; word(find(b.dataset.w), scan, () => result(scan, pick, y)); } };
     on('back', () => scan.again());
     on('again', () => capture());
     on('save', async () => {
+      const at = stamp(), chosen = [...pick];
       $('save').disabled = true; $('save').textContent = 'Đang lưu';
-      try { await store.save(scan, [...pick].map(find)); result(scan, new Set(), scrollY); said(`Đã lưu vào Sổ từ.`); } catch (e) { sync(); said(saveError(e), true); }
+      try {
+        await store.save(scan, chosen.map(find));
+        pick.clear();
+        if (stamp() !== at) return;
+        result(scan, pick, scrollY);
+        const s = $('say');
+        s.hidden = false;
+        s.innerHTML = 'Đã lưu. <button class="link" id="tobook">Mở Sổ từ</button>';
+        on('tobook', () => { B.q = ''; Y.book = 0; book(); });
+      } catch (e) { if (stamp() === at) { sync(); said(saveError(e), true); } }
     });
     const said = (m, err) => { const s = $('say'); if (!s) return; s.hidden = false; s.textContent = m; s.classList.toggle('err', !!err); };
     sync();
@@ -208,7 +241,9 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
     return c;
   }
   async function word(w, scan, back) {
+    const from = stamp();
     if (!w.table) await check([w]);
+    if (stamp() !== from) return; // đã sang chỗ khác trong lúc tải
     const kept = store.saved(w), vi = kept?.vi || w.vi;
     const cards = [...new Set(w.w)].filter(isKanji).map((ch) => [ch, card(w, ch)]);
     const can = cards.map((x) => x[1]).filter(Boolean);
@@ -230,24 +265,25 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
     const again = () => word(w, scan, back);
     on('back', back);
     on('write', () => drill(can, 'trace', again));
-    document.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { const c = can.find((x) => x.k === b.dataset.k); detail(c.full || c, again); }; });
-    const fail = (e) => { $('say').textContent = saveError(e); $('say').classList.add('err'); };
-    if ($('keep')) on('keep', async () => { $('keep').disabled = true; try { await store.save(scan, [w]); again(); } catch (e) { $('keep').disabled = false; fail(e); } });
+    document.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { const c = can.find((x) => x.k === b.dataset.k); detail(c, again, can); }; });
+    const at = stamp(), stay = (fn) => { if (stamp() === at) fn(); };
+    const fail = (e) => { if (stamp() !== at) return; $('say').textContent = saveError(e); $('say').classList.add('err'); };
+    if ($('keep')) on('keep', async () => { $('keep').disabled = true; try { await store.save(scan, [w]); stay(again); } catch (e) { stay(() => { $('keep').disabled = false; }); fail(e); } });
     if ($('del')) on('del', () => {
       $('del').outerHTML = '<button class="link" id="yes">Xóa thật</button><button class="link" id="no">Giữ lại</button>';
       on('no', again);
-      on('yes', async () => { try { await store.remove(w); back(); } catch (e) { fail(e); } });
+      on('yes', async () => { try { await store.remove(w); stay(back); } catch (e) { fail(e); } });
     });
     if ($('edit')) on('edit', () => {
       $('mean').innerHTML = '<label for="newmean">Nghĩa của bạn</label><div class="row"><input id="newmean" type="text" maxlength="120"><button class="main" id="ok">Lưu</button></div>';
       const i = $('newmean');
       i.value = vi; i.focus();
-      on('ok', async () => { const v = i.value.trim(); if (!v) return i.focus(); try { await store.editMeaning(w, v); again(); } catch (e) { fail(e); } });
+      on('ok', async () => { const v = i.value.trim(); if (!v) return i.focus(); try { await store.editMeaning(w, v); stay(again); } catch (e) { fail(e); } });
     });
   }
 
   /* ---------- Sổ từ ---------- */
-  const B = { q: '', y: 0 };
+  const B = { q: '' };
   function book() {
     show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Sổ từ</h1></div>
       <div class="searchbox">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tìm trong từ đã lưu" aria-label="Tìm trong từ đã lưu"></div></div></div>
@@ -267,12 +303,11 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
     $('list').onclick = (e) => {
       const b = e.target.closest('.word');
       if (!b) return;
-      B.y = scrollY;
       const w = store.words().find((x) => x.id === b.dataset.w);
       if (w) word({ ...w }, { ...store.scanOf(w) }, book);
     };
     draw();
-    scrollTo(0, B.y);
+    scrollTo(0, Y.book || 0);
     const off = store.onChange(() => { if ($('list') && document.querySelector('.solo')) draw(); else off(); });
   }
 
@@ -283,5 +318,5 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
   }
   function openRecent(id) { const w = store.words().find((x) => x.id === id); if (w) word({ ...w }, { ...store.scanOf(w) }, home); }
 
-  return { capture, book, recent, openRecent, onWords: store.onChange };
+  return { capture, resume, book, recent, openRecent, onWords: store.onChange };
 }

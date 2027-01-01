@@ -93,7 +93,7 @@ def run(p, w, h, scheme):
     assert "5 chữ cần đọc, 5 chữ cần viết, 5 chữ mới" in pg.inner_text(".cover"), pg.inner_text(".cover")
     # xem chữ, luyện tự do, cài đặt, khôi phục, xóa
     pg.click('[data-k="学"]'); pg.wait_for_timeout(200); fits(pg); shot(pg, tag + "-9-chu")
-    pg.click("#p-blank"); write(pg, "学"); pg.wait_for_timeout(1700); shot(pg, tag + "-10-hoc"); pg.click("#back"); pg.click("#back")
+    pg.click("[data-mode=blank]"); write(pg, "学"); pg.wait_for_timeout(1700); shot(pg, tag + "-10-hoc"); pg.click("#back")
     pg.click("#set"); fits(pg); shot(pg, tag + "-11-caidat")
     code = pg.input_value("#dump"); pg.fill("#dump", "linh tinh"); pg.click("#load")
     assert "giữ nguyên" in pg.inner_text("#say")
@@ -102,9 +102,27 @@ def run(p, w, h, scheme):
     # mọi chữ đều viết được
     pg.click("#back")
     for k in DATA if w == 390 else "語電":
-        pg.click(f'[data-k="{k}"]'); pg.click("#p-blank"); write(pg, k)
+        pg.click(f'[data-k="{k}"]'); pg.click("[data-mode=blank]"); write(pg, k)
         assert "Hoàn hảo" in pg.inner_text("#say"), k
-        pg.click("#back"); pg.click("#back")
+        pg.click("#back")
+    # đổi chế độ, đổi chữ, đổi mục ngay khi đang viết
+    tab = lambda t: pg.click(f"[data-tab={t}]")
+    tab("home"); pg.evaluate("scrollTo(0, 400)"); pg.click('[data-k="四"]'); pg.click("[data-mode=blank]"); fits(pg)
+    def clear(sel, below):  # hai khối không đè nhau, và nằm trong màn hình
+        a, b = pg.locator(sel).bounding_box(), pg.locator(below).bounding_box()
+        assert a["y"] + a["height"] <= b["y"] + 1, (sel, a, b)
+    clear("#pad", "#foot"); clear("#foot", ".tabs"); assert pg.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"), "trang viết phải cuộn"
+    shot(pg, tag + "-20-viet"); write(pg, "四"); assert pg.inner_text("#next") == "Chữ sau"; clear("#foot", ".tabs"); shot(pg, tag + "-21-xong")
+    pg.click("#next"); assert "5/103" in pg.inner_text(".pos") and pg.locator("[data-mode=blank][aria-pressed=true]").count(); write(pg, "五")
+    pg.click("#prev"); pg.click("[data-mode=trace]"); write(pg, "四"); assert pg.inner_text("#next") == "Tự viết"; pg.click("#next"); assert pg.locator("[data-mode=blank][aria-pressed=true]").count()
+    pg.click("[data-mode=view]"); pg.wait_for_selector("#replay"); pg.click("#next")
+    tab("table"); pg.fill("#q", "sen"); pg.click('.entry[data-k="先"]'); pg.click("[data-mode=blank]"); tab("book"); pg.wait_for_selector("h1:has-text('Sổ từ')")
+    tab("table"); assert pg.input_value("#q") == "sen"; pg.click("#clear")
+    tab("home"); assert pg.evaluate("scrollY") > 300, "không về đúng chỗ cũ"; tab("home"); assert pg.evaluate("scrollY") == 0
+    # bỏ dở bài học giữa chừng rồi học tiếp
+    pg.click("#go"); pg.click("#open"); pg.click("#yes"); pg.click("#open"); tab("table"); tab("home")
+    assert "Đang học dở" in pg.inner_text(".cover") and "1/" in pg.inner_text(".cover"); shot(pg, tag + "-22-hocdo")
+    pg.click("#resume"); assert pg.locator("#open").count() == 1; tab("home")
     # bảng chữ: tìm, chọn, tập lần lượt
     pg.click("[data-tab=table]"); fits(pg); pg.wait_for_timeout(150); shot(pg, tag + "-12-bang")
     assert pg.locator("#list .entry").count() == len(DATA) and pg.locator("#bar").is_hidden()
@@ -118,7 +136,7 @@ def run(p, w, h, scheme):
     before = pg.evaluate("localStorage['kanji-tap-viet']")
     pg.click('.entry[data-k="川"]'); pg.wait_for_timeout(1900); fits(pg); shot(pg, tag + "-15-onkun"); pg.click("#back")
     assert "3 chữ" in pg.inner_text("#picked")
-    pg.click("#t-blank")
+    pg.click("#t-blank"); assert "1/3" in pg.inner_text(".pos")
     for k in "一川先":
         write(pg, k); assert "セン" in pg.inner_text(".ask") or k == "一"
         shot(pg, tag + "-16-tap"); pg.click("#next")

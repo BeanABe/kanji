@@ -85,6 +85,12 @@ def run(p, w, h, scheme):
     for code, msg in (("rate_limited", "hết lượt"), ("la_lam", "Kiểm tra mạng")):
         pg.evaluate("m => MODE(m)", code); pg.click("#read"); pg.wait_for_selector(f"text={msg}")
     pg.evaluate("MODE('ok')"); pg.click("#read"); pg.click("#stop"); pg.wait_for_timeout(900); assert pg.locator("#cut").count() == 1
+    # sang mục khác khi đang đọc: không bị chen ngang, có chấm báo, quay lại thấy kết quả
+    pg.click("#read"); pg.click("[data-tab=table]"); pg.click('.entry[data-k="一"]'); pg.wait_for_timeout(1100)
+    assert pg.locator("[data-mode]").count() == 3 and pg.evaluate("document.body.classList.contains('news')"); shot(pg, tag + "-3b-cham")
+    pg.click("[data-tab=photo]"); pg.wait_for_selector("text=Tìm thấy 3 từ"); assert not pg.evaluate("document.body.classList.contains('news')")
+    pg.locator("#list input").nth(0).check(); pg.click("[data-tab=home]"); pg.click("[data-tab=photo]"); assert "Lưu 1 từ" in pg.inner_text("#save")
+    pg.click("[data-tab=photo]"); pg.click("#left"); pg.wait_for_selector("text=Tìm thấy 3 từ"); pg.click("#back"); pg.wait_for_selector("#cut")
     pg.click("#read"); pg.wait_for_timeout(500); assert "Đã thấy 1 từ" in pg.inner_text("#app"); shot(pg, tag + "-3-doc"); pg.wait_for_selector("text=Tìm thấy 3 từ")
     call = pg.evaluate("CALLS.at(-1)"); assert call["type"] == "image/jpeg" and call["size"] > 2000, call
     fits(pg); assert pg.locator("text=xem lại").count() == 1 and pg.locator("#save").is_disabled()
@@ -103,7 +109,7 @@ def run(p, w, h, scheme):
     pg.wait_for_selector("text=Đã tập 3 chữ"); pg.click("#out"); pg.wait_for_selector("text=Từng chữ"); pg.click("#back")
     assert "Lưu 2 từ" in pg.inner_text("#save")
     pg.evaluate("MODE('quota_exceeded')"); pg.click("#save"); pg.wait_for_selector("text=Sổ từ đã đầy"); pg.evaluate("MODE('ok')")
-    pg.click("#save"); pg.wait_for_selector("text=Đã lưu vào Sổ từ"); assert pg.locator("text=đã lưu").count() >= 2
+    pg.click("#save"); pg.wait_for_selector("#tobook"); assert pg.locator("#list .t-own").count() == 2; pg.click("#tobook"); pg.wait_for_selector("h1:has-text('Sổ từ')")
     assert pg.evaluate("window.HACK") is None, "chữ từ ảnh chạy được thành mã"
     # Sổ từ còn sau khi tải lại
     pg.reload(); pg.wait_for_selector("text=Chụp gần đây"); pg.wait_for_timeout(1500); fits(pg); shot(pg, tag + "-8-home")

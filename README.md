@@ -2,7 +2,7 @@
 
 App cá nhân để tập viết tay và nhận mặt kanji cơ bản (N5, sau đó N4), giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.4.1 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
+Bản 0.5 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
