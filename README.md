@@ -2,7 +2,7 @@
 
 App cá nhân học tiếng Nhật N5: tập viết kanji, từ mới và ngữ pháp, giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.7 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
+Bản 0.8 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
@@ -12,6 +12,8 @@ Bản 0.7 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công b�
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
 - **Từ mới:** 344 từ N5 theo 15 chủ đề, học bằng thẻ hai chiều Nhật → Việt và Việt → Nhật, có lịch ôn. Từ bạn lưu khi chụp ảnh được học trước.
 - **Ngữ pháp N5:** 28 bài ngắn: chia thể danh từ, tính từ い, tính từ な, động từ; trợ từ; mẫu câu. Mỗi bài có ví dụ và phần luyện tập, câu chia thể được sinh tự động.
+- **Câu nói hằng ngày:** 32 tình huống (siêu thị, công ty và lab, Kodomoen và tiểu học, nhà hàng, tàu xe, bệnh viện, ủy ban, lễ tết...). Mỗi tình huống có câu sẽ nghe kèm cách đáp, câu muốn nói theo ba cách (ngắn gọn, lịch sự, thân mật), phần luyện tập và lật thẻ.
+- **Romaji và từ khóa:** câu và từ đều có kana, romaji (tắt được ở Cài đặt); từ khóa được tô đậm.
 - **Bảng chữ:** xem tất cả chữ cùng âm on, âm kun và romaji; tick chọn nhiều chữ rồi tập viết lần lượt.
 - **Tìm chữ** bằng romaji (`gaku`, `juu`/`jū`/`ju`), hiragana, katakana, kanji, Hán Việt hoặc nghĩa, có dấu hay không dấu đều được.
 - **Hai lịch ôn riêng** cho nhận mặt và viết, giãn dần khi bạn nhớ tốt.
@@ -26,6 +28,7 @@ Mỗi phần học là một tuyến tàu, mỗi bài là một ga có số (K 0
 | Xanh `#1557d0` | Tuyến Kanji, mọi màn hình viết |
 | Cam `#c24e00` | Tuyến Từ mới, Chụp, Sổ từ |
 | Tím `#7d3cb5` | Tuyến Ngữ pháp |
+| Xanh ngọc `#00737f` | Tuyến Câu nói |
 | Xanh lá, đỏ | Chỉ để báo đúng, sai (và hoa điểm mười) |
 | Vàng `#ffc72c` | Nút máy ảnh, âm kun, chuỗi ngày học |
 
@@ -63,6 +66,9 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
 | `js/tracks.js` | Màn hình Từ mới và Ngữ pháp |
+| `js/talk.js` | Màn hình Câu nói |
+| `js/phrases.js` | Câu nói, tạo từ `tools/phrases.txt` bằng `node tools/build_phrases.cjs` (cần kuromoji) |
+| `js/text.js` | Romaji cho cả câu, tô đậm từ khóa |
 | `js/conj.js` | Chia thể và sinh câu hỏi chia thể |
 | `js/grammar.js` | Nội dung bài ngữ pháp |
 | `js/vocab.js` | Từ vựng, tạo từ `tools/vocab_n5.txt` bằng `python3 tools/build_vocab.py` |

@@ -8,6 +8,7 @@ const ROWS = {
 const ONE = { や: 'ya', ゆ: 'yu', よ: 'yo', わ: 'wa', を: 'o', ん: 'n', ゔ: 'vu' };
 for (const [c, row] of Object.entries(ROWS)) [...row].forEach((k, i) => { ONE[k] = c + 'aiueo'[i]; });
 Object.assign(ONE, { し: 'shi', ち: 'chi', つ: 'tsu', ふ: 'fu', じ: 'ji', ぢ: 'ji', づ: 'zu' });
+const TINY = { ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o' };
 const SMALL = { ゃ: 'a', ゅ: 'u', ょ: 'o' };
 
 const toHira = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -20,6 +21,8 @@ export function toRomaji(kana) {
     if (s[i] === 'っ') { dbl = true; continue; }
     if (s[i] === 'ー') { out += /[aiueo]$/.exec(out)?.[0] ?? ''; continue; }
     let r = ONE[s[i]] ?? s[i];
+    const v = TINY[s[i + 1]];
+    if (v && /[a-z]/.test(r)) { r = (s[i] === 'う' ? 'w' : /^(shi|chi|ji)$/.test(r) ? r.slice(0, -1) : r.replace(/[aiueo]$/, '')) + v; i++; if (dbl) r = r[0] + r; dbl = false; out += r; continue; }
     const y = SMALL[s[i + 1]];
     if (y && /i$/.test(r)) {
       r = /^(shi|chi|ji)$/.test(r) ? r.slice(0, -1) + y : r.slice(0, -1) + 'y' + y;

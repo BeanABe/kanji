@@ -1,5 +1,5 @@
 /* Ý tưởng: mỗi phần học là một tuyến tàu, mỗi bài là một ga.
-   Kanji: tuyến xanh. Từ mới: tuyến cam. Ngữ pháp: tuyến tím. Cả màn hình lấy màu của tuyến đang học.
+   Kanji: tuyến xanh. Từ mới: tuyến cam. Ngữ pháp: tuyến tím. Câu nói: tuyến xanh ngọc. Cả màn hình lấy màu của tuyến đang học.
    Đỏ chỉ dành cho lỗi sai và hoa điểm mười, xanh lá chỉ dành cho câu đúng, vàng chỉ dành cho máy ảnh và âm kun.
    Signika là kiểu chữ vẽ cho biển chỉ đường, đọc rõ ở cỡ nhỏ và có đủ dấu tiếng Việt. */
 @font-face{font-family:Signika;font-weight:400;font-display:swap;src:url(../fonts/signika-latin-400-normal.woff2) format("woff2")}
@@ -30,6 +30,7 @@
 body{--go:#1557d0;--deep:#0c3c97;--pen:light-dark(#1557d0,#8fb6ff)}
 body[data-line=vocab]{--go:#c24e00;--deep:#8a3700;--pen:light-dark(#c24e00,#ffb07a)}
 body[data-line=grammar]{--go:#7d3cb5;--deep:#562583;--pen:light-dark(#7d3cb5,#d3abf7)}
+body[data-line=talk]{--go:#00737f;--deep:#004d55;--pen:light-dark(#00737f,#74d3dd)}
 body{--tint:color-mix(in srgb,var(--pen) 11%,var(--page));--mid:color-mix(in srgb,var(--pen) 34%,var(--page))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -438,6 +439,80 @@ textarea{height:96px;resize:vertical;margin-bottom:10px}
 .opts:has(:nth-child(3):last-child){grid-template-columns:1fr}
 .flash{margin-bottom:8px}
 .solo{margin-bottom:8px!important}
+/* Từ khóa: đậm và có vệt bút dạ. Romaji: cùng cỡ với kana, màu phụ */
+mark{background:none;color:var(--pen);font-weight:700}
+.ja mark,[lang=ja]>mark,.jp mark{color:inherit;background:linear-gradient(transparent 58%,var(--mid) 58%,var(--mid) 94%,transparent 94%)}
+.kana mark,.soft mark{background:none!important;color:var(--pen)!important}
+.rj{color:var(--soft)}
+.rj mark{color:var(--pen)}
+.norj .rj{display:none}
+small .rj,small.rj{display:inline}
+.para b{font-weight:600}
+.opts small{display:block;font-size:14px;font-weight:400;line-height:1.25}
+.norj .opts small.rj,.norj small.rj{display:none}
+.tracks{grid-template-columns:repeat(4,auto)}
+.tracks button{padding:0 4px;font-size:16px}
+.kind{width:200px}
+
+/* Câu nói */
+.phs,.chat{list-style:none;margin:10px 0 0;padding:0}
+.ph{padding:16px 0;border-bottom:2px solid var(--line)}
+.ph.hit{margin:0 -12px;padding:16px 12px;border-radius:var(--r);background:var(--tint)}
+.ph-top{display:flex;align-items:flex-start;gap:4px}
+.ph-top>div{flex:1}
+.ph .ja,.chat .ja{font-size:21px;font-weight:500;line-height:1.5}
+.kana{font-size:16px;line-height:1.4;color:var(--soft)}
+.ph .rj,.chat .rj{font-size:16px;line-height:1.4}
+.ph .vi,.chat .vi{margin-top:3px}
+.big-vi{margin:0 0 10px!important;font-size:18px;font-weight:600}
+.tools{display:flex;flex-direction:column;margin:-8px -12px 0 0}
+.tools .icon{min-height:44px;height:44px}
+.fav{color:var(--soft)}
+.fav[aria-pressed=true]{color:var(--pen)}
+.fav[aria-pressed=true] svg{fill:currentColor}
+.lab{display:inline-block;margin-bottom:2px;font-size:15px;font-weight:600;color:var(--pen)}
+.rep{margin-top:12px;padding-left:14px;border-left:4px solid var(--mid)}
+.rep+.rep{margin-top:8px}
+.rep .ja{font-size:19px}
+.ph .tip{margin:12px 0 0;font-size:16px}
+.only{font-size:15px}
+.ways{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ways button{min-height:40px;padding:0 14px;border-radius:20px;font-size:15px;box-shadow:none}
+.ways [aria-pressed=true]{border-color:var(--pen);background:var(--tint)}
+.talk>h2{margin-top:28px}
+.chat li{width:88%;margin-top:10px;padding:10px 14px 12px;border-radius:4px 16px 16px 16px;background:var(--wash)}
+.chat .me{margin-left:auto;border-radius:16px 4px 16px 16px;background:var(--tint)}
+.talk .sticks{margin-top:20px}
+.favs{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;text-align:left}
+.favs svg{fill:var(--yellow);stroke:none}
+.favs .soft{margin-left:auto}
+.cta #find{background:none;border-color:#fff;color:#fff;box-shadow:0 4px 0 var(--deep)}
+.sign{--mid:color-mix(in srgb,var(--go) 30%,#fff)}
+.sign .rj{color:#566274}
+.sign .vi mark{color:inherit}
+.heard{display:flex;flex-direction:column;align-items:center}
+.heard .ja{font-size:25px;font-weight:600;line-height:1.5}
+.talk-quiz .ques{padding:12px 0}
+.talk-quiz .opts.one{grid-template-columns:1fr}
+.talk-quiz .opts button{min-height:54px;font-size:17px}
+.flash div.ans{width:100%}
+div.flash{border:2px solid var(--line);cursor:pointer}
+.lesson>.bar{flex:none;margin-bottom:12px}
+.quiz>.bar{margin-bottom:0}
+.ja,.kana,.jp,.zoom p{word-break:auto-phrase;text-wrap:pretty}
+.heard p,.sign p,.zoom p,.flash p,.ques p{text-wrap:balance}
+.zoom p+p{margin:10px 0 0}.zoom button{margin-top:22px}
+.flash .ans .ja{font-size:20px;font-weight:500}
+.prow{grid-template-columns:minmax(0,1fr) auto!important}
+.prow .entry{grid-template-columns:minmax(0,1fr)}
+.prow .ja{font-size:19px;line-height:1.45}
+.prow .vi{display:block;margin-top:2px}
+.zoom{width:min(92vw,560px);padding:28px 22px;border:0;border-radius:20px;background:#fff;color:var(--black);text-align:center}
+.zoom::backdrop{background:#10151dcc}
+.zoom p:first-child{font-size:clamp(28px,8.4vw,56px);font-weight:700;line-height:1.4}
+.zoom .soft{font-size:19px;color:#566274}
+.zoom button{width:100%}
+@media(max-height:760px){.talk-quiz .sheet:not(.ok,.no){display:none}.quiz .sheet.ok,.quiz .sheet.no{position:sticky;bottom:calc(56px + env(safe-area-inset-bottom));z-index:1}}
 @media(max-height:700px){.ask{min-height:68px;margin-bottom:6px}.say{min-height:44px}.lesson{--used:344px}.free{--used:370px}.free .seg{margin-bottom:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path,.maru path{stroke-dashoffset:0;opacity:1}.n{opacity:1}.pad .bad{opacity:.5}}
 .sign-name .big.t3{font-size:clamp(24px,7.4vw,32px)}

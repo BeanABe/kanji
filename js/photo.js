@@ -14,7 +14,7 @@ const IN_APP = PHONE && (/; wv\)|\bClaude\b/i.test(UA) || /WebView/i.test(BRANDS
   || (/Android/.test(UA) && !!BRANDS && !/Google Chrome|Edge|Opera|Samsung|Brave|Vivaldi/i.test(BRANDS)));
 const PAGE = 'https://claude.ai/artifact/Rt1WJ4pcvCq5cWeWrqhjw9';
 
-export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain, line }) {
+export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line }) {
   const $ = (id) => document.getElementById(id);
   const sampleP = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
   const canRead = sampleP.then(async (s) => (s && (await s.limits().catch(() => null))?.images ? s : null));
@@ -188,7 +188,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
 
   /* ---------- Kết quả ---------- */
   function row(w, box) {
-    return `<li><label class="check">${box}</label><button class="entry word" data-w="${esc(store.wordId(w))}"><span class="what"><b class="ja" lang="ja">${esc(w.w)}</b><small lang="ja">${esc(w.r)}</small></span>
+    return `<li><label class="check">${box}</label><button class="entry word" data-w="${esc(store.wordId(w))}"><span class="what"><b class="ja" lang="ja">${esc(w.w)}</b><small lang="ja">${esc(w.r)}</small><small>${rj(w.r)}</small></span>
       <span class="what"><b>${esc(w.vi)}</b>${w.hv ? `<small>Hán Việt: ${esc(w.hv)}</small>` : ''}${isN5(w) ? '<i class="tag t-n5">N5</i>' : ''}${doubt(w) ? '<i class="tag t-warn">xem lại</i>' : ''}</span></button></li>`;
   }
   function result(scan, pick, y = 0) {
@@ -251,7 +251,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
     const can = cards.map((x) => x[1]).filter(Boolean);
     const warn = doubt(w), pic = thumb(scan?.thumb, 'Ảnh đã chụp');
     show(`<div class="lesson wrap">${topBar('Chi tiết từ')}${pic ? `<div class="wordpic">${pic}</div>` : ''}
-      <div class="headword"><div><p class="ja${w.w.length > 5 ? ' long' : ''}" lang="ja">${esc(w.w)}</p><p class="yomi" lang="ja">${esc(w.r)}</p></div>${sayBtn([w.w, esc(w.r)])}</div>
+      <div class="headword"><div><p class="ja${w.w.length > 5 ? ' long' : ''}" lang="ja">${esc(w.w)}</p><p class="yomi" lang="ja">${esc(w.r)}</p><p>${rj(w.r)}</p></div>${sayBtn([w.w, esc(w.r)])}</div>
       <div id="mean"><p class="mean">${esc(vi)}${kept ? ' <button class="link" id="edit">Sửa</button>' : ''}</p></div>
       ${w.hv ? `<p class="soft">Hán Việt: ${esc(w.hv)}</p>` : ''}${warn ? `<p class="tip warn">${warn}</p>` : ''}
       <h2>Từng chữ</h2><ul class="list chars2">${cards.map(([ch, c]) => {
@@ -260,7 +260,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
           ${part?.type ? `<span class="r">Ở đây đọc <b lang="ja">${esc(part.part)}</b> <i class="tag ${TAG[part.type]}">${part.type === 'riêng' ? 'đọc riêng' : part.type}</i></span>` : ''}
           ${readings({ on: esc(c.on), kun: esc(c.kun) })}</span></button></li>` : `<li class="empty"><span lang="ja">${esc(ch)}</span>: chưa tải được nét viết.</li>`;
       }).join('')}</ul>
-      ${w.ex ? `<h2>Câu mẫu</h2><div class="sent"><p lang="ja">${esc(w.ex.ja)}</p><p class="soft" lang="ja">${esc(w.ex.r)}</p><p>${esc(w.ex.vi)}</p></div>` : ''}
+      ${w.ex ? `<h2>Câu mẫu</h2><div class="sent"><p lang="ja">${esc(w.ex.ja)}</p><p class="soft" lang="ja">${esc(w.ex.r)}</p><p>${rj(w.ex.r)}</p><p>${esc(w.ex.vi)}</p></div>` : ''}
       ${kept ? `<p class="soft fine">Lưu ngày ${day(kept.at)}. <button class="link" id="del">Xóa khỏi Sổ từ</button></p>` : ''}
       <p class="say" id="say" aria-live="polite"></p>
       <div class="foot row sticks">${kept ? '' : '<button id="keep">Lưu từ</button>'}<button class="main" id="write"${can.length ? '' : ' disabled'}>Tập viết</button></div></div>`);
@@ -298,7 +298,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
       const hit = all.filter((w) => !q || w.w.includes(q) || (k && readingKey(w.r).startsWith(k)) || (v && ` ${plain(w.vi)} ${plain(w.hv || '')}`.includes(' ' + v)));
       const st = store.status();
       $('list').innerHTML = hit.map((w) => `<li class="one"><button class="entry word" data-w="${esc(w.id)}"><span class="face pic">${thumb(store.scanOf(w)?.thumb) || `<span lang="ja">${esc(w.w[0])}</span>`}</span>
-        <span class="what"><b class="ja" lang="ja">${esc(w.w)}</b> <small lang="ja">${esc(w.r)}</small><span class="r">${esc(w.vi)}</span><small>${day(w.at)}</small></span></button></li>`).join('')
+        <span class="what"><b class="ja" lang="ja">${esc(w.w)}</b> <small lang="ja">${esc(w.r)}</small> <small class="rj">${rj(w.r)}</small><span class="r">${esc(w.vi)}</span><small>${day(w.at)}</small></span></button></li>`).join('')
         || `<li class="empty">${st === 'loading' ? 'Đang mở Sổ từ.' : st === 'slow' ? 'Chưa mở được Sổ từ. Kiểm tra mạng, app sẽ tự thử lại.' : all.length ? 'Không thấy từ nào.' : 'Chưa có từ nào. Chụp một tấm biển rồi lưu từ đầu tiên.'}</li>`;
       if (st === 'local' && all.length) $('list').insertAdjacentHTML('beforeend', '<li class="empty fine">Từ đang được lưu trong máy này.</li>');
     };

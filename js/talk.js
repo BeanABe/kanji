@@ -1,0 +1,220 @@
+// Tuyến Câu nói: câu dùng hằng ngày theo tình huống. Mỗi ga có câu sẽ nghe (kèm cách đáp), câu muốn nói, hội thoại.
+import { PHRASES } from './phrases.js';
+import { shuffle } from './conj.js';
+import { readingKey, plain } from './search.js';
+import { lines, hi, bare, kana, romajiLine } from './text.js';
+
+const STOPS = PHRASES.flatMap(([, s]) => s);
+const ZONE = new Map(PHRASES.flatMap(([z, ss]) => ss.map((s) => [s, z])));
+const WAYS = [['n', 'Ngắn gọn'], ['l', 'Lịch sự'], ['t', 'Thân mật']];
+const PASS = 0.8, ROUND = 8;
+const same = (a, b) => bare(a).replace(/[。、？！\s]/g, '') === bare(b).replace(/[。、？！\s]/g, '');
+
+/** Câu hỏi luyện tập của một ga: nghe hiểu, chọn câu đáp, chọn câu cần nói. */
+export function makeTalk(stop, count = ROUND, r = Math.random) {
+  const out = [], zone = ZONE.get(stop);
+  const others = (list, ok, n = 3) => { const got = []; for (const x of list) if (got.length < n && ok(x) && !got.some((y) => y === x || (Array.isArray(x) && same(x[0], y[0])))) got.push(x); return got; };
+  const far = shuffle(STOPS.filter((s) => s !== stop), r);
+  for (const h of stop.hear) {
+    const wrong = others([...shuffle(stop.hear, r), ...far.flatMap((s) => s.hear)].map((x) => x.vi), (v) => bare(v) !== bare(h.vi));
+    out.push({ kind: 'mean', jp: h.s, vi: h.vi, ask: 'Câu này nghĩa là gì?', answer: h.vi, options: shuffle([h.vi, ...wrong], r) });
+    const reply = h.a.find((a) => a[3]);
+    if (!reply) continue;
+    // câu đáp sai lấy từ khu khác để không có hai đáp án cùng hợp
+    const bad = others(shuffle(STOPS.filter((s) => ZONE.get(s) !== zone).flatMap((s) => s.hear.flatMap((x) => x.a)), r), (a) => a[3] && !h.a.some((b) => same(a[0], b[0])) && !/^(はい|いいえ)/.test(bare(a[0])) , 2);
+    out.push({ kind: 'reply', jp: h.s, vi: h.vi, ask: 'Bạn đáp thế nào?', answer: reply, options: shuffle([reply, ...bad], r) });
+  }
+  for (const s of stop.say) {
+    const way = ['n', 'l', 't'].find((w) => s.w[w]), right = s.w[way];
+    const pool = [...shuffle(stop.say, r), ...far.flatMap((x) => x.say)].filter((x) => x !== s && x.w[way] && !Object.values(x.w).some((v) => Object.values(s.w).some((q) => same(q[0], v[0])))).map((x) => x.w[way]);
+    out.push({ kind: 'say', say: s.vi, ask: 'Nói tiếng Nhật thế nào?', answer: right, options: shuffle([right, ...others(pool, () => true, 2)], r), way });
+  }
+  // trộn đều ba loại
+  const by = { mean: [], reply: [], say: [] };
+  shuffle(out, r).forEach((q) => by[q.kind].push(q));
+  const mixed = [];
+  while (mixed.length < count && (by.mean.length || by.reply.length || by.say.length)) for (const k of ['mean', 'reply', 'say']) if (by[k].length && mixed.length < count) mixed.push(by[k].pop());
+  return mixed;
+}
+
+/** Tìm câu theo nghĩa tiếng Việt, chữ Nhật, kana hoặc romaji. Trả về [ga, 'hear' | 'say', thứ tự, câu, nghĩa]. */
+export function findPhrases(q) {
+  const s = q.normalize('NFKC').trim(), v = plain(s), k = readingKey(s), out = [];
+  const hit = ([jp, y], vi) => !s || bare(jp).includes(s) || (v && ` ${plain(bare(vi))}`.includes(' ' + v)) || (k.length > 2 && readingKey(kana(bare(y)).replace(/\s/g, '')).includes(k));
+  STOPS.forEach((st, i) => {
+    st.hear.forEach((h, n) => { if (hit(h.s, h.vi)) out.push([i, 'hear', n, h.s, h.vi]); });
+    st.say.forEach((x, n) => { const w = ['n', 'l', 't'].map((c) => x.w[c]).filter(Boolean), f = w.find((c) => hit(c, x.vi)); if (f) out.push([i, 'say', n, v && ` ${plain(bare(x.vi))}`.includes(' ' + v) ? w[0] : f, x.vi]); });
+  });
+  return out;
+}
+
+export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, ring, sign, verdict }) {
+  const $ = (id) => document.getElementById(id);
+  const best = (s) => getDb().talk[s.k]?.best || 0, passed = (s) => best(s) >= PASS;
+  const voiceOf = ([jp]) => esc(bare(jp));
+  const key = (vi) => bare(vi).slice(0, 160);
+  const faved = (vi) => !!getDb().fav[key(vi)];
+  const tools = (s, vi) => `<span class="tools">${speakBtn(voiceOf(s))}<button class="icon" data-big="${esc(bare(s[0]))}" data-y="${esc(bare(s[1]))}" aria-label="Phóng to để cho người khác xem">${icon('big')}</button>${vi ? `<button class="icon fav" data-fav="${esc(key(vi))}" aria-pressed="${faved(vi)}" aria-label="Đánh dấu câu này">${icon('star')}</button>` : ''}</span>`;
+
+  const hearCard = (h, id) => `<li class="ph" id="${id}"><div class="ph-top"><div>${lines(h.s)}<p class="vi">${hi(h.vi)}</p></div>${tools(h.s, h.vi)}</div>
+    ${h.a.map((a, n) => `<div class="rep"><span class="lab">${n ? 'hoặc' : 'Bạn đáp'}</span><div class="ph-top"><div>${lines(a)}<p class="vi">${hi(a[2])}</p></div>${speakBtn(voiceOf(a))}</div></div>`).join('')}
+    ${h.note ? `<p class="tip">${esc(h.note)}</p>` : ''}</li>`;
+  const sayBody = (x, w) => `<div class="ph-top"><div>${lines(x.w[w])}</div>${tools(x.w[w], x.vi)}</div>${w === 't' ? '<p class="soft only">Chỉ nói với bạn bè, người nhà.</p>' : ''}`;
+  const sayCard = (x, id) => { const ws = WAYS.filter(([c]) => x.w[c]); return `<li class="ph" id="${id}"><p class="vi big-vi">${hi(x.vi)}</p>
+    ${ws.length > 1 || ws[0][0] === 't' ? `<div class="ways" role="group" aria-label="Cách nói">${ws.map(([c, n], i) => `<button data-way="${c}" aria-pressed="${!i}">${n}</button>`).join('')}</div>` : ''}<div class="body">${sayBody(x, ws[0][0])}</div>
+    ${x.note ? `<p class="tip">${esc(x.note)}</p>` : ''}</li>`; };
+
+  // Nút trong các thẻ câu: đổi cách nói, đánh dấu, phóng to
+  function bindCards(root, find) {
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.way) {
+        const li = b.closest('.ph');
+        li.querySelectorAll('[data-way]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        li.querySelector('.body').innerHTML = sayBody(find(li.id), b.dataset.way);
+      } else if (b.dataset.fav) {
+        const fav = getDb().fav, k = b.dataset.fav;
+        if (fav[k]) delete fav[k]; else fav[k] = 1;
+        save();
+        b.setAttribute('aria-pressed', !!fav[k]);
+      } else if (b.dataset.big) zoom(b.dataset.big, b.dataset.y);
+    });
+  }
+  function zoom(jp, y) {
+    const d = document.createElement('dialog');
+    d.className = 'zoom';
+    d.innerHTML = `<p lang="ja">${esc(jp)}</p><p class="soft" lang="ja">${jp === kana(y).replace(/ /g, '') ? '' : esc(kana(y))}</p><p class="soft rj">${esc(romajiLine(y))}</p><button class="main">Đóng</button>`;
+    d.querySelector('button').onclick = () => d.close();
+    d.onclose = () => d.remove();
+    document.body.append(d);
+    d.showModal();
+  }
+
+  /* ---------- Trang Hôm nay ---------- */
+  function talkHome() {
+    const next = STOPS.find((s) => !passed(s)), hero = next || STOPS[0], at = STOPS.indexOf(hero), done = STOPS.filter(passed).length, n = Object.keys(getDb().fav).length;
+    const mark = (s) => ring('C', STOPS.indexOf(s) + 1, passed(s) ? 100 : Math.round(best(s) * 100)), near = (s) => (s ? esc(s.t) : '');
+    const h = hero.hear[0];
+    show(`${head('talk')}<div class="todo"><h2>${next ? 'Tình huống tiếp theo' : 'Đã qua hết các tình huống'}</h2></div>
+        ${sign({ mark: mark(hero), zone: esc(ZONE.get(hero)), count: esc(hero.t), prev: near(STOPS[at - 1]), next: near(STOPS[at + 1]), body: `<p class="big w5" lang="ja">${hi(h.s[0])}</p><p class="rj">${hi(romajiLine(h.s[1]))}</p><p class="vi">${hi(h.vi)}</p>` })}
+        <div class="row cta"><button id="find">Tìm câu</button><button class="main" id="go">Học ga này</button></div></div></section>
+      <section class="home wrap"><div class="row"><h2>Tình huống hằng ngày</h2><span class="soft">${done}/${STOPS.length} ga</span></div><p class="soft">Mở ga nào trước cũng được. Đúng từ 80% phần luyện tập là đạt.</p>
+        ${n ? `<button class="favs" id="favs">${icon('star')}Câu đã đánh dấu<span class="soft">${n}</span></button>` : ''}
+        ${PHRASES.map(([z, ss]) => `<h3><span>${esc(z)}</span><span class="soft">${ss.filter(passed).length}/${ss.length}</span></h3><ol class="route">${ss.map((s) => `<li class="stop${passed(s) ? ' full' : ''}${s === next ? ' now' : ''}"><button data-k="${s.k}">${mark(s)}<span><b>${esc(s.t)}</b><small>${s.hear.length} câu nghe, ${s.say.length} câu nói</small></span>
+        ${!passed(s) && best(s) ? `<span class="soft">${Math.round(best(s) * 100)}%</span>` : ''}</button></li>`).join('')}</ol>`).join('')}</section>`, 'home');
+    on('go', () => stop(at));
+    on('find', () => home.find());
+    if (n) on('favs', favs);
+    document.querySelectorAll('.route').forEach((u) => { u.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) stop(STOPS.findIndex((s) => s.k === b.dataset.k)); }; });
+  }
+
+  /* ---------- Một ga ---------- */
+  const MODES = [['view', 'Xem'], ['quiz', 'Luyện tập'], ['card', 'Lật thẻ']];
+  const frame = (i, m) => `<div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><h2></h2><button class="icon" id="prev" aria-label="Ga trước"${i ? '' : ' disabled'}>${icon('back')}</button>
+    <span class="pos">${i + 1}/${STOPS.length}</span><button class="icon flip" id="fwd" aria-label="Ga sau"${i < STOPS.length - 1 ? '' : ' disabled'}>${icon('back')}</button></div>
+    <div class="seg" role="group" aria-label="Chế độ">${MODES.map(([k, n]) => `<button data-mode="${k}" aria-pressed="${k === m}">${n}</button>`).join('')}</div>`;
+  const open = { view: (i, back) => stop(i, back), quiz: (i, back) => quiz(i, back), card: (i, back) => flash(i, back) };
+  function bindFrame(i, back) {
+    on('back', back);
+    on('prev', () => stop(i - 1, back)); on('fwd', () => stop(i + 1, back));
+    document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => open[b.dataset.mode](i, back); });
+  }
+  function stop(i, back = home, target = '') {
+    line('talk');
+    const s = STOPS[i];
+    show(`<div class="lesson wrap free talk">${frame(i, 'view')}<h1 class="t">${esc(s.t)}</h1>
+      ${s.hear.length ? `<h2>Bạn sẽ nghe</h2><ul class="phs">${s.hear.map((h, n) => hearCard(h, `hear-${n}`)).join('')}</ul>` : ''}
+      ${s.say.length ? `<h2>Bạn muốn nói</h2><ul class="phs">${s.say.map((x, n) => sayCard(x, `say-${n}`)).join('')}</ul>` : ''}
+      ${s.talk.map((t) => `<h2>${esc(t.t)}</h2><ol class="chat">${t.l.map(([me, jp, y, vi]) => `<li class="${me ? 'me' : ''}"><span class="lab">${me ? 'Bạn' : 'Họ'}</span><div class="ph-top"><div>${lines([jp, y])}<p class="vi">${hi(vi)}</p></div>${speakBtn(voiceOf([jp]))}</div></li>`).join('')}</ol>`).join('')}
+      <div class="foot row sticks"><button class="main" id="go">Luyện tập</button></div></div>`);
+    bindFrame(i, back);
+    on('go', () => quiz(i, back));
+    bindCards(document.querySelector('.talk'), (id) => s.say[+id.split('-')[1]]);
+    const el = target && $(target);
+    if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'center' }); }
+  }
+
+  /* ---------- Luyện tập ---------- */
+  function quiz(i, back = home) {
+    line('talk');
+    const s = STOPS[i], qs = makeTalk(s);
+    let n = 0, good = 0;
+    const text = (o) => (Array.isArray(o) ? `<span lang="ja">${esc(bare(o[0]))}</span><small class="rj">${esc(bare(romajiLine(o[1])))}</small>` : esc(bare(o)));
+    const step = () => {
+      const q = qs[n];
+      if (!q) return end();
+      show(`<div class="lesson wrap free quiz talk-quiz">${frame(i, 'quiz')}<div class="bar" aria-label="Câu ${n + 1} trên ${qs.length}"><i style="width:${Math.round((100 * n) / qs.length)}%"></i></div>
+        <div class="ques">${q.jp ? `<div class="heard">${lines(q.jp)}${speakBtn(voiceOf(q.jp))}</div>${q.kind === 'reply' ? `<p class="soft">${hi(q.vi)}</p>` : ''}` : `<p class="viq">${hi(q.say)}</p>${q.way === 't' ? '<p class="soft">Nói với người nhà</p>' : ''}`}<p class="vi"><b>${q.ask}</b></p></div>
+        <div class="opts one">${q.options.map((o, k) => `<button data-o="${k}">${text(o)}</button>`).join('')}</div>
+        <div class="sheet" id="sheet"><p class="say" id="say" aria-live="polite"></p><div class="foot row" id="foot"></div></div></div>`);
+      bindFrame(i, back);
+      if (q.jp) speak(bare(q.jp[0]));
+      document.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => {
+        const right = q.options[+b.dataset.o] === q.answer;
+        if (right) good++;
+        document.querySelectorAll('[data-o]').forEach((x) => { x.disabled = true; if (q.options[+x.dataset.o] === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        if (Array.isArray(q.answer)) speak(bare(q.answer[0]));
+        verdict(right, right ? (q.kind === 'reply' ? `Đúng. Nghĩa là: ${bare(q.answer[2])}` : 'Đúng.') : `Chưa đúng. Đáp án: ${Array.isArray(q.answer) ? `${bare(q.answer[0]).replace(/。$/, '')} (${bare(romajiLine(q.answer[1])).replace(/\.$/, '')})` : bare(q.answer)}`);
+        $('foot').innerHTML = `<button class="main" id="next">${n === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp'}</button>`;
+        on('next', () => { n++; step(); });
+      }; });
+    };
+    const end = () => {
+      const rate = good / qs.length, db = getDb(), o = db.talk[s.k] || { best: 0, n: 0 };
+      db.talk[s.k] = { best: Math.max(o.best, rate), n: o.n + 1 };
+      logToday().r++;
+      save();
+      const ok = rate >= PASS, more = i < STOPS.length - 1;
+      show(`<div class="lesson wrap"><div class="done">${ok ? flower : ''}<h1>Đúng ${good}/${qs.length} câu</h1><p>${ok ? 'Ga này đã đạt.' : 'Cần đúng từ 80% để đạt. Xem lại các câu rồi thử lần nữa nhé.'}</p></div>
+        <div class="foot row"><button id="again">${ok ? 'Làm lại' : 'Xem lại câu'}</button><button class="main" id="next">${ok && more ? 'Ga sau' : ok ? 'Xong' : 'Làm lại'}</button></div></div>`);
+      on('again', () => (ok ? quiz(i, back) : stop(i, back)));
+      on('next', () => (ok && more ? stop(i + 1, back) : ok ? back() : quiz(i, back)));
+    };
+    step();
+  }
+
+  /* ---------- Lật thẻ: thấy tiếng Việt, tự nói, rồi lật ---------- */
+  function flash(i, back = home) {
+    line('talk');
+    const q = shuffle(STOPS[i].say, Math.random), total = q.length;
+    let done = 0;
+    const step = () => {
+      const x = q[0];
+      if (!x) {
+        show(`<div class="lesson wrap"><div class="done">${flower}<h1>Xong ${total} câu</h1><p>Câu chưa nhớ đã được hỏi lại đến khi nhớ.</p></div><div class="foot row"><button id="again">Luyện tập</button><button class="main" id="out">Xong</button></div></div>`);
+        on('again', () => quiz(i, back)); on('out', () => stop(i, back));
+        return;
+      }
+      show(`<div class="lesson wrap free">${frame(i, 'card')}<div class="bar" aria-label="Đã nhớ ${done} trên ${total}"><i style="width:${Math.round((100 * done) / total)}%"></i></div>
+        <div class="flash" id="flash"><p class="viq">${hi(x.vi)}</p><div class="ans" id="ans"><p class="soft">Tự nói câu này bằng tiếng Nhật rồi lật.</p></div></div>
+        <div class="foot row" id="foot"><button class="main" id="open">Lật thẻ</button></div></div>`);
+      bindFrame(i, back);
+      const flip = () => {
+        $('flash').onclick = null; $('flash').classList.add('open');
+        const ws = WAYS.filter(([c]) => x.w[c]);
+        $('ans').innerHTML = ws.map(([c, name]) => `<div><span class="lab">${name}</span>${lines(x.w[c])}</div>`).join('');
+        $('foot').innerHTML = '<button id="no">Chưa nhớ</button><button class="main" id="yes">Nhớ</button>';
+        speak(bare(x.w[ws[0][0]][0]));
+        on('no', () => { q.push(q.shift()); step(); });
+        on('yes', () => { q.shift(); done++; step(); });
+      };
+      on('open', flip); $('flash').onclick = flip;
+    };
+    step();
+  }
+
+  /* ---------- Câu đã đánh dấu ---------- */
+  function favs() {
+    line('talk');
+    const list = STOPS.flatMap((s) => [...s.hear.map((h) => ['hear', h]), ...s.say.map((x) => ['say', x])]).filter(([, x]) => faved(x.vi));
+    show(`<div class="lesson wrap free talk"><div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><h2>Câu đã đánh dấu</h2></div>
+      <ul class="phs">${list.map(([t, x], n) => (t === 'hear' ? hearCard : sayCard)(x, `fav-${n}`)).join('') || '<li class="empty soft">Chưa có câu nào. Chạm ngôi sao ở mỗi câu để đánh dấu.</li>'}</ul></div>`);
+    on('back', home);
+    bindCards(document.querySelector('.talk'), (id) => list[+id.split('-')[1]][1]);
+  }
+
+  /** Dòng kết quả cho mục Tra cứu, phần Câu. */
+  const phraseRow = ([i, kind, n, s, vi]) => `<li class="prow"><button class="entry" data-stop="${i}" data-at="${kind}-${n}"><span class="what">${lines(s)}<span class="vi">${hi(vi)}</span><small>${esc(STOPS[i].t)}</small></span></button>${speakBtn(voiceOf(s))}</li>`;
+  return { talkHome, findPhrases, phraseRow, openPhrase: (b, back) => stop(+b.dataset.stop, back, b.dataset.at) };
+}

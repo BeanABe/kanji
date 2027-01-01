@@ -66,8 +66,25 @@ def run(p, w, h, scheme):
         pg.click(f'[data-k="{l["k"]}"]'); fits(); pg.click("#go"); fits(); pg.locator("[data-o]").first.click(); assert pg.locator(".right").count() == 1; pg.click("[data-tab=home]")
     # tra từ
     pg.click("[data-tab=table]"); pg.click("[data-kind=word]"); pg.fill("#q", "taberu"); assert "ăn" in pg.inner_text("#list"); fits(); shot("10-tratu"); pg.click("[data-kind=kanji]"); pg.fill("#q", ""); assert pg.locator(".entry").count() == 103
+    # --- câu nói ---
+    pg.click("[data-tab=home]"); pg.click("[data-track=talk]"); fits(); assert "ポイントカード" in pg.inner_text(".sign"); pg.click("#go")
+    assert pg.locator("#say-2 mark").count() > 0 and "pointo kaado" in pg.inner_text("#hear-0"); pg.click("#say-2 [data-way=t]"); assert "忘れちゃった" in pg.inner_text("#say-2") and "bạn bè" in pg.inner_text("#say-2")
+    pg.click("#say-2 .fav"); pg.click("#say-2 [data-big]"); assert pg.locator("dialog[open]").count() == 1; pg.click("dialog button"); pg.wait_for_selector("dialog", state="detached")
+    pg.click("[data-mode=card]"); fits(); pg.click("#open"); pg.click("#no"); pg.click("#open"); pg.click("#yes")
+    pg.click("[data-mode=quiz]"); c = 0
+    while pg.locator("[data-o]").count():
+        fits(); pg.click("[data-o] >> nth=1"); assert pg.locator(".right").count() == 1
+        b = pg.locator("#next").bounding_box(); assert b["y"] + b["height"] <= pg.locator(".tabs").bounding_box()["y"] + 1, "nút Câu tiếp nằm khuất"; c += 1; pg.click("#next")
+    assert c == 8 and "sm-point" in saved()["talk"]
+    pg.click("[data-tab=home]"); pg.click("#favs"); assert pg.locator(".ph").count() == 1; pg.click("#back")
+    for k in pg.eval_on_selector_all(".route [data-k]", "b => b.map(x => x.dataset.k)"):
+        pg.click(f'[data-k="{k}"]'); fits(); pg.click("[data-tab=home]")
+    pg.click("#find"); pg.fill("#q", "tra tien"); assert pg.locator(".prow").count() > 0; fits(); pg.fill("#q", "douzo"); pg.click(".prow .entry >> nth=0"); assert pg.locator(".ph.hit").count() == 1; pg.click("#back"); assert pg.input_value("#q") == "douzo"
+    pg.fill("#q", ""); pg.click("[data-kind=kanji]")
+    # tắt romaji
+    pg.click("[data-tab=home]"); pg.click("#set"); pg.select_option("#rj", "false"); pg.click("#back"); assert not pg.locator(".sign .rj").is_visible(); pg.click("#set"); pg.select_option("#rj", "true"); pg.click("#back"); pg.click("[data-track=grammar]")
     # sao lưu giữ cả hai phần
-    pg.click("[data-tab=home]"); pg.click("#set"); code = pg.input_value("#dump"); pg.click("#wipe"); pg.click("#sure"); pg.click("#set"); pg.fill("#dump", code); pg.click("#load"); d = saved(); assert len(d["vocab"]) == 5 and d["gram"]["tai"]["best"] == 1
+    pg.click("[data-tab=home]"); pg.click("#set"); code = pg.input_value("#dump"); pg.click("#wipe"); pg.click("#sure"); pg.click("#set"); pg.fill("#dump", code); pg.click("#load"); d = saved(); assert len(d["vocab"]) == 5 and d["gram"]["tai"]["best"] == 1 and len(d["fav"]) == 1 and "sm-point" in d["talk"]
     assert not errs, errs
     br.close(); print("OK", tag)
 
