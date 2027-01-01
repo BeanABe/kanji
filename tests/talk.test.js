@@ -50,6 +50,7 @@ test('câu hỏi: đủ số câu, có đúng một đáp án, lựa chọn khô
     }
   }
 });
+test('xáo trộn chạy được khi không truyền nguồn ngẫu nhiên', async () => { const { shuffle } = await import('../js/conj.js'); assert.equal(shuffle([1, 2, 3]).length, 3); });
 test('tìm câu bằng tiếng Việt, kana, romaji, chữ Nhật', () => {
   for (const q of ['tích điểm', 'tich diem', 'ポイントカード', 'pointokaado', 'fukuro']) assert.ok(findPhrases(q).length > 0, q);
   assert.equal(findPhrases('zzzqq').length, 0);

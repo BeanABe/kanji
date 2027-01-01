@@ -67,11 +67,13 @@ def run(p, w, h, scheme):
     # tra từ
     pg.click("[data-tab=table]"); pg.click("[data-kind=word]"); pg.fill("#q", "taberu"); assert "ăn" in pg.inner_text("#list"); fits(); shot("10-tratu"); pg.click("[data-kind=kanji]"); pg.fill("#q", ""); assert pg.locator(".entry").count() == 103
     # --- câu nói ---
+    pg.click("[data-tab=home]"); pg.click("[data-track=grammar]")
+    if pg.locator("#mix").count(): pg.click("#mix"); assert pg.locator("[data-o]").count() > 0; pg.click("[data-tab=home]")
     pg.click("[data-tab=home]"); pg.click("[data-track=talk]"); fits(); assert "ポイントカード" in pg.inner_text(".sign"); pg.click("#go")
     assert pg.locator("#say-2 mark").count() > 0 and "pointo kaado" in pg.inner_text("#hear-0"); pg.click("#say-2 [data-way=t]"); assert "忘れちゃった" in pg.inner_text("#say-2") and "bạn bè" in pg.inner_text("#say-2")
     pg.click("#say-2 .fav"); pg.click("#say-2 [data-big]"); assert pg.locator("dialog[open]").count() == 1; pg.click("dialog button"); pg.wait_for_selector("dialog", state="detached")
     pg.click("[data-mode=card]"); fits(); pg.click("#open"); pg.click("#no"); pg.click("#open"); pg.click("#yes")
-    pg.click("[data-mode=quiz]"); c = 0
+    pg.click("[data-mode=quiz]"); pg.click("#fwd"); assert pg.inner_text(".pos") == "2/32" and pg.get_attribute("[data-mode=quiz]", "aria-pressed") == "true"; pg.click("#prev"); c = 0
     while pg.locator("[data-o]").count():
         fits(); pg.click("[data-o] >> nth=1"); assert pg.locator(".right").count() == 1
         b = pg.locator("#next").bounding_box(); assert b["y"] + b["height"] <= pg.locator(".tabs").bounding_box()["y"] + 1, "nút Câu tiếp nằm khuất"; c += 1; pg.click("#next")

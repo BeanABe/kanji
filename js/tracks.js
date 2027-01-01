@@ -56,7 +56,7 @@ export function makeQuestions(lesson, count, r = Math.random) {
   return out.slice(0, count);
 }
 
-export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, ring, sign, verdict }) {
+export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, ring, sign, bindSign, verdict }) {
   const $ = (id) => document.getElementById(id);
   const id = (w) => store.wordId({ w: w[0], r: w[1] });
   const mine = () => store.words().map((w) => [w.w, w.r, w.vi]);
@@ -88,6 +88,8 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
         ${list.length ? '<button class="main" id="go">Học hôm nay</button>' : fresh.length ? '<button class="main" id="more">Học thêm 5 từ mới</button>' : ''}</div></section>
       <section class="home wrap"><div class="row"><h2>Lộ trình từ N5</h2><span class="soft">${done(all)}/${all.length} từ</span></div>
         <ol class="route">${ts.map(([name, ws], i) => { const n = done(ws); return `<li class="stop${n === ws.length ? ' full' : ''}${i === now ? ' now' : ''}"><button data-i="${i}">${mark(i)}<span><b>${esc(name)}</b><small>${n}/${ws.length} từ</small></span></button></li>`; }).join('')}</ol></section>`, 'home');
+    const near2 = (w) => () => theme(ts.findIndex(([, ws]) => ws.some((x) => id(x) === id(w))));
+    bindSign(near2(all[at - 1]), near2(all[at + 1]));
     if (list.length) on('go', () => cards(list, home));
     else if (fresh.length) on('more', () => cards(fresh.slice(0, 5), home));
     document.querySelector('.route').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) theme(+b.dataset.i); };
@@ -160,6 +162,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
       <section class="home wrap"><div class="row"><h2>Lộ trình ngữ pháp N5</h2><span class="soft">${done.length}/${LESSONS.length} bài</span></div><p class="soft">Đúng từ 80% phần luyện tập là đạt.</p>
         ${GRAMMAR.map(([g, ls]) => `<h3><span>${g}</span><span class="soft">${ls.filter(passed).length}/${ls.length}</span></h3><ol class="route">${ls.map((l) => `<li class="stop${passed(l) ? ' full' : ''}${l === next ? ' now' : ''}"><button data-k="${l.k}">${mk(l)}<span><b>${esc(l.t)}</b><small>${esc(l.p)}</small></span>
         ${!passed(l) && mark(l) ? `<span class="soft">${Math.round(mark(l) * 100)}%</span>` : ''}</button></li>`).join('')}</ol>`).join('')}</section>`, 'home');
+    bindSign(() => lesson(at - 1), () => lesson(at + 1));
     if (next) on('go', () => lesson(LESSONS.indexOf(next)));
     if (done.length > 1) on('mix', () => practice(shuffle(done).flatMap((l) => makeQuestions(l, 2)).slice(0, 10), 'Ôn tổng hợp', null, home));
     document.querySelectorAll('.route').forEach((u) => { u.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) lesson(LESSONS.findIndex((l) => l.k === b.dataset.k)); }; });

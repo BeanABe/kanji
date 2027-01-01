@@ -1,6 +1,6 @@
 // Chạy offline: mở từ bộ nhớ đệm trước, đồng thời tải bản mới cho lần mở sau.
 // Đổi VERSION khi thêm hoặc bớt file.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const FONTS = [400, 600, 700].flatMap((w) => ['latin', 'vietnamese'].map((s) => `fonts/signika-${s}-${w}-normal.woff2`));
 const FILES = ['./', 'css/app.css', 'js/app.js', 'js/data.js', 'js/grader.js', 'js/search.js', 'js/photo.js', 'js/tracks.js', 'js/talk.js', 'js/phrases.js', 'js/text.js', 'js/vocab.js', 'js/grammar.js', 'js/conj.js', 'js/numbers.js', 'js/scan.js', 'js/store.js', 'js/reading.js', 'js/kanji.js', 'js/srs.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', ...FONTS];

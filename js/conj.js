@@ -57,7 +57,7 @@ export function mistakes(w, cls, form) {
     te: five ? [i + 'て', s + (TE[e] === 'って' ? 'んで' : 'って')] : [s + 'って', w + 'て'] }[form];
 }
 
-const shuffle = (a, r) => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+const shuffle = (a, r = Math.random) => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 
 /**
  * Một câu hỏi chia thể bốn lựa chọn: một đúng, hai dạng sai hay gặp, còn lại là thể khác của chính từ đó.

@@ -149,6 +149,14 @@ function openTab(t) {
   }
   ({ home, table, book: P.book })[t]();
 }
+// Chạm đúp: cú chạm thứ hai không được ăn vào nút vừa hiện ra ở cùng chỗ (Lật thẻ → Nhớ).
+let tap = { t: 0, b: null };
+addEventListener('click', (e) => {
+  const b = e.pointerType === 'touch' && e.target.closest('button');
+  if (!b) return;
+  if (b !== tap.b && e.timeStamp - tap.t < 300) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  tap = { t: e.timeStamp, b };
+}, true);
 const on = (id, fn) => { document.getElementById(id).onclick = fn; };
 app.addEventListener('click', (e) => {
   const b = e.target.closest('[data-say]');
@@ -176,7 +184,14 @@ function streak() {
 const ring = (code, no, p) => `<span class="ring" style="--p:${p}%" aria-hidden="true">${no ? `<i>${code}</i><b>${String(no).padStart(2, '0')}</b>` : icon('book')}</span>`;
 // Biển tên ga: bài đang đến ở giữa, dải màu dưới ghi bài trước và bài sau.
 const sign = ({ mark, zone, count, body, prev, next }) => `<div class="sign"><div class="sign-top">${mark}<div><b>${zone}</b><small>${count}</small></div></div>
-    <div class="sign-name">${body}</div><div class="band"><span${prev ? '' : ' aria-hidden="true"'}>${prev || ''}</span><i></i><span>${next || ''}</span></div></div>`;
+    <div class="sign-name">${body}</div><div class="band">${prev ? `<button id="sg-prev" aria-label="Mở bài trước">${icon('back')}<span>${prev}</span></button>` : '<b></b>'}<i></i>${next ? `<button id="sg-next" aria-label="Mở bài sau"><span>${next}</span>${icon('back')}</button>` : '<b></b>'}</div></div>`;
+// Chạm vào biển cũng mở bài như nút chính; dải dưới mở bài trước, bài sau.
+function bindSign(prev, next) {
+  const s = app.querySelector('.sign'), a = s.querySelector('#sg-prev'), b = s.querySelector('#sg-next');
+  if (a) a.onclick = prev;
+  if (b) b.onclick = next;
+  s.onclick = (e) => { if (!e.target.closest('.band')) app.querySelector('#resume, #go, #more')?.click(); };
+}
 function home() {
   ({ kanji: kanjiHome, vocab: W.vocabHome, grammar: W.grammarHome, talk: C.talkHome })[db.track]();
   on('set', settings);
@@ -213,6 +228,7 @@ function kanjiHome() {
     ${canSave ? '' : '<p class="tip" style="margin-top:16px">Trình duyệt này không cho lưu dữ liệu, nên tiến độ sẽ mất khi đóng trang.</p>'}
   </section>`, 'home');
   document.getElementById('recent').onclick = (e) => { const b = e.target.closest('[data-recent]'); if (b) P.openRecent(b.dataset.recent); };
+  bindSign(() => detail(KANJI[at - 1], home, KANJI), () => detail(KANJI[at + 1], home, KANJI));
   if (L) on('resume', step);
   else if (q.length) on('go', () => startLesson(q));
   else if (moreNew) on('more', () => startLesson(buildQueue(ORDER, db.cards, today, 5)));
@@ -620,9 +636,9 @@ function settings() {
 }
 
 const P = photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line });
-const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: FLOWER, head: head3, line, ring, sign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
+const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 home.find = () => { T.kind = 'talk'; T.q = ''; Y.table = 0; table(); document.getElementById('q').focus(); };
-const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, sign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
+const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 home();
 P.onWords(() => {
   const r = document.getElementById('recent');
