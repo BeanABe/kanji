@@ -30,7 +30,8 @@ Mỗi phần học là một tuyến tàu, mỗi bài là một ga có số (K 0
 | Cam `#c24e00` | Tuyến Từ mới, Chụp, Sổ từ |
 | Tím `#7d3cb5` | Tuyến Ngữ pháp |
 | Xanh ngọc `#00737f` | Tuyến Câu nói |
-| Xanh lá, đỏ | Chỉ để báo đúng, sai (và hoa điểm mười) |
+| Xanh lá, đỏ | Báo đúng, sai (và hoa điểm mười) |
+| Đỏ kèm gạch trên | Âm đọc cao trong từ |
 | Vàng `#ffc72c` | Nút máy ảnh, âm kun, chuỗi ngày học |
 
 Màu đặt ở đầu `css/app.css`; `body[data-line]` quyết định màn hình đang ở tuyến nào.
@@ -78,6 +79,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/numbers.js` | Chỗ đặt số thứ tự nét, tránh đè lên nét |
 | `js/scan.js` | Lời nhắc gửi Claude và phần lọc câu trả lời |
 | `js/reading.js` | Đối chiếu cách đọc của từ với âm on/kun từng chữ |
+| `js/pitch.js`, `js/pitchdata.js`, `data/p/` | Tô đỏ âm đọc cao của từ; số liệu tạo bằng `tools/build_pitch.py` |
 | `js/kanji.js`, `data/k/` | Nét viết và cách đọc của mọi kanji, tải theo gói |
 | `js/store.js` | Lưu Sổ từ: kho riêng trong Claude, hoặc trong trình duyệt |
 | `js/search.js` | Tìm chữ, đổi kana sang romaji |
@@ -95,4 +97,9 @@ Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong hàm
 
 - Nét viết: [KanjiVG](https://kanjivg.tagaini.net), © Ulrich Apel, giấy phép [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `js/data.js`, `tools/kanjivg/` và các icon dùng dữ liệu này nên theo cùng giấy phép.
 - Cách đọc: KANJIDIC2 của [EDRDG](https://www.edrdg.org/), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), lấy qua [kanji-data](https://github.com/davidluzgouveia/kanji-data). `data/k/` gộp dữ liệu này với nét của KanjiVG.
+- Giọng cao thấp (trọng âm Tokyo): chỉ tô khi có ít nhất hai nguồn khớp nhau, hoặc có trong OJAD mà không nguồn nào trái. Từ chưa đủ nguồn thì để trống. Nguồn của từng từ trong app ghi ở `tools/pitch_sources.tsv`.
+  - [Kanjium](https://github.com/mifunetoshiro/kanjium), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): "The pitch accent notation, verb particle data, phonetics, homonyms and other additions or modifications to EDICT, KANJIDIC or KRADFILE were provided by Uros O. through his free database." `js/pitchdata.js` và `data/p/` lấy từ đây nên theo cùng giấy phép.
+  - [UniDic](https://clrd.ninjal.ac.jp/unidic/) qua gói [unidic-lite](https://pypi.org/project/unidic-lite/): đối chiếu.
+  - [Wadoku](https://www.wadoku.de/) qua [anki_add_pitch](https://github.com/IllDepence/anki_add_pitch): đối chiếu.
+  - [OJAD](https://www.gavo.t.u-tokyo.ac.jp/ojad/), Đại học Tokyo: tra từng từ ngày 2027-01-02.
 - Phông chữ: Signika, giấy phép SIL OFL 1.1 (`fonts/OFL.txt`).

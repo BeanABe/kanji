@@ -5,6 +5,7 @@ import { hi, star, kana, romajiLine, romajiWord, boldJa } from './text.js';
 import { conj, question, shuffle, FORMS } from './conj.js';
 import { dayNumber, newCard, review } from './srs.js';
 import { readingKey, plain } from './search.js';
+import { kanaHi, romajiHi, accent, tell, LEGEND } from './pitch.js';
 import * as store from './store.js';
 
 const LESSONS = GRAMMAR.flatMap(([, l]) => l);
@@ -61,7 +62,9 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   const id = (w) => store.wordId({ w: w[0], r: w[1] });
   const mine = () => store.words().map((w) => [w.w, w.r, w.vi]);
   const card = (w) => getDb().vocab[id(w)];
-  const rj = (r) => `<span class="rj">${esc(romajiWord(r))}</span>`;
+  const rj = (r, w) => `<span class="rj">${w ? romajiHi(w, r) : esc(romajiWord(r))}</span>`;
+  // chữ viết của từ: từ toàn kana thì tô ngay trên chữ
+  const face = (w) => (w[0] === w[1] ? kanaHi(w[0], w[1]) : esc(w[0]));
   // tô phần đuôi bị chia: 食べ[ません]
   const tail = (w, form) => { let n = 0; while (n < w.length && w[n] === form[n]) n++; return n && n < form.length ? `${esc(form.slice(0, n))}<mark>${esc(form.slice(n))}</mark>` : `<mark>${esc(form)}</mark>`; };
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
@@ -84,7 +87,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
     const now = ts.findIndex(([, ws]) => done(ws) < ws.length);
     show(`${head('vocab')}<div class="todo"><h2>${list.length ? 'Từ hôm nay' : 'Hôm nay xong rồi'}</h2><p>${list.length ? `${parts}.` : 'Bạn có thể nghỉ, hoặc mở một chủ đề để học thêm.'}</p></div>
         ${sign({ mark: mark(t), zone: esc(ts[t][0]), count: `${done(ts[t][1])}/${ts[t][1].length} từ đã học`, prev: near(all[at - 1]), next: near(all[at + 1]),
-    body: `<p class="big${size(hero)}" lang="ja">${esc(hero[0])}</p>${hero[0] === hero[1] ? '' : `<p class="kana" lang="ja">${esc(hero[1])}</p>`}<p>${rj(hero[1])}</p><p class="vi">${esc(hero[2])}</p>` })}
+    body: `<p class="big${size(hero)}" lang="ja">${face(hero)}</p>${hero[0] === hero[1] ? '' : `<p class="kana" lang="ja">${kanaHi(hero[0], hero[1])}</p>`}<p>${rj(hero[1], hero[0])}</p><p class="vi">${esc(hero[2])}</p>` })}
         ${list.length ? '<button class="main" id="go">Học hôm nay</button>' : fresh.length ? '<button class="main" id="more">Học thêm 5 từ mới</button>' : ''}</div></section>
       <section class="home wrap"><div class="row"><h2>Lộ trình từ N5</h2><span class="soft">${done(all)}/${all.length} từ</span></div>
         <ol class="route">${ts.map(([name, ws], i) => { const n = done(ws); return `<li class="stop${n === ws.length ? ' full' : ''}${i === now ? ' now' : ''}"><button data-i="${i}">${mark(i)}<span><b>${esc(name)}</b><small>${n}/${ws.length} từ</small></span></button></li>`; }).join('')}</ol></section>`, 'home');
@@ -95,11 +98,11 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
     document.querySelector('.route').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) theme(+b.dataset.i); };
   }
   const size = (w) => (w[0].length > 6 ? ' w5' : w[0].length > 3 ? ' w3' : '');
-  const wordRow = (w) => `<li><span class="w" lang="ja">${esc(w[0])}</span><span>${esc(w[2])}<small>${w[0] === w[1] ? '' : `<span lang="ja">${esc(w[1])}</span> `}${rj(w[1])}</small></span>${speakBtn(esc(w[1]))}</li>`;
+  const wordRow = (w) => `<li><span class="w" lang="ja">${face(w)}</span><span>${esc(w[2])}<small>${w[0] === w[1] ? '' : `<span lang="ja">${kanaHi(w[0], w[1])}</span> `}${rj(w[1], w[0])}</small></span>${speakBtn(esc(w[1]))}</li>`;
   function theme(i) {
     line('vocab');
     const list = themes(), [name, ws] = list[i], go = (n) => theme(n);
-    show(`<div class="lesson wrap free">${nav(i, list.length)}<h1 class="t">${esc(name)}</h1><ul class="words vw">${ws.map(wordRow).join('')}</ul>
+    show(`<div class="lesson wrap free">${nav(i, list.length)}<h1 class="t">${esc(name)}</h1>${LEGEND}<ul class="words vw">${ws.map(wordRow).join('')}</ul>
       <div class="foot row sticks"><button class="main" id="go">Học bằng thẻ</button></div></div>`);
     bindNav(i, list.length, go, home);
     // từ chưa học và từ đến hạn đi trước
@@ -115,7 +118,8 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
       if (!w) return end();
       const flip = db.dir === 'vi';
       const front = flip ? `<p class="viq">${esc(w[2])}</p>` : `<p class="big${w[0].length > 6 ? ' w5' : w[0].length > 2 ? ' w3' : ''}" lang="ja">${esc(w[0])}</p>`;
-      const rest = flip ? `<p class="big w3${w[0].length > 6 ? ' w5' : ''}" lang="ja">${esc(w[0])}</p><p class="yomi" lang="ja">${w[0] === w[1] ? '' : esc(w[1])}</p><p>${rj(w[1])}</p>` : `<p class="yomi" lang="ja">${w[0] === w[1] ? '' : esc(w[1])}</p><p>${rj(w[1])}</p><p class="viq">${esc(w[2])}</p>`;
+      const tone = `<p>${rj(w[1], w[0])}</p><p class="tone">${tell(w[0], w[1])}</p>`, same = w[0] === w[1];
+      const rest = flip ? `<p class="big w3${w[0].length > 6 ? ' w5' : ''}" lang="ja">${face(w)}</p>${same ? '' : `<p class="yomi" lang="ja">${kanaHi(w[0], w[1])}</p>`}${tone}` : `${same && accent(w[0], w[1]) === undefined ? '' : `<p class="yomi" lang="ja">${kanaHi(w[0], w[1])}</p>`}${tone}<p class="viq">${esc(w[2])}</p>`;
       show(`<div class="lesson wrap free"><div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><div class="bar"><i style="width:${pct(st.done, st.total)}%"></i></div><span class="pos">${st.done + 1}/${st.total}</span></div>
         <div class="seg two" role="group" aria-label="Chiều học"><button data-dir="jp" aria-pressed="${!flip}">Nhật → Việt</button><button data-dir="vi" aria-pressed="${flip}">Việt → Nhật</button></div>
         <button class="flash" id="flash">${front}<span class="ans" id="ans"></span></button>
@@ -195,7 +199,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
     if (!l.show) return;
     const draw = (w) => { // bảng chia: chạm từ khác để xem từ đó chia thế nào
       $('table').innerHTML = `<div class="chips" role="group" aria-label="Chọn từ để chia">${[l.show, ...samples.filter((s) => s[0] !== l.show[0])].map((s) => `<button data-w="${esc(s[0])}" aria-pressed="${s[0] === w[0]}" lang="ja">${esc(s[0])}</button>`).join('')}</div>
-        <p class="soft"><span lang="ja">${esc(w[1])}</span> ${rj(w[1])}: ${esc(w[2])}</p><dl class="forms">${l.forms.map((f) => `<div><dt>${esc('51ks'.includes(w[3]) && /^p[+-]$/.test(f) ? `${FORMS[f]} (hiện tại, tương lai)` : FORMS[f])}</dt><dd lang="ja">${tail(w[0], conj(w[0], w[3], f))}<small>${esc(conj(w[1], w[3], f))}</small><small>${rj(conj(w[1], w[3], f))}</small></dd></div>`).join('')}</dl>`;
+        <p class="soft"><span lang="ja">${kanaHi(w[0], w[1])}</span> ${rj(w[1], w[0])}: ${esc(w[2])}</p><dl class="forms">${l.forms.map((f) => `<div><dt>${esc('51ks'.includes(w[3]) && /^p[+-]$/.test(f) ? `${FORMS[f]} (hiện tại, tương lai)` : FORMS[f])}</dt><dd lang="ja">${tail(w[0], conj(w[0], w[3], f))}<small>${esc(conj(w[1], w[3], f))}</small><small>${rj(conj(w[1], w[3], f))}</small></dd></div>`).join('')}</dl>`;
       $('table').querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => draw([l.show, ...samples].find((s) => s[0] === b.dataset.w)); });
     };
     draw(l.show);

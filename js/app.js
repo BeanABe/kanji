@@ -7,6 +7,7 @@ import { trackScreens } from './tracks.js';
 import { talkScreens } from './talk.js';
 import { tanuki, face } from './mascot.js';
 import { boldJa, romajiWord } from './text.js';
+import { kanaHi, romajiHi, tell, LEGEND } from './pitch.js';
 import { dayNumber, newCard, review, level, buildQueue } from './srs.js';
 
 const BY = Object.fromEntries(KANJI.map((c) => [c.k, c]));
@@ -100,7 +101,8 @@ function speak(text) {
 }
 const sayBtn = (w) => (voice ? `<button class="icon" data-say="${esc(w[1])}" aria-label="Nghe ${esc(w[1])}">${icon('sound')}</button>` : '');
 
-const rj = (r) => `<span class="rj">${esc(romajiWord(r))}</span>`;
+// w: từ gốc, có thì tô âm đọc cao
+const rj = (r, w) => `<span class="rj">${w ? romajiHi(w, r) : esc(romajiWord(r))}</span>`;
 // Âm on (gốc Hán, hay gặp trong từ ghép) và âm kun (gốc Nhật), kèm romaji.
 const TAG = { on: 't-on', kun: 't-kun', riêng: 't-own' };
 const kun = (c) => (c.kun ? `<span lang="ja">${c.kun}</span> <small>${toRomaji(c.kun)}</small>` : '<small>không có</small>');
@@ -115,7 +117,7 @@ function infoHTML(c) {
     ${readings(c)}
     ${c.tip ? `<p class="tip">${boldJa(c.tip)}</p>` : ''}
     <ul class="words">${c.words.map((w) => `<li${voice ? '' : ' class="plain"'}><span class="w" lang="ja">${[...w[0]].map((ch) => (ch === c.k ? `<mark>${ch}</mark>` : esc(ch))).join('')}</span>
-      <span>${esc(w[2])}${w[4] ? ` <i class="tag ${TAG[w[4]]}">${w[4] === 'riêng' ? 'đọc riêng' : w[4]}</i>` : ''}<small><span lang="ja">${esc(w[1])}</span> ${rj(w[1])}${w[3] ? `, Hán Việt: ${esc(w[3])}` : ''}</small></span>${sayBtn(w)}</li>`).join('')}</ul>
+      <span>${esc(w[2])}${w[4] ? ` <i class="tag ${TAG[w[4]]}">${w[4] === 'riêng' ? 'đọc riêng' : w[4]}</i>` : ''}<small><span lang="ja">${kanaHi(w[0], w[1])}</span> ${rj(w[1], w[0])}${w[3] ? `, Hán Việt: ${esc(w[3])}` : ''}</small></span>${sayBtn(w)}</li>`).join('')}</ul>${LEGEND}
     ${a ? `<div class="vs"><div class="box">${small(a)}</div><p>Dễ nhầm với <b>${a.hv}</b> (${a.mean}).</p></div>` : ''}`;
 }
 function bindInfo(c) {
@@ -391,7 +393,7 @@ function askRead(c) {
     <div class="foot row" id="foot"><button class="main" id="open">Xem đáp án</button></div></div>`);
   on('quit', home);
   on('open', () => {
-    document.getElementById('ans').innerHTML = `<p class="yomi" lang="ja">${w[1]}</p><p>${rj(w[1])}</p><p class="mean">${w[2]}</p>
+    document.getElementById('ans').innerHTML = `<p class="yomi" lang="ja">${kanaHi(w[0], w[1])}</p><p>${rj(w[1], w[0])}</p><p class="tone">${tell(w[0], w[1])}</p><p class="mean">${w[2]}</p>
       <p class="soft">${c.k === w[0] ? '' : `<span lang="ja">${c.k}</span> là `}${c.hv}: ${c.mean}</p>${readings(c)}`;
     document.getElementById('foot').innerHTML = '<button id="no">Chưa nhớ</button><button class="main" id="yes">Nhớ</button>';
     speak(w[1]);
@@ -636,7 +638,8 @@ function settings() {
       <textarea id="dump" spellcheck="false" autocomplete="off"></textarea>
       <div class="row"><button id="copy">Chép mã</button><button id="load">Khôi phục</button></div><p class="say" id="say" aria-live="polite" style="margin:0"></p></div>
     <div class="field"><div class="lab">Học lại từ đầu</div><div class="row" id="wipe-row"><button id="wipe">Xóa tiến độ</button></div></div>
-    <p class="credit">Dữ liệu nét viết: KanjiVG, © Ulrich Apel, giấy phép CC BY-SA 3.0. Cách đọc: KANJIDIC2, EDRDG, giấy phép CC BY-SA 4.0.</p></div>`);
+    <p class="credit">Dữ liệu nét viết: KanjiVG, © Ulrich Apel, giấy phép CC BY-SA 3.0. Cách đọc: KANJIDIC2, EDRDG, giấy phép CC BY-SA 4.0.</p>
+    <p class="credit">Giọng cao thấp (chữ đỏ) là giọng Tokyo. Chỉ tô từ có ít nhất hai nguồn khớp nhau, hoặc có trong OJAD; từ chưa đủ nguồn thì để trống. Nguồn: Kanjium của Uros O. (CC BY-SA 4.0), UniDic, Wadoku, và OJAD của Đại học Tokyo.</p></div>`);
   const say = sayer(), dump = document.getElementById('dump');
   dump.value = JSON.stringify(db);
   on('back', home);
@@ -665,11 +668,12 @@ const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, s
 home.find = () => { T.kind = 'talk'; T.q = ''; Y.table = 0; table(); document.getElementById('q').focus(); };
 const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 start();
-P.onWords(() => {
+const newWords = () => {
   const r = document.getElementById('recent');
   if (r) r.innerHTML = P.recent();
   else if (root && cur === 'home' && db.track === 'vocab') home(); // Sổ từ vừa mở xong: thêm từ đã lưu vào danh sách
-});
+};
+P.onWords(newWords);
 // Mở lại app sang ngày mới thì cập nhật bài hôm nay.
 let seen = dayNumber();
 document.addEventListener('visibilitychange', () => {

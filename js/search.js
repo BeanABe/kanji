@@ -11,11 +11,11 @@ Object.assign(ONE, { し: 'shi', ち: 'chi', つ: 'tsu', ふ: 'fu', じ: 'ji', �
 const TINY = { ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o' };
 const SMALL = { ゃ: 'a', ゅ: 'u', ょ: 'o' };
 
-const toHira = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+export const toHiragana = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 /** Kana sang romaji Hepburn, viết đủ nguyên âm dài (がっこう → gakkou). Ký tự khác giữ nguyên. */
 export function toRomaji(kana) {
-  const s = [...toHira(kana.normalize('NFKC'))];
+  const s = [...toHiragana(kana.normalize('NFKC'))];
   let out = '', dbl = false;
   for (let i = 0; i < s.length; i++) {
     if (s[i] === 'っ') { dbl = true; continue; }

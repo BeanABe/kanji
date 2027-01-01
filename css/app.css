@@ -1,6 +1,6 @@
 /* Ý tưởng: mỗi phần học là một tuyến tàu, mỗi bài là một ga.
    Kanji: tuyến xanh. Từ mới: tuyến cam. Ngữ pháp: tuyến tím. Câu nói: tuyến xanh ngọc. Cả màn hình lấy màu của tuyến đang học.
-   Đỏ chỉ dành cho lỗi sai và hoa điểm mười, xanh lá chỉ dành cho câu đúng, vàng chỉ dành cho máy ảnh và âm kun.
+   Đỏ dành cho lỗi sai, hoa điểm mười và âm đọc cao trong từ (luôn kèm gạch trên), xanh lá chỉ dành cho câu đúng, vàng chỉ dành cho máy ảnh và âm kun.
    Signika là kiểu chữ vẽ cho biển chỉ đường, đọc rõ ở cỡ nhỏ và có đủ dấu tiếng Việt. */
 @font-face{font-family:Signika;font-weight:400;font-display:swap;src:url(../fonts/signika-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Signika;font-weight:600;font-display:swap;src:url(../fonts/signika-latin-600-normal.woff2) format("woff2")}
@@ -571,3 +571,13 @@ section.start{display:flex;flex-direction:column;height:100vh;height:100dvh;min-
 @keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
 @keyframes ride{from{transform:translateX(-400px)}to{transform:translateX(560px)}}
 @media(prefers-reduced-motion:reduce){.start *,.buddy *{animation:none!important}}
+
+/* Âm đọc cao: chữ đỏ, gạch trên; gạch đứng là chỗ hạ giọng */
+.up{font-style:normal;color:var(--red)}
+[lang=ja] .up,.legend .up{--y:.1em;background:linear-gradient(currentColor,currentColor) 0 var(--y)/100% 2px no-repeat}
+[lang=ja] .drop,.legend .drop{background:linear-gradient(currentColor,currentColor) 0 var(--y)/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 100% var(--y)/2px .55em no-repeat;padding-right:3px;margin-right:2px}
+.legend .up{--y:0px}
+.sign{--red:#cf2a20}
+.legend{margin:10px 0 0;font-size:15px;color:var(--soft)}
+.tone{font-size:16px;color:var(--soft)}
+.words li small{display:block;margin-top:3px}

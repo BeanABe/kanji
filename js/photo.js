@@ -3,6 +3,7 @@ import { PROMPT, parseScan, errorText } from './scan.js';
 import { explain } from './reading.js';
 import { lookup, display, points, isKanji } from './kanji.js';
 import { readingKey } from './search.js';
+import { kanaHi, tell, load as loadPitch } from './pitch.js';
 import * as store from './store.js';
 
 // Trong app Claude trên điện thoại, trang không được dùng máy ảnh: nút chọn file chỉ mở thư viện ảnh.
@@ -172,6 +173,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
 
   // Ghép cách đọc với âm on, kun của từng chữ. Không tải được dữ liệu thì bỏ qua, không báo nhầm.
   async function check(words) {
+    await loadPitch(words.map((w) => [w.w, w.r]));
     await Promise.all(words.map(async (w) => {
       try {
         const table = {};
@@ -186,9 +188,11 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
     : w.parts === null ? 'Cách đọc này không khớp âm thông dụng của từng chữ, nên kiểm tra lại.' : '');
   const isN5 = (w) => [...w.w].filter(isKanji).every((k) => BY[k]);
 
+  const tones = () => loadPitch(store.words().map((w) => [w.w, w.r]));
+
   /* ---------- Kết quả ---------- */
   function row(w, box) {
-    return `<li><label class="check">${box}</label><button class="entry word" data-w="${esc(store.wordId(w))}"><span class="what"><b class="ja" lang="ja">${esc(w.w)}</b><small lang="ja">${esc(w.r)}</small><small>${rj(w.r)}</small></span>
+    return `<li><label class="check">${box}</label><button class="entry word" data-w="${esc(store.wordId(w))}"><span class="what"><b class="ja" lang="ja">${esc(w.w)}</b><small lang="ja">${kanaHi(w.w, w.r)}</small><small>${rj(w.r, w.w)}</small></span>
       <span class="what"><b>${esc(w.vi)}</b>${w.hv ? `<small>Hán Việt: ${esc(w.hv)}</small>` : ''}${isN5(w) ? '<i class="tag t-n5">N5</i>' : ''}${doubt(w) ? '<i class="tag t-warn">xem lại</i>' : ''}</span></button></li>`;
   }
   function result(scan, pick, y = 0) {
@@ -251,7 +255,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
     const can = cards.map((x) => x[1]).filter(Boolean);
     const warn = doubt(w), pic = thumb(scan?.thumb, 'Ảnh đã chụp');
     show(`<div class="lesson wrap">${topBar('Chi tiết từ')}${pic ? `<div class="wordpic">${pic}</div>` : ''}
-      <div class="headword"><div><p class="ja${w.w.length > 5 ? ' long' : ''}" lang="ja">${esc(w.w)}</p><p class="yomi" lang="ja">${esc(w.r)}</p><p>${rj(w.r)}</p></div>${sayBtn([w.w, esc(w.r)])}</div>
+      <div class="headword"><div><p class="ja${w.w.length > 5 ? ' long' : ''}" lang="ja">${esc(w.w)}</p><p class="yomi" lang="ja">${kanaHi(w.w, w.r)}</p><p>${rj(w.r, w.w)}</p><p class="tone">${tell(w.w, w.r)}</p></div>${sayBtn([w.w, esc(w.r)])}</div>
       <div id="mean"><p class="mean">${esc(vi)}${kept ? ' <button class="link" id="edit">Sửa</button>' : ''}</p></div>
       ${w.hv ? `<p class="soft">Hán Việt: ${esc(w.hv)}</p>` : ''}${warn ? `<p class="tip warn">${warn}</p>` : ''}
       <h2>Từng chữ</h2><ul class="list chars2">${cards.map(([ch, c]) => {
@@ -298,7 +302,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
       const hit = all.filter((w) => !q || w.w.includes(q) || (k && readingKey(w.r).startsWith(k)) || (v && ` ${plain(w.vi)} ${plain(w.hv || '')}`.includes(' ' + v)));
       const st = store.status();
       $('list').innerHTML = hit.map((w) => `<li class="one"><button class="entry word" data-w="${esc(w.id)}"><span class="face pic">${thumb(store.scanOf(w)?.thumb) || `<span lang="ja">${esc(w.w[0])}</span>`}</span>
-        <span class="what"><b class="ja" lang="ja">${esc(w.w)}</b> <small lang="ja">${esc(w.r)}</small> <small class="rj">${rj(w.r)}</small><span class="r">${esc(w.vi)}</span><small>${day(w.at)}</small></span></button></li>`).join('')
+        <span class="what"><b class="ja" lang="ja">${esc(w.w)}</b> <small lang="ja">${kanaHi(w.w, w.r)}</small> <small class="rj">${rj(w.r, w.w)}</small><span class="r">${esc(w.vi)}</span><small>${day(w.at)}</small></span></button></li>`).join('')
         || `<li class="empty">${st === 'loading' ? 'Đang mở Sổ từ.' : st === 'slow' ? 'Chưa mở được Sổ từ. Kiểm tra mạng, app sẽ tự thử lại.' : all.length ? 'Không thấy từ nào.' : 'Chưa có từ nào. Chụp một tấm biển rồi lưu từ đầu tiên.'}</li>`;
       if (st === 'local' && all.length) $('list').insertAdjacentHTML('beforeend', '<li class="empty fine">Từ đang được lưu trong máy này.</li>');
     };
@@ -311,7 +315,10 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
     };
     draw();
     scrollTo(0, Y.book || 0);
-    const off = store.onChange(() => { if ($('list') && document.querySelector('.solo')) draw(); else off(); });
+    const again = () => { const here = $('list') && document.querySelector('.solo'); if (here) draw(); return here; };
+    const late = () => tones().then((more) => more && again());
+    late();
+    const off = store.onChange(() => { if (again()) late(); else off(); });
   }
 
   /** Dải ảnh chụp gần đây trên trang chính. */
@@ -321,5 +328,5 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
   }
   function openRecent(id) { const w = store.words().find((x) => x.id === id); if (w) word({ ...w }, { ...store.scanOf(w) }, home); }
 
-  return { capture, resume, book, recent, openRecent, onWords: store.onChange };
+  return { capture, resume, book, recent, openRecent, onWords: (f) => { const late = () => tones().then((more) => more && f()); late(); return store.onChange(() => { f(); late(); }); } };
 }
