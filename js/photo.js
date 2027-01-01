@@ -14,7 +14,7 @@ const IN_APP = PHONE && (/; wv\)|\bClaude\b/i.test(UA) || /WebView/i.test(BRANDS
   || (/Android/.test(UA) && !!BRANDS && !/Google Chrome|Edge|Opera|Samsung|Brave|Vivaldi/i.test(BRANDS)));
 const PAGE = 'https://claude.ai/artifact/Rt1WJ4pcvCq5cWeWrqhjw9';
 
-export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain }) {
+export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain, line }) {
   const $ = (id) => document.getElementById(id);
   const sampleP = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
   const canRead = sampleP.then(async (s) => (s && (await s.limits().catch(() => null))?.images ? s : null));
@@ -24,10 +24,11 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
   // Việc đang dở ở mục Chụp (đang cắt, đang đọc, hoặc kết quả chưa lưu). Sang mục khác rồi quay lại vẫn còn.
   let pending = null;
   const keep = (reopen, news = false) => { pending = reopen; document.body.classList.toggle('news', news); };
-  const resume = () => { document.body.classList.remove('news'); (pending || capture)(); };
+  const resume = () => { line('vocab'); document.body.classList.remove('news'); (pending || capture)(); };
 
   /* ---------- Chụp ---------- */
   function capture(note = '') {
+    line('vocab');
     document.body.classList.remove('news');
     const left = pending;
     show(`<div class="intro wrap"><h1>Chụp chữ</h1>
@@ -188,7 +189,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
   /* ---------- Kết quả ---------- */
   function row(w, box) {
     return `<li><label class="check">${box}</label><button class="entry word" data-w="${esc(store.wordId(w))}"><span class="what"><b class="ja" lang="ja">${esc(w.w)}</b><small lang="ja">${esc(w.r)}</small></span>
-      <span class="what"><b>${esc(w.vi)}</b>${w.hv ? `<small>Hán Việt: ${esc(w.hv)}</small>` : ''}${isN5(w) ? '<i class="tag t-kun">N5</i>' : ''}${doubt(w) ? '<i class="tag t-on">xem lại</i>' : ''}</span></button></li>`;
+      <span class="what"><b>${esc(w.vi)}</b>${w.hv ? `<small>Hán Việt: ${esc(w.hv)}</small>` : ''}${isN5(w) ? '<i class="tag t-n5">N5</i>' : ''}${doubt(w) ? '<i class="tag t-warn">xem lại</i>' : ''}</span></button></li>`;
   }
   function result(scan, pick, y = 0) {
     show(`<div class="result"><div class="photo">${thumb(scan.thumb, 'Ảnh bạn vừa cắt')}<button class="icon" id="back" aria-label="Quay lại cắt ảnh">${icon('back')}</button></div>
@@ -241,6 +242,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
     return c;
   }
   async function word(w, scan, back) {
+    line('vocab');
     const from = stamp();
     if (!w.table) await check([w]);
     if (stamp() !== from) return; // đã sang chỗ khác trong lúc tải
@@ -285,6 +287,7 @@ export function photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TA
   /* ---------- Sổ từ ---------- */
   const B = { q: '' };
   function book() {
+    line('vocab');
     show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Sổ từ</h1></div>
       <div class="searchbox">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tìm trong từ đã lưu" aria-label="Tìm trong từ đã lưu"></div></div></div>
       <ul class="list wrap" id="list"></ul></div>`, 'book');

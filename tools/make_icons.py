@@ -7,10 +7,10 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 d = re.findall(r'<path [^>]*\bd="([^"]+)"', (ROOT / "tools/kanjivg/05b66.svg").read_text(encoding="utf-8"))
 strokes = "".join(f'<path d="{x}"/>' for x in d)
-html = f'''<body style="margin:0"><svg width="100vw" height="100vh" viewBox="0 0 200 200" style="display:block;background:#ffd02e">
-<rect x="38" y="38" width="124" height="124" rx="8" fill="#fff" stroke="#1d1a22" stroke-width="4"/>
-<path d="M100 40V160M40 100H160" stroke="#8fc9d6" stroke-width="1.4" stroke-dasharray="6 5"/>
-<g transform="translate(45.5 45)" fill="none" stroke="#1d1a22" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></svg>'''
+html = f'''<body style="margin:0"><svg width="100vw" height="100vh" viewBox="0 0 200 200" style="display:block;background:#1557d0">
+<path d="M0 100H200" stroke="#fff" stroke-width="16"/>
+<circle cx="100" cy="100" r="62" fill="#fff" stroke="#17212f" stroke-width="9"/>
+<g transform="translate(58 57) scale(.77)" fill="none" stroke="#17212f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></svg>'''
 with sync_playwright() as p:
     b = p.chromium.launch()
     for s in (180, 192, 512):

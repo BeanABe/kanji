@@ -31,7 +31,7 @@ def run(p, w, h, scheme):
     pg.goto(URL); pg.evaluate("s => { localStorage['kanji-tap-viet'] = s; localStorage['kanji-so-tu'] = JSON.stringify({'w-539f.3052': {w: '北口', r: 'きたぐち', vi: 'cửa bắc', kanji: [], at: 5}}); }", json.dumps(old)); pg.reload()
     pg.wait_for_selector("text=1/103"); fits(); shot("0-kanji")
     # --- từ mới ---
-    pg.click("[data-track=vocab]"); pg.wait_for_selector("text=5 từ mới"); fits(); shot("1-tu"); assert "Từ bạn đã lưu" in pg.inner_text(".rows")
+    pg.click("[data-track=vocab]"); pg.wait_for_selector("text=5 từ mới"); fits(); shot("1-tu"); assert "Từ bạn đã lưu" in pg.inner_text(".route")
     pg.click("#go"); one_screen(); assert "北口" in pg.inner_text("#flash"), "từ tự lưu phải đi trước"; shot("2-the"); pg.click("#flash"); assert "cửa bắc" in pg.inner_text("#flash"); one_screen(); shot("3-lat"); pg.click("#no")
     pg.click("[data-dir=vi]"); assert pg.locator("#flash .viq").count() == 1
     n = 0

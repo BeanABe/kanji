@@ -2,7 +2,7 @@
 
 App cá nhân học tiếng Nhật N5: tập viết kanji, từ mới và ngữ pháp, giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.6 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
+Bản 0.7 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
@@ -16,6 +16,20 @@ Bản 0.6 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công b�
 - **Tìm chữ** bằng romaji (`gaku`, `juu`/`jū`/`ju`), hiragana, katakana, kanji, Hán Việt hoặc nghĩa, có dấu hay không dấu đều được.
 - **Hai lịch ôn riêng** cho nhận mặt và viết, giãn dần khi bạn nhớ tốt.
 - **Chạy offline** sau lần mở đầu tiên. Tiến độ nằm trong máy, có mã sao lưu ở phần Cài đặt.
+
+## Giao diện
+
+Mỗi phần học là một tuyến tàu, mỗi bài là một ga có số (K 01, T 02, N 05). Vòng quanh số ga tô dần theo phần đã học.
+
+| Màu | Dùng cho |
+|---|---|
+| Xanh `#1557d0` | Tuyến Kanji, mọi màn hình viết |
+| Cam `#c24e00` | Tuyến Từ mới, Chụp, Sổ từ |
+| Tím `#7d3cb5` | Tuyến Ngữ pháp |
+| Xanh lá, đỏ | Chỉ để báo đúng, sai (và hoa điểm mười) |
+| Vàng `#ffc72c` | Nút máy ảnh, âm kun, chuỗi ngày học |
+
+Màu đặt ở đầu `css/app.css`; `body[data-line]` quyết định màn hình đang ở tuyến nào.
 
 ## Chạy trên máy tính
 
@@ -73,4 +87,4 @@ Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong hàm
 
 - Nét viết: [KanjiVG](https://kanjivg.tagaini.net), © Ulrich Apel, giấy phép [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `js/data.js`, `tools/kanjivg/` và các icon dùng dữ liệu này nên theo cùng giấy phép.
 - Cách đọc: KANJIDIC2 của [EDRDG](https://www.edrdg.org/), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), lấy qua [kanji-data](https://github.com/davidluzgouveia/kanji-data). `data/k/` gộp dữ liệu này với nét của KanjiVG.
-- Phông chữ: Be Vietnam Pro, giấy phép SIL OFL 1.1 (`fonts/OFL.txt`).
+- Phông chữ: Signika, giấy phép SIL OFL 1.1 (`fonts/OFL.txt`).

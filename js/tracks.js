@@ -55,7 +55,7 @@ export function makeQuestions(lesson, count, r = Math.random) {
   return out.slice(0, count);
 }
 
-export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, topBar, flower, head }) {
+export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, ring, sign, verdict }) {
   const $ = (id) => document.getElementById(id);
   const id = (w) => store.wordId({ w: w[0], r: w[1] });
   const mine = () => store.words().map((w) => [w.w, w.r, w.vi]);
@@ -69,20 +69,29 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
     for (const [, ws] of themes()) for (const w of ws) if (!seen.has(id(w))) { seen.add(id(w)); all.push(w); }
     const due = all.filter((w) => card(w) && card(w).due <= day);
     const left = Math.max(0, db.set.perDay - (db.log[day]?.v || 0));
-    return { due, fresh: all.filter((w) => !card(w)), left };
+    return { due, fresh: all.filter((w) => !card(w)), left, all };
   }
   function vocabHome() {
-    const { due, fresh, left } = today(), news = fresh.slice(0, left), list = [...due, ...news];
+    const { due, fresh, left, all } = today(), news = fresh.slice(0, left), list = [...due, ...news];
     const parts = [due.length && `${due.length} từ cần ôn`, news.length && `${news.length} từ mới`].filter(Boolean).join(', ');
-    show(`${head('vocab')}<h2>${list.length ? 'Từ hôm nay' : 'Hôm nay xong rồi'}</h2><p>${list.length ? `${parts}.` : 'Bạn có thể nghỉ, hoặc mở một chủ đề để học thêm.'}</p>
+    const ts = themes(), own = ts.length - VOCAB.length, done = (ws) => ws.filter(card).length;
+    const hero = list[0] || fresh[0] || all[0], at = all.indexOf(hero), t = ts.findIndex(([, ws]) => ws.some((w) => id(w) === id(hero)));
+    const near = (w) => (w ? `<span lang="ja">${esc(w[0])}</span>` : ''), mark = (i) => ring('T', i + 1 - own, pct(done(ts[i][1]), ts[i][1].length));
+    const now = ts.findIndex(([, ws]) => done(ws) < ws.length);
+    show(`${head('vocab')}<div class="todo"><h2>${list.length ? 'Từ hôm nay' : 'Hôm nay xong rồi'}</h2><p>${list.length ? `${parts}.` : 'Bạn có thể nghỉ, hoặc mở một chủ đề để học thêm.'}</p></div>
+        ${sign({ mark: mark(t), zone: esc(ts[t][0]), count: `${done(ts[t][1])}/${ts[t][1].length} từ đã học`, prev: near(all[at - 1]), next: near(all[at + 1]),
+    body: `<p class="big${size(hero)}" lang="ja">${esc(hero[0])}</p>${hero[0] === hero[1] ? '' : `<p class="kana" lang="ja">${esc(hero[1])}</p>`}<p class="vi">${esc(hero[2])}</p>` })}
         ${list.length ? '<button class="main" id="go">Học hôm nay</button>' : fresh.length ? '<button class="main" id="more">Học thêm 5 từ mới</button>' : ''}</div></section>
-      <section class="home wrap"><ul class="rows">${themes().map(([t, ws], i) => { const n = ws.filter(card).length; return `<li><button data-i="${i}"><span><b>${esc(t)}</b><small>${n}/${ws.length} từ</small></span><span class="meter"><i style="width:${pct(n, ws.length)}%"></i></span></button></li>`; }).join('')}</ul></section>`, 'home');
+      <section class="home wrap"><div class="row"><h2>Lộ trình từ N5</h2><span class="soft">${done(all)}/${all.length} từ</span></div>
+        <ol class="route">${ts.map(([name, ws], i) => { const n = done(ws); return `<li class="stop${n === ws.length ? ' full' : ''}${i === now ? ' now' : ''}"><button data-i="${i}">${mark(i)}<span><b>${esc(name)}</b><small>${n}/${ws.length} từ</small></span></button></li>`; }).join('')}</ol></section>`, 'home');
     if (list.length) on('go', () => cards(list, home));
     else if (fresh.length) on('more', () => cards(fresh.slice(0, 5), home));
-    document.querySelector('.rows').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) theme(+b.dataset.i); };
+    document.querySelector('.route').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) theme(+b.dataset.i); };
   }
+  const size = (w) => (w[0].length > 6 ? ' w5' : w[0].length > 3 ? ' w3' : '');
   const wordRow = (w) => `<li><span class="w" lang="ja">${esc(w[0])}</span><span>${esc(w[2])}<small lang="ja">${w[0] === w[1] ? '' : esc(w[1])}</small></span>${speakBtn(esc(w[1]))}</li>`;
   function theme(i) {
+    line('vocab');
     const list = themes(), [name, ws] = list[i], go = (n) => theme(n);
     show(`<div class="lesson wrap free">${nav(i, list.length)}<h1 class="t">${esc(name)}</h1><ul class="words vw">${ws.map(wordRow).join('')}</ul>
       <div class="foot row sticks"><button class="main" id="go">Học bằng thẻ</button></div></div>`);
@@ -109,6 +118,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
       document.querySelectorAll('[data-dir]').forEach((b) => { b.onclick = () => { db.dir = b.dataset.dir; save(); step(); }; });
       const open = () => {
         $('flash').onclick = null;
+        $('flash').classList.add('open');
         $('ans').innerHTML = rest;
         $('foot').innerHTML = '<button id="no">Chưa nhớ</button><button class="main" id="yes">Nhớ</button>';
         speak(w[1]);
@@ -138,13 +148,17 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   const passed = (l) => mark(l) >= PASS;
   function grammarHome() {
     const done = LESSONS.filter(passed), next = LESSONS.find((l) => !passed(l));
-    show(`${head('grammar')}<h2>${next ? esc(next.t) : 'Đã qua hết các bài'}</h2><p>${done.length}/${LESSONS.length} bài đã đạt. Đúng từ 80% là đạt.</p>
+    const hero = next || LESSONS[LESSONS.length - 1], at = LESSONS.indexOf(hero), near = (l) => (l ? esc(l.t) : ''), no = (l) => LESSONS.indexOf(l) + 1;
+    const mk = (l) => ring('N', no(l), passed(l) ? 100 : Math.round(mark(l) * 100)), zone = GRAMMAR.find(([, ls]) => ls.includes(hero));
+    show(`${head('grammar')}<div class="todo"><h2>${next ? 'Bài tiếp theo' : 'Đã qua hết các bài'}</h2><p>Đã đạt ${done.length}/${LESSONS.length} bài.</p></div>
+        ${sign({ mark: mk(hero), zone: zone[0], count: `${zone[1].filter(passed).length}/${zone[1].length} bài đã đạt`, prev: near(LESSONS[at - 1]), next: near(LESSONS[at + 1]), body: `<p class="big w3 t3">${esc(hero.t)}</p><p class="kana" lang="ja">${esc(hero.p)}</p>` })}
         <div class="row cta">${done.length > 1 ? '<button id="mix">Ôn tổng hợp</button>' : ''}${next ? '<button class="main" id="go">Học bài này</button>' : ''}</div></div></section>
-      <section class="home wrap">${GRAMMAR.map(([g, ls]) => `<h3><span>${g}</span><span class="soft">${ls.filter(passed).length}/${ls.length}</span></h3><ul class="rows">${ls.map((l) => `<li><button data-k="${l.k}"><span><b>${esc(l.t)}</b><small>${esc(l.p)}</small></span>
-        ${passed(l) ? '<i class="tag t-kun">đạt</i>' : mark(l) ? `<i class="tag t-own">${Math.round(mark(l) * 100)}%</i>` : ''}</button></li>`).join('')}</ul>`).join('')}</section>`, 'home');
+      <section class="home wrap"><div class="row"><h2>Lộ trình ngữ pháp N5</h2><span class="soft">${done.length}/${LESSONS.length} bài</span></div><p class="soft">Đúng từ 80% phần luyện tập là đạt.</p>
+        ${GRAMMAR.map(([g, ls]) => `<h3><span>${g}</span><span class="soft">${ls.filter(passed).length}/${ls.length}</span></h3><ol class="route">${ls.map((l) => `<li class="stop${passed(l) ? ' full' : ''}${l === next ? ' now' : ''}"><button data-k="${l.k}">${mk(l)}<span><b>${esc(l.t)}</b><small>${esc(l.p)}</small></span>
+        ${!passed(l) && mark(l) ? `<span class="soft">${Math.round(mark(l) * 100)}%</span>` : ''}</button></li>`).join('')}</ol>`).join('')}</section>`, 'home');
     if (next) on('go', () => lesson(LESSONS.indexOf(next)));
     if (done.length > 1) on('mix', () => practice(shuffle(done).flatMap((l) => makeQuestions(l, 2)).slice(0, 10), 'Ôn tổng hợp', null, home));
-    document.querySelectorAll('.rows').forEach((u) => { u.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) lesson(LESSONS.findIndex((l) => l.k === b.dataset.k)); }; });
+    document.querySelectorAll('.route').forEach((u) => { u.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) lesson(LESSONS.findIndex((l) => l.k === b.dataset.k)); }; });
   }
 
   // Thanh trên dùng chung: quay lại, trước, sau
@@ -155,6 +169,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   const ja = (jp, yomi, vi) => `<li><div><p lang="ja">${esc(jp)}</p><p class="soft" lang="ja">${esc(yomi)}</p><p>${esc(vi)}</p></div>${speakBtn(esc(jp))}</li>`;
 
   function lesson(i) {
+    line('grammar');
     const l = LESSONS[i];
     const samples = l.show ? (l.c.words || ['5', '1', 's', 'k', 'i', 'na'].filter((c) => l.c.cls.includes(c)).flatMap((c) => ALL.filter((w) => w[3] === c).slice(0, l.c.cls.length > 1 ? 2 : 6))).slice(0, 7) : [];
     show(`<div class="lesson wrap free">${nav(i, LESSONS.length)}${seg('view')}<h1 class="t">${esc(l.t)}</h1><p class="pattern" lang="ja">${esc(l.p)}</p>
@@ -187,15 +202,14 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
         <div class="ques">${q.jp ? `<p class="jp" lang="ja" id="jp">${esc(q.jp).replace('＿', blank)}</p><p class="soft" lang="ja" id="yo">${esc(q.yomi).replace('＿', blank)}</p><p class="vi">${esc(q.vi)}</p>`
     : `<p class="jp" lang="ja">${esc(q.given || q.word[0])}</p><p class="soft"><span lang="ja">${esc(q.givenYomi || q.word[1])}</span>: ${esc(q.word[2])}</p><p class="vi"><b>${esc(q.ask)}</b></p>`}</div>
         <div class="opts">${q.options.map((o) => `<button data-o="${esc(o)}" lang="ja">${esc(o)}</button>`).join('')}</div>
-        <p class="say" id="say" aria-live="polite"></p><div class="foot row" id="foot"></div></div>`);
+        <div class="sheet" id="sheet"><p class="say" id="say" aria-live="polite"></p><div class="foot row" id="foot"></div></div></div>`);
       bind();
       document.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => {
         const right = b.dataset.o === q.answer;
         if (right) good++;
         document.querySelectorAll('[data-o]').forEach((x) => { x.disabled = true; if (x.dataset.o === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
         if (q.jp) { $('jp').textContent = q.jp.replace('＿', q.answer); speak(q.jp.replace('＿', q.answer)); } else if (q.yomi) speak(q.yomi);
-        $('say').textContent = `${right ? 'Đúng.' : `Chưa đúng, đáp án là ${q.answer}.`}${!q.jp && q.yomi ? ` Đọc là ${q.yomi}.` : ''}`;
-        $('say').classList.toggle('err', !right);
+        verdict(right, `${right ? 'Đúng.' : `Chưa đúng, đáp án là ${q.answer}.`}${!q.jp && q.yomi ? ` Đọc là ${q.yomi}.` : ''}`);
         $('foot').innerHTML = `<button class="main" id="next">${n === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp'}</button>`;
         on('next', () => { n++; step(); });
       }; });
