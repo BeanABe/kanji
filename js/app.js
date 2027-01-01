@@ -1,0 +1,433 @@
+import { KANJI } from './data.js';
+import { gradeStroke, scoreWriting, LEVELS } from './grader.js';
+import { dayNumber, newCard, review, level, buildQueue } from './srs.js';
+
+const BY = Object.fromEntries(KANJI.map((c) => [c.k, c]));
+const ORDER = KANJI.map((c) => c.k);
+const KEY = 'kanji-tap-viet';
+const app = document.getElementById('app');
+const esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
+
+/* ---------- Lưu tiến độ ---------- */
+const fresh = () => ({ v: 1, cards: {}, log: {}, set: { perDay: 5, tol: 'normal' } });
+
+// Đọc dữ liệu đã lưu hoặc dán vào; bỏ qua mọi thứ không đúng dạng.
+function clean(raw) {
+  const out = fresh();
+  if (!raw || raw.v !== 1 || typeof raw.cards !== 'object') return null;
+  const num = (x, d) => (Number.isFinite(x) ? x : d);
+  const today = dayNumber();
+  const card = (c) => ({ ivl: num(c?.ivl, 0), ease: num(c?.ease, 2.3), reps: num(c?.reps, 0), lapses: num(c?.lapses, 0), due: num(c?.due, today) });
+  for (const k of ORDER) if (raw.cards[k]) out.cards[k] = { r: card(raw.cards[k].r), w: card(raw.cards[k].w) };
+  for (const [d, l] of Object.entries(raw.log || {})) if (/^\d+$/.test(d)) out.log[d] = { n: num(l?.n, 0), r: num(l?.r, 0) };
+  if ([3, 5, 8, 10].includes(raw.set?.perDay)) out.set.perDay = raw.set.perDay;
+  if (Object.hasOwn(LEVELS, raw.set?.tol ?? '')) out.set.tol = raw.set.tol;
+  return out;
+}
+let db, canSave = true;
+try { db = clean(JSON.parse(localStorage.getItem(KEY))); } catch { /* chưa có hoặc hỏng */ }
+db ??= fresh();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); canSave = true; } catch { canSave = false; }
+}
+save();
+const logToday = () => (db.log[dayNumber()] ??= { n: 0, r: 0 });
+
+/* ---------- Mảnh giao diện ---------- */
+const I = {
+  close: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6',
+  sound: 'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11',
+};
+const icon = (n) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const GUIDE = '<path class="guide" d="M54.5 0V109M0 54.5H109"/>';
+const svg = (inner, label = '') => `<svg viewBox="0 0 109 109" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${inner}</svg>`;
+const paths = (c, from = 0, to = c.d.length, anim = false) => c.d.slice(from, to)
+  .map((d, i) => `<path d="${d}"${anim ? ` pathLength="1" style="--i:${i}"` : ''}/>`).join('');
+function numbers(c) {
+  return c.p.map((s, i) => {
+    const [a, b] = [s[0], s[4]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const x = Math.min(103, Math.max(1, a[0] - ((b[0] - a[0]) / l) * 6 - 2));
+    const y = Math.min(107, Math.max(7, a[1] - ((b[1] - a[1]) / l) * 6 + 2));
+    return `<text class="num" x="${x}" y="${y}">${i + 1}</text>`;
+  }).join('');
+}
+const animated = (c, nums = true) => `<div class="box">${svg(GUIDE + `<g class="k draw">${paths(c, 0, undefined, true)}</g>` + (nums ? numbers(c) : ''), `Thứ tự nét của chữ ${c.k}`)}</div>`;
+const small = (c) => svg(`<g class="k">${paths(c)}</g>`);
+
+// Giọng đọc có sẵn trong máy; không có giọng Nhật thì không hiện nút.
+let voice = null;
+if ('speechSynthesis' in window) {
+  const find = () => { voice = speechSynthesis.getVoices().find((v) => /^ja/i.test(v.lang)) || null; };
+  find();
+  speechSynthesis.addEventListener?.('voiceschanged', find);
+}
+function speak(text) {
+  if (!voice) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ja-JP'; u.voice = voice; u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+const sayBtn = (w) => (voice ? `<button class="icon" data-say="${esc(w[1])}" aria-label="Nghe ${esc(w[1])}">${icon('sound')}</button>` : '');
+
+function infoHTML(c) {
+  const a = c.alike && BY[c.alike];
+  return `<div class="info"><div id="anim">${animated(c)}</div><div>
+      <p class="hv">${c.hv}</p><p class="mean">${c.mean}</p>
+      <p class="facts"><span class="soft">Âm Nhật</span> <span lang="ja">${c.kun}<br>${c.on}</span></p>
+      <button class="link" id="replay" style="padding:0">Xem lại nét</button></div></div>
+    <p class="tip">${c.tip}</p>
+    <ul class="words">${c.words.map((w) => `<li${voice ? '' : ' class="plain"'}><span class="w" lang="ja">${w[0]}</span>
+      <span>${w[2]}<small><span lang="ja">${w[1]}</span>${w[3] ? `, Hán Việt: ${w[3]}` : ''}</small></span>${sayBtn(w)}</li>`).join('')}</ul>
+    ${a ? `<div class="vs"><div class="box">${small(a)}</div><p>Dễ nhầm với <b>${a.hv}</b> (${a.mean}).</p></div>` : ''}`;
+}
+function bindInfo(c) {
+  document.getElementById('replay').onclick = () => { document.getElementById('anim').innerHTML = animated(c); };
+}
+function show(html) {
+  app.innerHTML = html;
+  scrollTo(0, 0);
+}
+const on = (id, fn) => { document.getElementById(id).onclick = fn; };
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-say]');
+  if (b) speak(b.dataset.say);
+});
+
+/* ---------- Trang chính ---------- */
+const NAMES = ['chưa học', 'mới học', 'đang nhớ', 'nhớ chắc'];
+
+function home() {
+  const today = dayNumber();
+  const left = Math.max(0, db.set.perDay - (db.log[today]?.n || 0));
+  const q = buildQueue(ORDER, db.cards, today, left);
+  const n = (t) => q.filter((s) => s.t === t).length;
+  const learned = Object.keys(db.cards).length;
+  const moreNew = ORDER.length - learned;
+  const hero = BY[q[0]?.k] || BY[ORDER[today % ORDER.length]];
+  const parts = [n('read') && `${n('read')} chữ cần đọc`, n('write') && `${n('write')} chữ cần viết`, n('new') && `${n('new')} chữ mới`].filter(Boolean);
+  const mins = Math.max(1, Math.round((n('read') * 8 + n('write') * 25 + n('new') * 80) / 60));
+  const active = Array.from({ length: 7 }, (_, i) => db.log[today - i]).filter((l) => l && l.n + l.r > 0).length;
+  show(`
+  <section class="cover"><div class="wrap">
+    <div class="row top"><h1>Tập viết kanji</h1><button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
+    <div class="hero"><div>
+      <h2>${q.length ? 'Bài hôm nay' : 'Hôm nay xong rồi'}</h2>
+      <p>${q.length ? `${parts.join(', ')}. Khoảng ${mins}\u00a0phút.` : moreNew ? 'Bạn có thể nghỉ, hoặc học trước vài chữ.' : 'Đã học hết bộ chữ này. Mai quay lại ôn nhé.'}</p>
+    </div>${animated(hero, false)}</div>
+    ${q.length ? '<button class="main" id="go">Học hôm nay</button>'
+      : moreNew ? `<button class="main" id="more">Học thêm ${Math.min(5, moreNew)} chữ mới</button>` : ''}
+  </div></section>
+  <section class="home wrap">
+    <div class="row"><h2>${learned}/${ORDER.length} chữ</h2><span class="soft">Học ${active}/7 ngày qua</span></div>
+    <div class="tiles">${KANJI.map((c) => { const l = level(db.cards[c.k]); return `<button class="tile l${l}" data-k="${c.k}" aria-label="${c.k}, ${c.hv}, ${NAMES[l]}">${small(c)}</button>`; }).join('')}</div>
+    <div class="key">${NAMES.map((t, i) => `<span><i class="l${i}"></i>${t}</span>`).join('')}</div>
+    ${canSave ? '' : '<p class="tip" style="margin-top:16px">Trình duyệt này không cho lưu dữ liệu, nên tiến độ sẽ mất khi đóng trang.</p>'}
+  </section>`);
+  on('set', settings);
+  if (q.length) on('go', () => startLesson(q));
+  else if (moreNew) on('more', () => startLesson(buildQueue(ORDER, db.cards, today, 5)));
+  app.querySelectorAll('.tile').forEach((b) => { b.onclick = () => detail(BY[b.dataset.k]); });
+}
+
+/* ---------- Ô viết ---------- */
+// mode: 'trace' tô theo nét mờ, 'start' chỉ có điểm đầu nét, 'blank' ô trống
+function writer(el, c, mode, { onEnd, say }) {
+  const total = c.p.length;
+  let i = 0, misses = 0, hints = 0, run = 0, hinted = false, live = null, pid = null, drawn = [];
+  el.innerHTML = svg(`${GUIDE}<g class="k ghost" id="w-ghost"></g><g class="k hint" id="w-hint"></g><g class="k" id="w-ink"></g><g class="k model" id="w-model"></g><g id="w-dot"></g>`, 'Ô viết chữ');
+  const s = el.firstElementChild;
+  const g = (n) => s.querySelector('#w-' + n);
+  const line = (p, cls = '') => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    if (cls) e.setAttribute('class', cls);
+    e.setAttribute('points', p.map((q) => q.map((v) => v.toFixed(1)).join()).join(' '));
+    return g('ink').appendChild(e);
+  };
+  function aids() {
+    const more = i < total;
+    g('ghost').innerHTML = mode === 'trace' ? paths(c, i) : '';
+    g('hint').innerHTML = more && hinted ? paths(c, i, i + 1) : '';
+    const dot = more && (mode !== 'blank' || hinted);
+    g('dot').innerHTML = dot ? `<circle class="start" cx="${c.p[i][0][0]}" cy="${c.p[i][0][1]}" r="3"/>` : '';
+  }
+  const at = (e) => {
+    const b = s.getBoundingClientRect();
+    return [((e.clientX - b.left) / b.width) * 109, ((e.clientY - b.top) / b.height) * 109];
+  };
+  el.onpointerdown = (e) => {
+    if (pid !== null || i >= total || e.button > 0) return;
+    e.preventDefault();
+    pid = e.pointerId;
+    try { el.setPointerCapture(pid); } catch { /* máy không hỗ trợ */ }
+    live = { p: [at(e)] };
+    live.e = line(live.p);
+  };
+  el.onpointermove = (e) => {
+    if (e.pointerId !== pid || !live) return;
+    const q = at(e), l = live.p[live.p.length - 1];
+    if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 0.6) return;
+    live.p.push(q);
+    live.e.setAttribute('points', live.p.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' '));
+  };
+  el.onpointercancel = (e) => {
+    if (e.pointerId !== pid) return;
+    live?.e.remove(); live = null; pid = null;
+  };
+  el.onpointerup = (e) => {
+    if (e.pointerId !== pid || !live) return;
+    const { p, e: node } = live;
+    live = null; pid = null;
+    const res = gradeStroke(p, c.p, i, LEVELS[db.set.tol], drawn);
+    if (res.ok) {
+      drawn.push(p); i++; run = 0; hinted = false; aids();
+      if (i === total) return end();
+      return say(`Nét ${i}/${total} đúng.`);
+    }
+    node.setAttribute('class', 'bad');
+    setTimeout(() => node.remove(), 700);
+    if (res.why === 'tap') return say(res.msg);
+    misses++; run++;
+    if (run >= 2 && !hinted) hint(res.msg);
+    else say(res.msg, true);
+  };
+  function hint(msg = '') {
+    if (i >= total) return;
+    if (!hinted) { hinted = true; if (mode === 'blank') hints++; }
+    aids();
+    say(`${msg} Viết theo nét đỏ.`.trim(), !!msg);
+  }
+  function end() {
+    const q = scoreWriting({ strokes: total, misses, hints });
+    if (mode === 'blank') g('model').innerHTML = paths(c);
+    onEnd({ q, misses, hints });
+  }
+  aids();
+  return { hint, get done() { return i >= total; } };
+}
+// Hoa điểm mười: vòng xoáy bút đỏ với cánh hoa quanh mép.
+const HANAMARU = (() => {
+  const cx = 20, cy = 20, pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  let d = `M${pt(1, 0)}`;
+  for (let a = 0.3; a <= Math.PI * 4; a += 0.3) d += `L${pt(1 + a * 0.68, a)}`;
+  let f = `M${pt(11, 0)}`;
+  for (let i = 1; i <= 8; i++) f += `A5 5 0 0 1 ${pt(11, (i * Math.PI) / 4)}`;
+  return `<path pathLength="1" d="${d}"/><path pathLength="1" style="animation-delay:.6s" d="${f}"/>`;
+})();
+
+const FLOWER = `<svg class="maru flower" viewBox="2 2 36 36" aria-hidden="true">${HANAMARU}</svg>`;
+
+/* ---------- Buổi học ---------- */
+let L = null;
+
+function startLesson(queue) {
+  L = { q: queue, done: 0, total: queue.length, good: 0, tries: 0, learned: [] };
+  step();
+}
+const head = () => `<div class="row top"><button class="icon" id="quit" aria-label="Dừng buổi học">${icon('close')}</button>
+  <div class="bar" role="progressbar" aria-label="Tiến độ buổi học" aria-valuenow="${L.done}" aria-valuemax="${L.total}"><i style="width:${(100 * L.done) / L.total}%"></i></div><span style="width:12px"></span></div>`;
+function step() {
+  const s = L.q[0];
+  if (!s) return finish();
+  const c = BY[s.k];
+  if (s.t === 'read') askRead(c);
+  else if (s.t === 'write') askWrite(c);
+  else learn(c, 0);
+}
+function next(again = null) {
+  L.q.shift();
+  L.done++;
+  if (again) { L.q.push(again); L.total++; }
+  step();
+}
+function grade(c, t, q) {
+  const e = db.cards[c.k];
+  e[t] = review(e[t], q, dayNumber());
+  logToday().r++;
+  L.tries++;
+  if (q > 0) L.good++;
+  save();
+}
+
+function askRead(c) {
+  const w = c.words[db.cards[c.k].r.reps % c.words.length];
+  const big = [...w[0]].map((ch) => (ch === c.k ? `<em>${ch}</em>` : ch)).join('');
+  show(`<div class="lesson wrap">${head()}
+    <div class="read"><p class="soft">Đọc thế nào, nghĩa là gì?</p>
+      <p class="big${w[0].length > 2 ? ' w3' : ''}" lang="ja">${big}</p><div class="ans" id="ans"></div></div>
+    <div class="foot row" id="foot"><button class="main" id="open">Xem đáp án</button></div></div>`);
+  on('quit', home);
+  on('open', () => {
+    document.getElementById('ans').innerHTML = `<p class="yomi" lang="ja">${w[1]}</p><p class="mean">${w[2]}</p>
+      <p class="soft">${c.k === w[0] ? '' : `<span lang="ja">${c.k}</span> là `}${c.hv}: ${c.mean}</p>`;
+    document.getElementById('foot').innerHTML = '<button id="no">Chưa nhớ</button><button class="main" id="yes">Nhớ</button>';
+    speak(w[1]);
+    on('no', () => { grade(c, 'r', 0); next({ t: 'read', k: c.k }); });
+    on('yes', () => { grade(c, 'r', 2); next(); });
+  });
+}
+
+// Câu hỏi khi viết: âm Hán Việt, nghĩa, và một từ bị che mất chữ cần viết.
+function prompt(c, turn) {
+  const w = c.words[turn % c.words.length];
+  const hide = [...w[0]].map((ch) => (ch === c.k ? '<span class="blank"></span>' : ch)).join('');
+  return `<div class="ask"><div><p class="hv">${c.hv}</p><p>${c.mean}</p></div>
+    <p class="word" lang="ja" aria-label="Từ bị che chữ, đọc là ${w[1]}">${hide}<small>${w[1]}</small></p></div>`;
+}
+const VERDICT = ['Chưa nhớ chữ này, lát nữa viết lại nhé.', 'Viết được, nhưng cần ôn sớm.', 'Viết đúng.', 'Hoàn hảo, không sai nét nào.'];
+
+const praise = (q) => {
+  sayer()(VERDICT[q]);
+  if (q === 3) document.getElementById('say').insertAdjacentHTML('afterbegin', FLOWER);
+};
+function sayer() {
+  const el = document.getElementById('say');
+  return (m, err = false) => { el.textContent = m; el.classList.toggle('err', err); };
+}
+// Màn hình viết dùng chung cho bài ôn, bài mới và luyện tự do.
+function writeScreen({ top, c, mode, turn, first, foot, done }) {
+  show(`<div class="lesson wrap">${top}${prompt(c, turn)}
+    <div class="box pad" id="pad"></div><p class="say" id="say" aria-live="polite">${first}</p>
+    <div class="foot row" id="foot">${foot}</div></div>`);
+  const w = writer(document.getElementById('pad'), c, mode, { say: sayer(), onEnd: done });
+  const h = document.getElementById('hint');
+  if (h) h.onclick = () => w.hint();
+  return w;
+}
+
+function askWrite(c) {
+  writeScreen({
+    top: head(), c, mode: 'blank', turn: db.cards[c.k].w.reps, first: `Viết chữ này, ${c.p.length} nét.`,
+    foot: '<button id="hint">Gợi ý nét tiếp</button>',
+    done: ({ q }) => {
+      grade(c, 'w', q);
+      praise(q);
+      document.getElementById('foot').innerHTML = '<button class="main" id="next">Tiếp tục</button>';
+      on('next', () => next(q === 0 ? { t: 'write', k: c.k } : null));
+    },
+  });
+  on('quit', home);
+}
+
+const STAGES = ['Xem', 'Tô', 'Viết', 'Nhớ'];
+function learn(c, stage) {
+  const top = head() + `<p class="steps" aria-label="Bước ${stage + 1} trên 4">${STAGES.map((t, i) => `<span>${i === stage ? `<b>${t}</b>` : t}</span>`).join('')}</p>`;
+  if (stage === 0) {
+    show(`<div class="lesson wrap">${top}${infoHTML(c)}<div class="foot row"><button class="main" id="next">Tập viết</button></div></div>`);
+    bindInfo(c);
+    on('next', () => learn(c, 1));
+  } else {
+    const mode = ['', 'trace', 'start', 'blank'][stage];
+    writeScreen({
+      top, c, mode, turn: 0,
+      first: ['', 'Tô theo nét mờ, bắt đầu từ chấm đỏ.', 'Giờ chỉ còn chấm đỏ ở đầu nét.', 'Tự viết lại từ trí nhớ.'][stage],
+      foot: stage === 3 ? '<button id="hint">Gợi ý nét tiếp</button>' : '<button id="redo">Xem lại chữ</button>',
+      done: ({ q }) => {
+        if (stage < 3) {
+          sayer()('Tốt rồi.');
+          document.getElementById('foot').innerHTML = `<button id="same">Viết lại</button><button class="main" id="next">${stage === 1 ? 'Bỏ nét mờ' : 'Tự viết'}</button>`;
+          on('same', () => learn(c, stage));
+          on('next', () => learn(c, stage + 1));
+          return;
+        }
+        if (!db.cards[c.k]) {
+          const t = dayNumber();
+          db.cards[c.k] = { r: newCard(t), w: newCard(t) };
+          logToday().n++;
+          L.learned.push(c.k);
+        }
+        grade(c, 'w', q);
+        praise(q);
+        document.getElementById('foot').innerHTML = '<button class="main" id="next">Tiếp tục</button>';
+        on('next', () => {
+          // Cuối buổi hỏi lại mặt chữ; viết chưa được thì viết lại luôn.
+          L.q.push({ t: 'read', k: c.k }); L.total++;
+          next(q === 0 ? { t: 'write', k: c.k } : null);
+        });
+      },
+    });
+    if (stage < 3) on('redo', () => learn(c, 0));
+  }
+  on('quit', home);
+}
+
+function finish() {
+  const pct = L.tries ? Math.round((100 * L.good) / L.tries) : 0;
+  show(`<div class="lesson wrap"><div class="done">
+    ${FLOWER}
+    <h1>Xong bài hôm nay</h1>
+    <p>${L.learned.length ? `Học mới: <span lang="ja">${L.learned.join(' ')}</span>.<br>` : ''}Trả lời được ${L.good}/${L.tries} lượt (${pct}%).</p></div>
+    <div class="foot row"><button class="main" id="home">Về trang chính</button></div></div>`);
+  on('home', home);
+}
+
+/* ---------- Xem một chữ, luyện tự do ---------- */
+const topBar = (title) => `<div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><h2>${title}</h2></div>`;
+const inDays = (due) => { const d = due - dayNumber(); return d <= 0 ? 'hôm nay' : d === 1 ? 'ngày mai' : `sau ${d} ngày`; };
+
+function detail(c) {
+  const e = db.cards[c.k];
+  show(`<div class="lesson wrap">${topBar(e ? 'Chữ đã học' : 'Chữ chưa học')}${infoHTML(c)}
+    ${e ? `<p class="soft" style="margin-top:14px;font-size:15px">Ôn đọc ${inDays(e.r.due)}, ôn viết ${inDays(e.w.due)}.</p>` : ''}
+    <div class="foot row"><button id="p-trace">Tô theo</button><button class="main" id="p-blank">Tự viết</button></div></div>`);
+  bindInfo(c);
+  on('back', home);
+  on('p-trace', () => practice(c, 'trace'));
+  on('p-blank', () => practice(c, 'blank'));
+}
+// Luyện tự do không làm thay đổi lịch ôn.
+function practice(c, mode, turn = 0) {
+  writeScreen({
+    top: topBar('Luyện tự do'), c, mode, turn,
+    first: mode === 'trace' ? 'Tô theo nét mờ, bắt đầu từ chấm đỏ.' : `Viết chữ này, ${c.p.length} nét.`,
+    foot: '<button id="hint">Gợi ý nét tiếp</button>',
+    done: ({ q }) => {
+      if (mode === 'blank' && q) praise(q);
+      else sayer()(mode === 'trace' ? 'Tốt rồi.' : 'Chưa nhớ, thử viết lại nhé.');
+      document.getElementById('foot').innerHTML = '<button class="main" id="same">Viết lại</button>';
+      on('same', () => practice(c, mode, turn + 1));
+    },
+  });
+  on('back', () => detail(c));
+}
+
+/* ---------- Cài đặt ---------- */
+function settings() {
+  const opt = (v, t, cur) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`;
+  show(`<div class="lesson wrap">${topBar('Cài đặt')}
+    <div class="field"><label for="perDay">Chữ mới mỗi ngày</label><select id="perDay">${[3, 5, 8, 10].map((n) => opt(n, `${n} chữ`, db.set.perDay)).join('')}</select></div>
+    <div class="field"><label for="tol">Độ khắt khe khi chấm nét</label><select id="tol">${opt('easy', 'Dễ', db.set.tol)}${opt('normal', 'Vừa', db.set.tol)}${opt('strict', 'Khắt khe', db.set.tol)}</select></div>
+    <div class="field"><label for="dump">Sao lưu tiến độ</label><p>Tiến độ chỉ nằm trong máy này. Chép đoạn mã dưới đây cất đi, khi đổi máy thì dán vào rồi bấm Khôi phục.</p>
+      <textarea id="dump" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row"><button id="copy">Chép mã</button><button id="load">Khôi phục</button></div><p class="say" id="say" aria-live="polite" style="margin:0"></p></div>
+    <div class="field"><div class="lab">Học lại từ đầu</div><div class="row" id="wipe-row"><button id="wipe">Xóa tiến độ</button></div></div>
+    <p class="credit">Dữ liệu nét viết: KanjiVG, © Ulrich Apel, giấy phép CC BY-SA 3.0.</p></div>`);
+  const say = sayer(), dump = document.getElementById('dump');
+  dump.value = JSON.stringify(db);
+  on('back', home);
+  document.getElementById('perDay').onchange = (e) => { db.set.perDay = +e.target.value; save(); dump.value = JSON.stringify(db); };
+  document.getElementById('tol').onchange = (e) => { db.set.tol = e.target.value; save(); dump.value = JSON.stringify(db); };
+  on('copy', async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(db)); say('Đã chép.'); } catch { dump.select(); say('Không tự chép được, hãy chép phần đang bôi đen.'); }
+  });
+  on('load', () => {
+    let d = null;
+    try { d = clean(JSON.parse(dump.value)); } catch { /* báo lỗi bên dưới */ }
+    if (!d) return say('Mã không đúng, tiến độ hiện tại vẫn giữ nguyên.', true);
+    db = d; save(); settings();
+    sayer()(`Đã khôi phục ${Object.keys(db.cards).length} chữ.`);
+  });
+  on('wipe', () => {
+    document.getElementById('wipe-row').innerHTML = '<button id="keep">Giữ lại</button><button id="sure" style="color:var(--red)">Xóa hết</button>';
+    on('keep', settings);
+    on('sure', () => { const s = db.set; db = { ...fresh(), set: s }; save(); home(); });
+  });
+}
+
+home();
+// Mở lại app sang ngày mới thì cập nhật bài hôm nay.
+let seen = dayNumber();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && dayNumber() !== seen) { seen = dayNumber(); if (document.getElementById('set')) home(); }
+});
+if ('serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});

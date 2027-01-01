@@ -1,0 +1,56 @@
+# Tập viết kanji
+
+App cá nhân để tập viết tay và nhận mặt kanji cơ bản (N5, sau đó N4), giải thích bằng tiếng Việt và âm Hán Việt.
+
+Bản thử 0.1 có 30 chữ N5.
+
+## App làm gì
+
+- **Học chữ mới qua 4 bước:** xem thứ tự nét, tô theo nét mờ, viết khi chỉ còn điểm đầu nét, tự viết từ trí nhớ.
+- **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
+- **Hai lịch ôn riêng** cho nhận mặt và viết, giãn dần khi bạn nhớ tốt.
+- **Chạy offline** sau lần mở đầu tiên. Tiến độ nằm trong máy, có mã sao lưu ở phần Cài đặt.
+
+## Chạy trên máy tính
+
+```sh
+npm start        # rồi mở http://localhost:8000
+```
+
+Không cần cài thư viện hay bước build nào, chỉ cần Python 3 để chạy máy chủ tĩnh.
+
+## Cài lên điện thoại
+
+Đưa app lên một địa chỉ https (ví dụ GitHub Pages: Settings → Pages → Deploy from a branch → `main`, thư mục gốc). Với tài khoản GitHub miễn phí, Pages cần repo ở chế độ public.
+
+Mở địa chỉ đó trên điện thoại rồi:
+
+- **iPhone (Safari):** Chia sẻ → Thêm vào Màn hình chính.
+- **Android (Chrome):** menu ⋮ → Thêm vào màn hình chính.
+
+## Thêm chữ
+
+1. Thêm một dòng vào `tools/kanji_n5.json`. Mỗi từ ví dụ gồm: từ, cách đọc, nghĩa, âm Hán Việt (để trống nếu không cần).
+2. Chạy `npm run data`. Nét viết được tự tải từ KanjiVG.
+3. Chạy `npm test`.
+
+Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ không làm mất tiến độ cũ.
+
+## Cấu trúc
+
+| File | Việc |
+|---|---|
+| `js/grader.js` | Chấm nét |
+| `js/srs.js` | Lịch ôn |
+| `js/app.js` | Giao diện và buổi học |
+| `js/data.js` | Dữ liệu chữ, tạo tự động |
+| `sw.js` | Chạy offline |
+| `tools/` | Nội dung gốc và script tạo dữ liệu, icon |
+| `tests/` | `npm test` cho phần chấm nét và lịch ôn; `python3 tests/e2e.py` chạy thử cả buổi học (cần Playwright) |
+
+Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong hàm `compare` của `js/grader.js`.
+
+## Nguồn
+
+- Nét viết: [KanjiVG](https://kanjivg.tagaini.net), © Ulrich Apel, giấy phép [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `js/data.js`, `tools/kanjivg/` và các icon dùng dữ liệu này nên theo cùng giấy phép.
+- Phông chữ: Be Vietnam Pro, giấy phép SIL OFL 1.1 (`fonts/OFL.txt`).
