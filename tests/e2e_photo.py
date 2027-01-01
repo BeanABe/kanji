@@ -64,7 +64,7 @@ def run(p, w, h, scheme):
     ctx.add_init_script(MOCK % json.dumps(ANSWER, ensure_ascii=False))
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-    pg.goto(URL); pg.click("[data-tab=book]"); pg.wait_for_selector("text=Chưa có từ nào"); shot(pg, tag + "-0-trong")
+    pg.goto(URL); pg.click("[data-go=kanji]"); pg.click("[data-tab=book]"); pg.wait_for_selector("text=Chưa có từ nào"); shot(pg, tag + "-0-trong")
     pg.click("[data-tab=photo]"); pg.wait_for_timeout(200); fits(pg); shot(pg, tag + "-1-chup")
     pg.set_input_files("#pick", {"name": "a.txt", "mimeType": "image/jpeg", "buffer": b"khong phai anh"})
     pg.wait_for_selector("text=Không mở được ảnh này")
@@ -112,7 +112,7 @@ def run(p, w, h, scheme):
     pg.click("#save"); pg.wait_for_selector("#tobook"); assert pg.locator("#list .t-own").count() == 2; pg.click("#tobook"); pg.wait_for_selector("h1:has-text('Sổ từ')")
     assert pg.evaluate("window.HACK") is None, "chữ từ ảnh chạy được thành mã"
     # Sổ từ còn sau khi tải lại
-    pg.reload(); pg.wait_for_selector("text=Chụp gần đây"); pg.wait_for_timeout(1500); fits(pg); shot(pg, tag + "-8-home")
+    pg.reload(); pg.click("[data-go=kanji]"); pg.wait_for_selector("text=Chụp gần đây"); pg.wait_for_timeout(1500); fits(pg); shot(pg, tag + "-8-home")
     size = pg.evaluate("Math.max(...Object.values(JSON.parse(localStorage['mock-db'])).map(v => JSON.stringify(v).length))"); assert size < 200000, size
     pg.click("[data-tab=book]"); assert pg.locator(".word").count() == 2; shot(pg, tag + "-9-so")
     for q, n in (("kaisatsu", 1), ("きた", 1), ("soat", 1), ("口", 2), ("zzz", 0)): pg.fill("#q", q); assert pg.locator(".word").count() == n, q
@@ -124,7 +124,7 @@ def run(p, w, h, scheme):
     ctx.close()
     # mở ngoài Claude: báo rõ là không đọc ảnh được, không lỗi
     pg = br.new_page(viewport={"width": w, "height": h}); pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.click("[data-tab=photo]"); pg.wait_for_selector("text=chỉ chạy khi bạn mở app trong Claude"); assert pg.locator("#cam").is_disabled()
+    pg.goto(URL); pg.click("[data-go=photo]"); pg.wait_for_selector("text=chỉ chạy khi bạn mở app trong Claude"); assert pg.locator("#cam").is_disabled()
     assert not errs, errs
     # app Claude: không có nút chụp, có hướng dẫn; Chrome Android: có nút chụp
     for ua, app in (("Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0 Mobile Safari/537.36", True),
@@ -133,7 +133,7 @@ def run(p, w, h, scheme):
         c2 = br.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, user_agent=ua, device_scale_factor=2)
         c2.add_init_script("Object.defineProperty(navigator, 'userAgentData', {value: undefined});" + MOCK % json.dumps(ANSWER, ensure_ascii=False))
         pg = c2.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(URL); pg.click("[data-tab=photo]"); pg.wait_for_timeout(200); fits(pg)
+        pg.goto(URL); pg.click("[data-go=photo]"); pg.wait_for_timeout(200); fits(pg)
         assert pg.locator("#cam").count() == (0 if app else 1) and pg.locator("#link").count() == (1 if app else 0), ua
         if app and "Android" in ua:
             shot(pg, tag + "-A-trongapp"); pg.click("#link"); pg.wait_for_selector("text=/Đã chép|claude.ai.artifact/")

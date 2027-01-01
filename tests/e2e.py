@@ -51,7 +51,7 @@ def run(p, w, h, scheme):
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-    pg.goto(URL); pg.wait_for_selector("#go"); pg.wait_for_timeout(1500)
+    pg.goto(URL); assert "KanjiBud" in pg.inner_text("h1") and not pg.locator(".tabs").is_visible(); pg.click("[data-go=kanji]"); pg.wait_for_selector("#go"); pg.wait_for_timeout(1500)
     fits(pg); shot(pg, tag + "-1-home")
     pg.click("#go")
     for n, k in enumerate("一二三四五"):
@@ -84,12 +84,12 @@ def run(p, w, h, scheme):
     shot(pg, tag + "-8-home-xong")
     # tải lại trang: tiến độ còn nguyên, kể cả khi mất mạng
     pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(600); ctx.set_offline(True)
-    pg.reload(); pg.wait_for_selector("text=5/103"); ctx.set_offline(False)
+    pg.reload(); pg.click("[data-go=kanji]"); pg.wait_for_selector("text=5/103"); ctx.set_offline(False)
     # sang ngày mai: 5 chữ cần đọc, 5 chữ cần viết, 5 chữ mới
     pg.evaluate("""() => { const d = JSON.parse(localStorage['kanji-tap-viet']);
       for (const c of Object.values(d.cards)) { c.r.due--; c.w.due--; }
       const t = Object.keys(d.log)[0]; d.log[t - 1] = d.log[t]; delete d.log[t]; localStorage['kanji-tap-viet'] = JSON.stringify(d); }""")
-    pg.reload(); pg.wait_for_selector("#go")
+    pg.reload(); pg.click("[data-go=kanji]"); pg.wait_for_selector("#go")
     assert "5 chữ cần đọc, 5 chữ cần viết, 5 chữ mới" in pg.inner_text(".cover"), pg.inner_text(".cover")
     # xem chữ, luyện tự do, cài đặt, khôi phục, xóa
     pg.click('[data-k="学"]'); pg.wait_for_timeout(200); fits(pg); shot(pg, tag + "-9-chu")

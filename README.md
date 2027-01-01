@@ -1,8 +1,8 @@
-# Tập viết kanji
+# KanjiBud
 
 App cá nhân học tiếng Nhật N5: tập viết kanji, từ mới và ngữ pháp, giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.8 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
+Bản 0.9 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
@@ -12,6 +12,7 @@ Bản 0.8 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công b�
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
 - **Từ mới:** 344 từ N5 theo 15 chủ đề, học bằng thẻ hai chiều Nhật → Việt và Việt → Nhật, có lịch ôn. Từ bạn lưu khi chụp ảnh được học trước.
 - **Ngữ pháp N5:** 28 bài ngắn: chia thể danh từ, tính từ い, tính từ な, động từ; trợ từ; mẫu câu. Mỗi bài có ví dụ và phần luyện tập, câu chia thể được sinh tự động.
+- **Trang mở đầu:** chú tanuki trưởng ga (bud là buddy, bạn đồng hành) và năm nút vào thẳng từng phần.
 - **Câu nói hằng ngày:** 32 tình huống (siêu thị, công ty và lab, Kodomoen và tiểu học, nhà hàng, tàu xe, bệnh viện, ủy ban, lễ tết...). Mỗi tình huống có câu sẽ nghe kèm cách đáp, câu muốn nói theo ba cách (ngắn gọn, lịch sự, thân mật), phần luyện tập và lật thẻ.
 - **Romaji và từ khóa:** câu và từ đều có kana, romaji (tắt được ở Cài đặt); từ khóa được tô đậm.
 - **Bảng chữ:** xem tất cả chữ cùng âm on, âm kun và romaji; tick chọn nhiều chữ rồi tập viết lần lượt.
@@ -66,6 +67,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
 | `js/tracks.js` | Màn hình Từ mới và Ngữ pháp |
+| `js/mascot.js` | Hình mascot tanuki |
 | `js/talk.js` | Màn hình Câu nói |
 | `js/phrases.js` | Câu nói, tạo từ `tools/phrases.txt` bằng `node tools/build_phrases.cjs` (cần kuromoji) |
 | `js/text.js` | Romaji cho cả câu, tô đậm từ khóa |

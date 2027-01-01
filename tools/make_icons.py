@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Vẽ icon app từ nét KanjiVG của chữ 学. Cần: pip install playwright"""
-import re
+"""Vẽ icon app từ mascot trong js/mascot.js. Cần: node, pip install playwright"""
+import subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-d = re.findall(r'<path [^>]*\bd="([^"]+)"', (ROOT / "tools/kanjivg/05b66.svg").read_text(encoding="utf-8"))
-strokes = "".join(f'<path d="{x}"/>' for x in d)
-html = f'''<body style="margin:0"><svg width="100vw" height="100vh" viewBox="0 0 200 200" style="display:block;background:#1557d0">
-<path d="M0 100H200" stroke="#fff" stroke-width="16"/>
-<circle cx="100" cy="100" r="62" fill="#fff" stroke="#17212f" stroke-width="9"/>
-<g transform="translate(58 57) scale(.77)" fill="none" stroke="#17212f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></svg>'''
+face = subprocess.run(["node", "--input-type=module", "-e", "import { face } from './js/mascot.js'; console.log(face())"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+# khuôn mặt nằm trong vòng an toàn 80% để máy Android cắt tròn không mất tai
+html = f'''<body style="margin:0;height:100vh;background:#a6d8ff;display:grid;place-items:center"><style>svg{{width:74vw;display:block}}</style>{face}</body>'''
 with sync_playwright() as p:
     b = p.chromium.launch()
     for s in (180, 192, 512):

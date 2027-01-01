@@ -29,6 +29,14 @@ def run(p, w, h, scheme):
     # dữ liệu cũ (bản chưa có hai phần này) vẫn mở được
     old = {"v": 1, "cards": {"一": {"r": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}, "w": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}}}, "log": {}, "set": {"perDay": 5, "tol": "easy"}}
     pg.goto(URL); pg.evaluate("s => { localStorage['kanji-tap-viet'] = s; localStorage['kanji-so-tu'] = JSON.stringify({'w-539f.3052': {w: '北口', r: 'きたぐち', vi: 'cửa bắc', kanji: [], at: 5}}); }", json.dumps(old)); pg.reload()
+    # --- trang mở đầu: năm nút vào đúng phần ---
+    fits(); one_screen(); shot("00-mo-dau"); pg.click("#bud"); assert pg.locator(".hop.jump").count() == 1
+    for k in ("vocab", "grammar", "talk", "photo", "kanji"):
+        pg.click(f"[data-go={k}]"); assert pg.locator(".tabs").is_visible()
+        if k == "photo": pg.wait_for_selector("text=Chụp"); pg.click("[data-tab=home]")
+        else: assert pg.get_attribute(f"[data-track={k}]", "aria-pressed") == "true"
+        fits(); pg.click("#start"); assert "KanjiBud" in pg.inner_text("h1")
+    pg.click("[data-go=kanji]")
     pg.wait_for_selector("text=1/103"); fits(); shot("0-kanji")
     # --- từ mới ---
     pg.click("[data-track=vocab]"); pg.wait_for_selector("text=5 từ mới"); fits(); shot("1-tu"); assert "Từ bạn đã lưu" in pg.inner_text(".route")
@@ -39,7 +47,7 @@ def run(p, w, h, scheme):
     assert n == 5 and "Nhớ 5/6" in pg.inner_text(".done"), n
     d = saved(); assert len(d["vocab"]) == 5 and list(d["log"].values())[0]["v"] == 5 and d["dir"] == "vi"
     pg.click("#out"); pg.wait_for_selector("text=Hôm nay xong rồi"); pg.click('[data-i="2"]'); fits(); shot("4-chude"); pg.click("#fwd"); pg.click("#prev"); pg.click("#go"); pg.click("#back"); pg.click("#back")
-    pg.reload(); pg.wait_for_selector("[data-track=vocab][aria-pressed=true]")
+    pg.reload(); pg.click("[data-go=vocab]"); pg.wait_for_selector("[data-track=vocab][aria-pressed=true]")
     # --- ngữ pháp ---
     pg.click("[data-track=grammar]"); fits(); shot("5-nguphap"); pg.click("#go"); pg.wait_for_selector("text=Danh từ với です"); fits(); shot("6-bai")
     pg.click("#fwd"); pg.click('[data-w="小さい"]'); assert "小さくなかったです" in pg.inner_text(".forms"); shot("7-chia"); pg.click("[data-mode=quiz]")

@@ -102,7 +102,7 @@ export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakB
     show(`${head('talk')}<div class="todo"><h2>${next ? 'Tình huống tiếp theo' : 'Đã qua hết các tình huống'}</h2></div>
         ${sign({ mark: mark(hero), zone: esc(ZONE.get(hero)), count: esc(hero.t), prev: near(STOPS[at - 1]), next: near(STOPS[at + 1]), body: `<p class="big w5" lang="ja">${hi(h.s[0])}</p><p class="rj">${hi(romajiLine(h.s[1]))}</p><p class="vi">${hi(h.vi)}</p>` })}
         <div class="row cta"><button id="find">Tìm câu</button><button class="main" id="go">Bắt đầu học</button></div></div></section>
-      <section class="home wrap"><div class="row"><h2>Tình huống hằng ngày</h2><span class="soft">${done}/${STOPS.length} tình huống</span></div><p class="soft">Chạm vào tình huống bạn cần, không phải học theo thứ tự. Đúng từ 80% phần luyện tập là đạt.</p>
+      <section class="home wrap"><div class="row"><h2>Tình huống hằng ngày</h2><span class="soft">${done}/${STOPS.length}</span></div><p class="soft">Chạm vào tình huống bạn cần, không phải học theo thứ tự. Đúng từ 80% phần luyện tập là đạt.</p>
         ${n ? `<button class="favs" id="favs">${icon('star')}Câu đã lưu<span class="soft">${n}</span></button>` : ''}
         ${PHRASES.map(([z, ss]) => `<h3><span>${esc(z)}</span><span class="soft">${ss.filter(passed).length}/${ss.length}</span></h3><ol class="route">${ss.map((s) => `<li class="stop${passed(s) ? ' full' : ''}${s === next ? ' now' : ''}"><button data-k="${s.k}">${mark(s)}<span><b>${esc(s.t)}</b><small>${s.hear.length} câu nghe, ${s.say.length} câu nói</small></span>
         ${!passed(s) && best(s) ? `<span class="soft">${Math.round(best(s) * 100)}%</span>` : ''}</button></li>`).join('')}</ol>`).join('')}</section>`, 'home');

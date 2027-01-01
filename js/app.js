@@ -5,6 +5,7 @@ import { placeNumbers, numberedWidth, numberScale, PAD } from './numbers.js';
 import { photoScreens } from './photo.js';
 import { trackScreens } from './tracks.js';
 import { talkScreens } from './talk.js';
+import { tanuki, face } from './mascot.js';
 import { boldJa, romajiWord } from './text.js';
 import { dayNumber, newCard, review, level, buildQueue } from './srs.js';
 
@@ -132,7 +133,8 @@ function show(html, tab) {
   turn++;
   app.innerHTML = `${html}<nav class="tabs" aria-label="Các mục">${TABS.map(([id, t, i]) => `<button data-tab="${id}"${id === cur ? ' aria-current="page"' : ''}>${icon(i)}<span>${t}</span></button>`).join('')}</nav>`;
   document.body.classList.toggle('sub', !root);
-  document.querySelector('meta[name=theme-color]').content = getComputedStyle(app.querySelector('.cover') || document.body).backgroundColor;
+  document.body.classList.toggle('starting', tab === 'start');
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(app.querySelector('.cover, section.start') || document.body).backgroundColor;
   scrollTo(0, 0);
 }
 // Màu của màn hình đi theo tuyến đang học: kanji, vocab hoặc grammar.
@@ -170,7 +172,7 @@ const NAMES = ['chưa học', 'mới học', 'đang nhớ', 'nhớ chắc'];
 
 const TRACKS = [['kanji', 'Kanji'], ['vocab', 'Từ mới'], ['grammar', 'Ngữ pháp'], ['talk', 'Câu nói']];
 // Phần đầu trang chính: chọn đang học phần nào. Phần thân nối tiếp ngay sau.
-const head3 = (t) => { const n = streak(); line(t); return `<section class="cover"><div class="wrap"><div class="row top"><h1>Hôm nay</h1>${n ? `<span class="streak">${icon('fire')}${n} ngày liền</span>` : ''}<button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
+const head3 = (t) => { const n = streak(); line(t); return `<section class="cover"><div class="wrap"><div class="row top"><button class="icon buddy" id="start" aria-label="Về trang mở đầu">${face()}</button><h1>Hôm nay</h1>${n ? `<span class="streak">${icon('fire')}${n} ngày<span class="more">liền</span></span>` : ''}<button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
     <div class="seg tracks" role="group" aria-label="Phần học">${TRACKS.map(([id, n]) => `<button data-track="${id}" aria-pressed="${id === t}">${n}</button>`).join('')}</div>`; };
 // Số ngày học liên tục; hôm nay chưa học thì vẫn giữ chuỗi tính đến hôm qua.
 function streak() {
@@ -195,8 +197,31 @@ function bindSign(prev, next) {
 function home() {
   ({ kanji: kanjiHome, vocab: W.vocabHome, grammar: W.grammarHome, talk: C.talkHome })[db.track]();
   on('set', settings);
+  on('start', start);
   app.querySelectorAll('[data-track]').forEach((b) => { b.onclick = () => { if (b.dataset.track === db.track) return; db.track = b.dataset.track; save(); Y.home = 0; root = false; home(); }; });
   scrollTo(0, Y.home || 0);
+}
+// Trang mở đầu: tên app, mascot và năm lối vào thẳng từng phần.
+const DOORS = [['kanji', '字', 'Viết kanji'], ['vocab', '語', 'Từ mới'], ['grammar', '文', 'Ngữ pháp'], ['talk', '話', 'Câu nói'], ['photo', '', 'Chụp ảnh đọc chữ']];
+const SCENE = `<svg class="scene" viewBox="0 200 390 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="330" cy="226" r="32" fill="#fff3c4"/>
+<g class="drift"><path d="M24 262C8 262 6 240 24 240C26 224 50 218 58 232C68 222 90 228 88 244C106 242 108 262 92 262Z" fill="#fff"/></g><g class="drift back"><path d="M286 300C274 300 272 283 286 283C288 270 306 266 312 276C320 268 337 273 335 285C349 284 351 300 338 300Z" fill="#fff"/></g>
+<path d="M-20 470L96 320Q112 302 128 320L250 470Z" fill="#6db2f2"/><path d="M80 341L96 320Q112 302 128 320L145 341L130 352L114 340L98 354Z" fill="#fff"/>
+<path d="M-1400 432H0Q90 392 190 430T390 412H1800V560H-1400Z" fill="#3f8be6"/>
+<g class="ride">${[0, 96, 192].map((x) => `<rect x="${x}" y="408" width="92" height="36" rx="7" fill="#fff"/><rect x="${x}" y="431" width="92" height="6" fill="#ffc72c"/>${[9, 29, 49, 69].map((w) => `<rect x="${x + w}" y="415" width="14" height="12" rx="2.5" fill="#1557d0"/>`).join('')}`).join('')}</g>
+<path d="M-1400 447H1800" stroke="#0c3c97" stroke-width="5"/><path d="M-1400 486H0Q120 452 240 480T390 472H1800V560H-1400Z" fill="#1557d0"/></svg>`;
+function start() {
+  line('kanji');
+  show(`<section class="start"><header><i></i><i></i><div class="plate"><h1>KanjiBud</h1><p lang="ja">かんじバディ</p><b></b></div></header>
+    <div class="platform">${SCENE}<button class="hop" id="bud" aria-label="Chào bạn tanuki">${tanuki()}</button></div>
+    <div class="doors"><div>${DOORS.map(([k, g, n]) => `<button data-go="${k}"><span class="ring" lang="ja">${g ? `<b>${g}</b>` : icon('cam')}</span>${n}</button>`).join('')}</div></div></section>`, 'start');
+  app.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => {
+    const k = b.dataset.go;
+    if (k === 'photo') return openTab('photo');
+    if (k !== db.track) { db.track = k; save(); }
+    Y.home = 0;
+    home();
+  }; });
+  on('bud', () => { const m = document.getElementById('bud'); m.classList.remove('jump'); void m.offsetWidth; m.classList.add('jump'); speak('こんにちは'); });
 }
 function kanjiHome() {
   const today = dayNumber();
@@ -639,7 +664,7 @@ const P = photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, rea
 const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 home.find = () => { T.kind = 'talk'; T.q = ''; Y.table = 0; table(); document.getElementById('q').focus(); };
 const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
-home();
+start();
 P.onWords(() => {
   const r = document.getElementById('recent');
   if (r) r.innerHTML = P.recent();

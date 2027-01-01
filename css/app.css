@@ -528,3 +528,46 @@ div.flash{border:2px solid var(--line);cursor:pointer}
 .sign-name .big.t3{font-size:clamp(24px,7.4vw,32px)}
 .kind{padding:3px}
 .kind button{min-height:42px;padding:0 4px}
+
+/* ---------- Trang mở đầu ---------- */
+section.start{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:560px;overflow:hidden;background:#a6d8ff;color:var(--black)}
+.starting .tabs{display:none}
+.start header{position:relative;z-index:1;flex:none;width:min(100% - 48px,460px);margin:0 auto;padding-top:calc(34px + env(safe-area-inset-top))}
+.start header i{position:absolute;top:0;width:7px;height:calc(36px + env(safe-area-inset-top));background:var(--black)}
+.start header i:first-child{left:15%}.start header i:nth-child(2){right:15%}
+.plate{position:relative;border-radius:12px;overflow:hidden;background:#fff;text-align:center;box-shadow:0 5px 0 #6aa6dc}
+.plate h1{padding-top:12px;font-size:44px;line-height:1.1}
+.plate p{margin-bottom:10px;font-size:18px;font-weight:700}
+.plate b{display:grid;place-items:center;height:26px;background:#1557d0}
+.plate b::after{content:"";box-sizing:border-box;width:18px;height:18px;background:#fff;border:4px solid var(--black)}
+.platform{position:relative;flex:1;min-height:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.start .hop{position:absolute;left:50%;bottom:0;display:block;height:min(93%,330px);aspect-ratio:250/286;min-height:0;padding:0;border:0;background:none;box-shadow:none;transform:translateX(-46%)!important}
+.bud{width:100%;height:100%;overflow:visible}
+.hop.jump .bud{animation:hop .6s ease-out}
+.doors{position:relative;flex:none;background:#1557d0;padding:10px 20px calc(24px + env(safe-area-inset-bottom))}
+.doors>div{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;max-width:480px;margin:0 auto}
+.doors button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:104px;padding:0 10px;border:0;border-radius:18px;background:#fff;color:var(--black);font-size:19px;font-weight:700;box-shadow:0 5px 0 #0c3c97}
+.doors button:last-child{grid-column:1/-1;flex-direction:row;gap:14px;min-height:66px}
+.doors .ring{width:46px;height:46px;border:5px solid var(--c);background:#fff;color:var(--black)}
+.doors .ring b{font-size:21px}
+[data-go=kanji]{--c:#1557d0}[data-go=vocab]{--c:#c24e00}[data-go=grammar]{--c:#7d3cb5}[data-go=talk]{--c:#00737f}[data-go=photo]{--c:#17212f}
+.start :focus-visible{outline-color:var(--yellow)}
+@media(max-height:740px){.doors button{min-height:84px;gap:4px}.doors button:last-child{min-height:58px}.doors .ring{width:42px;height:42px}.doors>div{gap:12px}.plate h1{font-size:38px;padding-top:8px}.plate p{margin-bottom:6px;font-size:16px}.plate b{height:22px}.start header{padding-top:24px}.start header i{height:26px}.doors{padding-bottom:18px}}
+.cover .buddy{margin:0 -4px 0 -6px;width:46px}
+.buddy svg{width:42px;height:42px;padding:3px;border-radius:50%;background:#a6d8ff}
+@media(max-width:385px){.streak .more{display:none}}
+.breathe{animation:breathe 3.2s ease-in-out infinite}.nod{animation:nod 4.8s ease-in-out infinite}.blink{animation:blink 4.2s infinite}
+.wag{animation:wag 1.6s ease-in-out infinite}.wave{animation:wave 3.6s ease-in-out infinite}.ear{animation:ear 5s infinite}
+.drift{animation:drift 16s ease-in-out infinite alternate}.drift.back{animation-direction:alternate-reverse;animation-duration:24s}.ride{animation:ride 15s linear infinite}
+.buddy .nod,.buddy .ear{animation:none}
+@keyframes hop{30%{transform:translateY(-26px) rotate(-3deg)}60%{transform:translateY(0)}78%{transform:translateY(-8px)}}
+@keyframes breathe{50%{transform:scale(1.015,.985)}}
+@keyframes nod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes wag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
+@keyframes wave{0%,55%,100%{transform:rotate(0)}8%,24%,40%{transform:rotate(-20deg)}16%,32%,48%{transform:rotate(12deg)}}
+@keyframes ear{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}94%{transform:rotate(6deg)}}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+@keyframes ride{from{transform:translateX(-400px)}to{transform:translateX(560px)}}
+@media(prefers-reduced-motion:reduce){.start *,.buddy *{animation:none!important}}
