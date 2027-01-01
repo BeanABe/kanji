@@ -1,11 +1,12 @@
 {
   "name": "kanji-tap-viet",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8000",
     "test": "node --test tests/*.test.js",
-    "data": "python3 tools/build_data.py"
+    "data": "python3 tools/build_data.py",
+    "art": "python3 tools/art/build.py"
   }
 }

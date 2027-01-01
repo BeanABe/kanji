@@ -3,6 +3,7 @@ import { PHRASES } from './phrases.js';
 import { shuffle } from './conj.js';
 import { readingKey, plain } from './search.js';
 import { lines, hi, bare, kana, romajiLine } from './text.js';
+import { PICS } from './pics.js';
 
 const STOPS = PHRASES.flatMap(([, s]) => s);
 const ZONE = new Map(PHRASES.flatMap(([z, ss]) => ss.map((s) => [s, z])));
@@ -51,6 +52,7 @@ export function findPhrases(q) {
 export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, ring, sign, bindSign, verdict }) {
   const $ = (id) => document.getElementById(id);
   const best = (s) => getDb().talk[s.k]?.best || 0, passed = (s) => best(s) >= PASS;
+  const pic = (s) => (PICS[s.k] ? `<img class="pic" src="img/s/${PICS[s.k][0]}.webp" alt="${esc(PICS[s.k][1])}" width="1080" height="660">` : '');
   const voiceOf = ([jp]) => esc(bare(jp));
   const key = (vi) => bare(vi).slice(0, 160);
   const faved = (vi) => !!getDb().fav[key(vi)];
@@ -127,7 +129,7 @@ export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakB
   function stop(i, back = home, target = '') {
     line('talk');
     const s = STOPS[i];
-    show(`<div class="lesson wrap free talk">${frame(i, 'view')}<h1 class="t">${esc(s.t)}</h1>
+    show(`<div class="lesson wrap free talk">${frame(i, 'view')}<h1 class="t">${esc(s.t)}</h1>${pic(s)}
       ${s.hear.length ? `<h2>Bạn sẽ nghe</h2><ul class="phs">${s.hear.map((h, n) => hearCard(h, `hear-${n}`)).join('')}</ul>` : ''}
       ${s.say.length ? `<h2>Bạn muốn nói</h2><ul class="phs">${s.say.map((x, n) => sayCard(x, `say-${n}`)).join('')}</ul>` : ''}
       ${s.talk.map((t) => `<h2>${esc(t.t)}</h2><ol class="chat">${t.l.map(([me, jp, y, vi]) => `<li class="${me ? 'me' : ''}"><span class="lab">${me ? 'Bạn' : 'Họ'}</span><div class="ph-top"><div>${lines([jp, y])}<p class="vi">${hi(vi)}</p></div>${speakBtn(voiceOf([jp]))}</div></li>`).join('')}</ol>`).join('')}

@@ -1097,6 +1097,7 @@ R *熱があります*。 | Tôi bị sốt ạ.
 R *のどが痛いです*。 | Tôi đau họng ạ.
 H *保険証*はお持ちですか。 | Anh/chị có mang *thẻ bảo hiểm* không?
 R はい、*マイナンバーカード*です。 | Có, thẻ My Number ạ.
+! Thẻ bảo hiểm kiểu cũ nay không dùng được nữa. Bạn đưa マイナ保険証 (thẻ My Number đã đăng ký làm thẻ bảo hiểm) hoặc 資格確認書 (giấy xác nhận tư cách bảo hiểm).
 H *初めて*ですか。 | Anh/chị đến *lần đầu* ạ?
 R はい、*初めてです*。 | Vâng, lần đầu ạ.
 H *問診票*を書いてください。 | Điền *phiếu hỏi bệnh* giúp tôi ạ.
@@ -1137,7 +1138,7 @@ l *英語ができる方はいらっしゃいますか*。
 D Ở quầy tiếp nhận
 a *今日はどうされましたか*。 | *Hôm nay anh/chị bị sao ạ*?
 b *昨日から熱があります*。 | Tôi *bị sốt từ hôm qua*.
-a *保険証*をお願いします。 | Cho tôi xin *thẻ bảo hiểm*.
+a *マイナ保険証《ほけんしょう》*か*資格確認書《しかくかくにんしょ》*をお願いします。 | Cho tôi xin *thẻ My Number có bảo hiểm* hoặc *giấy xác nhận tư cách bảo hiểm*.
 b はい、*これです*。*初めて*です。 | Vâng, *đây ạ*. Tôi đến *lần đầu*.
 a では、*この紙に書いて*お待ちください。 | Vậy anh/chị *điền vào giấy này* rồi đợi ạ.
 

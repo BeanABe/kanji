@@ -30,7 +30,7 @@ def run(p, w, h, scheme):
     old = {"v": 1, "cards": {"一": {"r": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}, "w": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}}}, "log": {}, "set": {"perDay": 5, "tol": "easy"}}
     pg.goto(URL); pg.evaluate("s => { localStorage['kanji-tap-viet'] = s; localStorage['kanji-so-tu'] = JSON.stringify({'w-539f.3052': {w: '北口', r: 'きたぐち', vi: 'cửa bắc', kanji: [], at: 5}}); }", json.dumps(old)); pg.reload()
     # --- trang mở đầu: năm nút vào đúng phần ---
-    fits(); one_screen(); shot("00-mo-dau"); pg.click("#bud"); assert pg.locator(".hop.jump").count() == 1
+    fits(); one_screen(); shot("00-mo-dau"); pg.click("#bud"); assert pg.locator(".logo.jump").count() == 1
     for k in ("vocab", "grammar", "talk", "photo", "kanji"):
         pg.click(f"[data-go={k}]"); assert pg.locator(".tabs").is_visible()
         if k == "photo": pg.wait_for_selector("text=Chụp"); pg.click("[data-tab=home]")

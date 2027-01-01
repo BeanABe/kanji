@@ -68,7 +68,8 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
 | `js/tracks.js` | Màn hình Từ mới và Ngữ pháp |
-| `js/mascot.js` | Hình mascot tanuki |
+| `js/pics.js`, `img/s/` | Tranh minh họa 20 tình huống; vẽ bằng mã trong `tools/art/`, tạo lại bằng `npm run art` |
+| `img/logo*.webp`, `img/bear.webp` | Logo, tách lớp bằng `tools/build_logo.py` từ hình của chủ app |
 | `js/talk.js` | Màn hình Câu nói |
 | `js/phrases.js` | Câu nói, tạo từ `tools/phrases.txt` bằng `node tools/build_phrases.cjs` (cần kuromoji) |
 | `js/text.js` | Romaji cho cả câu, tô đậm từ khóa |
