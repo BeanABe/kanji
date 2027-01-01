@@ -23,7 +23,7 @@ def stroke(pg, pts):
     b = pg.locator("#pad svg").bounding_box()
     f = lambda q: (b["x"] + q[0] * b["width"] / 109, b["y"] + q[1] * b["height"] / 109)
     pg.mouse.move(*f(pts[0])); pg.mouse.down()
-    for q in pts[1:]: pg.mouse.move(*f(q))
+    for q in pts[2::3] + pts[-1:]: pg.mouse.move(*f(q))
     pg.mouse.up()
 
 
@@ -106,7 +106,7 @@ def run(p, w, h, scheme):
         assert "Hoàn hảo" in pg.inner_text("#say"), k
         pg.click("#back"); pg.click("#back")
     # bảng chữ: tìm, chọn, tập lần lượt
-    pg.click("#find"); fits(pg); pg.wait_for_timeout(150); shot(pg, tag + "-12-bang")
+    pg.click("[data-tab=table]"); fits(pg); pg.wait_for_timeout(150); shot(pg, tag + "-12-bang")
     assert pg.locator("#list .entry").count() == len(DATA) and pg.locator("#bar").is_hidden()
     faces = lambda: pg.eval_on_selector_all(".entry", "b => b.map(x => x.dataset.k).join('')")
     for q, k in (("gaku", "学"), ("みず", "水"), ("ヤマ", "山"), ("hoa", "花"), ("nước", "水")):

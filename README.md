@@ -2,10 +2,12 @@
 
 App cá nhân để tập viết tay và nhận mặt kanji cơ bản (N5, sau đó N4), giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.3 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
+Bản 0.4 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
+- **Chụp ảnh để học:** chụp hoặc chọn ảnh, cắt vùng có chữ, Claude đọc và giải nghĩa tiếng Việt. Chỉ chạy khi mở app trong Claude.
+- **Sổ từ:** lưu từ kèm ảnh cắt, sửa nghĩa, xem âm on/kun của từng chữ, tập viết cả chữ ngoài N5 (hơn 6.600 kanji).
 - **Học chữ mới qua 4 bước:** xem thứ tự nét, tô theo nét mờ, viết khi chỉ còn điểm đầu nét, tự viết từ trí nhớ.
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
 - **Bảng chữ:** xem tất cả chữ cùng âm on, âm kun và romaji; tick chọn nhiều chữ rồi tập viết lần lượt.
@@ -44,16 +46,24 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 |---|---|
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
+| `js/photo.js` | Màn hình chụp, cắt ảnh, kết quả, chi tiết từ, Sổ từ |
+| `js/scan.js` | Lời nhắc gửi Claude và phần lọc câu trả lời |
+| `js/reading.js` | Đối chiếu cách đọc của từ với âm on/kun từng chữ |
+| `js/kanji.js`, `data/k/` | Nét viết và cách đọc của mọi kanji, tải theo gói |
+| `js/store.js` | Lưu Sổ từ: kho riêng trong Claude, hoặc trong trình duyệt |
 | `js/search.js` | Tìm chữ, đổi kana sang romaji |
 | `js/app.js` | Giao diện và buổi học |
 | `js/data.js` | Dữ liệu chữ, tạo tự động |
 | `sw.js` | Chạy offline |
 | `tools/` | Nội dung gốc và script tạo dữ liệu, icon |
-| `tests/` | `npm test` cho phần chấm nét và lịch ôn; `python3 tests/e2e.py` chạy thử cả buổi học (cần Playwright) |
+| `tests/` | `npm test` cho phần chấm nét và lịch ôn; `python3 tests/e2e.py` chạy thử cả buổi học, `python3 tests/e2e_photo.py` chạy thử phần chụp ảnh với Claude giả (cần Playwright, Pillow) |
+
+Tạo lại `data/k/`: xem hướng dẫn đầu file `tools/build_strokes.py`.
 
 Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong hàm `compare` của `js/grader.js`.
 
 ## Nguồn
 
 - Nét viết: [KanjiVG](https://kanjivg.tagaini.net), © Ulrich Apel, giấy phép [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `js/data.js`, `tools/kanjivg/` và các icon dùng dữ liệu này nên theo cùng giấy phép.
+- Cách đọc: KANJIDIC2 của [EDRDG](https://www.edrdg.org/), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), lấy qua [kanji-data](https://github.com/davidluzgouveia/kanji-data). `data/k/` gộp dữ liệu này với nét của KanjiVG.
 - Phông chữ: Be Vietnam Pro, giấy phép SIL OFL 1.1 (`fonts/OFL.txt`).

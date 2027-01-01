@@ -1,0 +1,273 @@
+// Các màn hình: chụp, cắt ảnh, kết quả đọc, chi tiết từ, Sổ từ.
+import { PROMPT, parseScan, errorText } from './scan.js';
+import { explain } from './reading.js';
+import { lookup, display, points, isKanji } from './kanji.js';
+import { readingKey } from './search.js';
+import * as store from './store.js';
+
+export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain }) {
+  const $ = (id) => document.getElementById(id);
+  const sampleP = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
+  const canRead = sampleP.then(async (s) => (s && (await s.limits().catch(() => null))?.images ? s : null));
+  const day = (t) => new Intl.DateTimeFormat('vi', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(t);
+  const thumb = (src, alt = '') => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="${esc(alt)}">` : '');
+
+  /* ---------- Chụp ---------- */
+  function capture(note = '') {
+    show(`<div class="intro wrap"><h1>Chụp chữ</h1>
+      <p class="lead">Chụp biển hiệu, vé tàu hay tờ hướng dẫn. Claude đọc chữ, giải nghĩa tiếng Việt, rồi bạn chọn từ muốn học.</p>
+      <div class="finderview" aria-hidden="true">${svg(small.strokes(BY['駅']))}<i></i><i></i><i></i><i></i></div>
+      <p class="say${note ? ' err' : ''}" id="say" aria-live="polite">${esc(note)}</p>
+      <div class="stack"><label class="btn main">${icon('cam')}Chụp ảnh<input id="cam" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn">${icon('pic')}Chọn ảnh có sẵn<input id="pick" type="file" accept="image/*"></label></div>
+      <p class="soft fine">Chỉ vùng bạn cắt được gửi cho Claude. Đừng chụp thẻ cư trú, thẻ bảo hiểm hay giấy tờ có số cá nhân.</p></div>`, 'photo');
+    for (const id of ['cam', 'pick']) $(id).onchange = (e) => { const f = e.target.files[0]; if (f) open(f); };
+    canRead.then((s) => {
+      if (s || !$('cam')) return;
+      $('say').textContent = 'Phần đọc ảnh chỉ chạy khi bạn mở app trong Claude và đã đăng nhập.';
+      $('cam').disabled = $('pick').disabled = true;
+      document.querySelectorAll('.btn').forEach((b) => b.classList.add('off'));
+    });
+  }
+
+  async function open(file) {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      bmp.close();
+      crop(c);
+    } catch { capture('Không mở được ảnh này. Hãy thử ảnh khác.'); }
+  }
+
+  /* ---------- Cắt ảnh ---------- */
+  function crop(canvas, box = { x: 0.06, y: 0.2, w: 0.88, h: 0.6 }, note = '') {
+    show(`<div class="lesson wrap crop">${topBar('Cắt vùng có chữ')}
+      <div class="stage" id="stage"><div class="shot" id="shot"><div class="cut" id="cut" tabindex="0" role="group" aria-label="Vùng cắt, kéo để di chuyển">
+        ${['nw', 'ne', 'sw', 'se'].map((h) => `<b data-h="${h}" class="${h}"></b>`).join('')}</div></div></div>
+      <p class="say${note ? ' err' : ''}" id="say" aria-live="polite">${esc(note) || 'Kéo bốn góc cho vừa dòng chữ muốn học.'}</p>
+      <div class="foot row"><button id="turn">Xoay ảnh</button><button class="main" id="read">Đọc chữ</button></div></div>`);
+    const shot = $('shot'), cut = $('cut'), b = { ...box };
+    shot.prepend(canvas);
+    shot.style.setProperty('--ratio', canvas.width / canvas.height);
+    const draw = () => { cut.style.cssText = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`; };
+    draw();
+    const MIN = 0.08, lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    let drag = null;
+    cut.onpointerdown = (e) => {
+      if (drag) return;
+      e.preventDefault();
+      try { cut.setPointerCapture(e.pointerId); } catch { /* máy không hỗ trợ */ }
+      drag = { id: e.pointerId, h: e.target.dataset.h || '', x: e.clientX, y: e.clientY, b: { ...b } };
+    };
+    cut.onpointermove = (e) => {
+      if (drag?.id !== e.pointerId) return;
+      const r = shot.getBoundingClientRect(), s = drag.b;
+      const dx = (e.clientX - drag.x) / r.width, dy = (e.clientY - drag.y) / r.height;
+      if (!drag.h) { b.x = lim(s.x + dx, 0, 1 - s.w); b.y = lim(s.y + dy, 0, 1 - s.h); } else {
+        const right = s.x + s.w, low = s.y + s.h;
+        if (drag.h.includes('w')) { b.x = lim(s.x + dx, 0, right - MIN); b.w = right - b.x; } else b.w = lim(s.w + dx, MIN, 1 - s.x);
+        if (drag.h.includes('n')) { b.y = lim(s.y + dy, 0, low - MIN); b.h = low - b.y; } else b.h = lim(s.h + dy, MIN, 1 - s.y);
+      }
+      draw();
+    };
+    cut.onpointerup = cut.onpointercancel = (e) => { if (drag?.id === e.pointerId) drag = null; };
+    cut.onkeydown = (e) => { // bàn phím: mũi tên di chuyển, Shift + mũi tên đổi cỡ
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      if (e.shiftKey) { b.w = lim(b.w + d[0] * 0.02, MIN, 1 - b.x); b.h = lim(b.h + d[1] * 0.02, MIN, 1 - b.y); } else { b.x = lim(b.x + d[0] * 0.02, 0, 1 - b.w); b.y = lim(b.y + d[1] * 0.02, 0, 1 - b.h); }
+      draw();
+    };
+    on('back', () => capture());
+    on('turn', () => {
+      const t = document.createElement('canvas');
+      t.width = canvas.height; t.height = canvas.width;
+      const g = t.getContext('2d');
+      g.translate(t.width, 0); g.rotate(Math.PI / 2); g.drawImage(canvas, 0, 0);
+      crop(t);
+    });
+    on('read', () => read(canvas, { ...b }));
+  }
+
+  // Vẽ vùng cắt ra canvas mới, cạnh dài nhất không quá max.
+  function slice(canvas, b, max) {
+    const w = b.w * canvas.width, h = b.h * canvas.height, k = Math.min(1, max / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(canvas, b.x * canvas.width, b.y * canvas.height, w, h, 0, 0, c.width, c.height);
+    return c;
+  }
+  function tiny(canvas, b) { // ảnh nhỏ để lưu vào Sổ từ
+    const c = slice(canvas, b, 520);
+    for (const q of [0.72, 0.55, 0.35]) { const u = c.toDataURL('image/jpeg', q); if (u.length < 90000) return u; }
+    return slice(canvas, b, 260).toDataURL('image/jpeg', 0.5);
+  }
+
+  /* ---------- Đọc ảnh ---------- */
+  async function read(canvas, b) {
+    const ctl = new AbortController(), img = tiny(canvas, b);
+    show(`<div class="lesson wrap"><div class="done reading"><div class="scanned">${thumb(img)}<i></i></div><h2>Claude đang đọc ảnh</h2>
+      <p class="soft" id="say" aria-live="polite">Thường mất từ 10 giây đến 1 phút.</p></div><div class="foot row"><button id="stop">Dừng</button></div></div>`);
+    on('stop', () => { ctl.abort(); crop(canvas, b); });
+    try {
+      const sample = await canRead;
+      if (!sample) throw { code: 'images_unavailable' };
+      const blob = await new Promise((r) => slice(canvas, b, 1568).toBlob(r, 'image/jpeg', 0.9));
+      const raw = await sample.json(PROMPT, { images: [blob], signal: ctl.signal,
+        onText: ({ text }) => { const n = (text.match(/"w"\s*:/g) || []).length; if (n && $('say')) $('say').textContent = `Đã thấy ${n} từ, đang giải nghĩa tiếp.`; } });
+      if (ctl.signal.aborted) return;
+      const scan = parseScan(raw);
+      if (!scan.words.length && !scan.text) return crop(canvas, b, 'Không thấy chữ Nhật nào trong vùng này. Thử cắt lại hoặc chụp gần hơn.');
+      scan.thumb = img;
+      scan.again = () => crop(canvas, b);
+      await check(scan.words);
+      if (!ctl.signal.aborted) result(scan, new Set());
+    } catch (e) {
+      if (e?.code === 'cancelled' || ctl.signal.aborted) return;
+      crop(canvas, b, errorText(e));
+    }
+  }
+
+  // Ghép cách đọc với âm on, kun của từng chữ. Không tải được dữ liệu thì bỏ qua, không báo nhầm.
+  async function check(words) {
+    await Promise.all(words.map(async (w) => {
+      try {
+        const table = {};
+        for (const ch of new Set(w.w)) { const e = await lookup(ch); if (e) table[ch] = e; }
+        w.table = table;
+        w.parts = explain(w.w, w.r, table);
+      } catch { w.parts = undefined; }
+    }));
+    return words;
+  }
+  const doubt = (w) => (w.sure === false ? 'Chữ trong ảnh không rõ, hãy so lại với ảnh.'
+    : w.parts === null ? 'Cách đọc này không khớp âm thông dụng của từng chữ, nên kiểm tra lại.' : '');
+  const isN5 = (w) => [...w.w].filter(isKanji).every((k) => BY[k]);
+
+  /* ---------- Kết quả ---------- */
+  function row(w, box) {
+    return `<li><label class="check">${box}</label><button class="entry word" data-w="${esc(store.wordId(w))}"><span class="what"><b class="ja" lang="ja">${esc(w.w)}</b><small lang="ja">${esc(w.r)}</small></span>
+      <span class="what"><b>${esc(w.vi)}</b>${w.hv ? `<small>Hán Việt: ${esc(w.hv)}</small>` : ''}${isN5(w) ? '<i class="tag t-kun">N5</i>' : ''}${doubt(w) ? '<i class="tag t-on">xem lại</i>' : ''}</span></button></li>`;
+  }
+  function result(scan, pick, y = 0) {
+    show(`<div class="result"><div class="photo">${thumb(scan.thumb, 'Ảnh bạn vừa cắt')}<button class="icon" id="back" aria-label="Quay lại cắt ảnh">${icon('back')}</button></div>
+      <div class="wrap">${scan.vi ? `<p class="lead">${esc(scan.vi)}</p>` : ''}${scan.text ? `<p class="orig" lang="ja">${esc(scan.text)}</p>` : ''}
+      <h2>${scan.words.length ? `Tìm thấy ${scan.words.length} từ` : 'Không có từ kanji nào để học'}</h2>
+      <ul class="list" id="list">${scan.words.map((w) => row(w, store.saved(w) ? '<i class="tag t-own">đã lưu</i>'
+        : `<input type="checkbox" value="${esc(store.wordId(w))}" aria-label="Chọn ${esc(w.w)}">`)).join('')}</ul></div>
+      <div class="pickbar"><div class="wrap"><p class="say" id="say" aria-live="polite" hidden></p><div class="row"><button id="again">Chụp tiếp</button><button class="main" id="save"></button></div></div></div></div>`);
+    const list = $('list'), find = (id) => scan.words.find((w) => store.wordId(w) === id);
+    const sync = () => {
+      list.querySelectorAll('input').forEach((x) => { x.checked = pick.has(x.value); });
+      $('save').textContent = pick.size ? `Lưu ${pick.size} từ` : 'Chọn từ để lưu';
+      $('save').disabled = !pick.size;
+    };
+    list.onchange = (e) => { pick[e.target.checked ? 'add' : 'delete'](e.target.value); sync(); };
+    list.onclick = (e) => { const b = e.target.closest('.word'); if (b) { const at = scrollY; word(find(b.dataset.w), scan, () => result(scan, pick, at)); } };
+    on('back', () => scan.again());
+    on('again', () => capture());
+    on('save', async () => {
+      $('save').disabled = true; $('save').textContent = 'Đang lưu';
+      try { await store.save(scan, [...pick].map(find)); result(scan, new Set(), scrollY); said(`Đã lưu vào Sổ từ.`); } catch (e) { sync(); said(saveError(e), true); }
+    });
+    const said = (m, err) => { const s = $('say'); if (!s) return; s.hidden = false; s.textContent = m; s.classList.toggle('err', !!err); };
+    sync();
+    scrollTo(0, y);
+  }
+  const saveError = (e) => (e?.code === 'quota_exceeded' || e?.name === 'QuotaExceededError' ? 'Sổ từ đã đầy. Hãy xóa bớt từ cũ rồi lưu lại.' : 'Chưa lưu được. Kiểm tra mạng rồi thử lại.');
+
+  /* ---------- Chi tiết một từ ---------- */
+  // Dựng thẻ chữ dùng chung với phần tập viết; chữ N5 lấy thông tin có sẵn.
+  function card(w, ch) {
+    const mine = w.kanji?.find((k) => k.k === ch), e = w.table?.[ch], base = BY[ch];
+    if (!base && !e) return null;
+    const kind = w.parts?.find((p) => p.ch.includes(ch))?.type || '';
+    const words = [[w.w, w.r, w.vi, w.hv, kind]];
+    if (base) return { ...base, words, full: base };
+    const c = { k: ch, hv: mine?.hv ? mine.hv[0].toUpperCase() + mine.hv.slice(1) : ch, mean: mine?.vi || '', ...display(e), words, d: e.d };
+    c.p = points(c.d);
+    return c;
+  }
+  async function word(w, scan, back) {
+    if (!w.table) await check([w]);
+    const kept = store.saved(w), vi = kept?.vi || w.vi;
+    const cards = [...new Set(w.w)].filter(isKanji).map((ch) => [ch, card(w, ch)]);
+    const can = cards.map((x) => x[1]).filter(Boolean);
+    const warn = doubt(w), pic = thumb(scan?.thumb, 'Ảnh đã chụp');
+    show(`<div class="lesson wrap">${topBar('Chi tiết từ')}${pic ? `<div class="wordpic">${pic}</div>` : ''}
+      <div class="headword"><div><p class="ja${w.w.length > 5 ? ' long' : ''}" lang="ja">${esc(w.w)}</p><p class="yomi" lang="ja">${esc(w.r)}</p></div>${sayBtn([w.w, esc(w.r)])}</div>
+      <div id="mean"><p class="mean">${esc(vi)}${kept ? ' <button class="link" id="edit">Sửa</button>' : ''}</p></div>
+      ${w.hv ? `<p class="soft">Hán Việt: ${esc(w.hv)}</p>` : ''}${warn ? `<p class="tip warn">${warn}</p>` : ''}
+      <h2>Từng chữ</h2><ul class="list chars2">${cards.map(([ch, c]) => {
+        const part = w.parts?.find((p) => p.ch.includes(ch));
+        return c ? `<li><button class="entry" data-k="${esc(ch)}"><span class="face">${small(c)}</span><span class="what"><b>${esc(c.hv)}</b> <span>${esc(c.mean)}</span>
+          ${part?.type ? `<span class="r">Ở đây đọc <b lang="ja">${esc(part.part)}</b> <i class="tag ${TAG[part.type]}">${part.type === 'riêng' ? 'đọc riêng' : part.type}</i></span>` : ''}
+          ${readings({ on: esc(c.on), kun: esc(c.kun) })}</span></button></li>` : `<li class="empty"><span lang="ja">${esc(ch)}</span>: chưa tải được nét viết.</li>`;
+      }).join('')}</ul>
+      ${w.ex ? `<h2>Câu mẫu</h2><div class="sent"><p lang="ja">${esc(w.ex.ja)}</p><p class="soft" lang="ja">${esc(w.ex.r)}</p><p>${esc(w.ex.vi)}</p></div>` : ''}
+      ${kept ? `<p class="soft fine">Lưu ngày ${day(kept.at)}. <button class="link" id="del">Xóa khỏi Sổ từ</button></p>` : ''}
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="foot row sticks">${kept ? '' : '<button id="keep">Lưu từ</button>'}<button class="main" id="write"${can.length ? '' : ' disabled'}>Tập viết</button></div></div>`);
+    const again = () => word(w, scan, back);
+    on('back', back);
+    on('write', () => drill(can, 'trace', again));
+    document.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { const c = can.find((x) => x.k === b.dataset.k); detail(c.full || c, again); }; });
+    const fail = (e) => { $('say').textContent = saveError(e); $('say').classList.add('err'); };
+    if ($('keep')) on('keep', async () => { $('keep').disabled = true; try { await store.save(scan, [w]); again(); } catch (e) { $('keep').disabled = false; fail(e); } });
+    if ($('del')) on('del', () => {
+      $('del').outerHTML = '<button class="link" id="yes">Xóa thật</button><button class="link" id="no">Giữ lại</button>';
+      on('no', again);
+      on('yes', async () => { try { await store.remove(w); back(); } catch (e) { fail(e); } });
+    });
+    if ($('edit')) on('edit', () => {
+      $('mean').innerHTML = '<label for="newmean">Nghĩa của bạn</label><div class="row"><input id="newmean" type="text" maxlength="120"><button class="main" id="ok">Lưu</button></div>';
+      const i = $('newmean');
+      i.value = vi; i.focus();
+      on('ok', async () => { const v = i.value.trim(); if (!v) return i.focus(); try { await store.editMeaning(w, v); again(); } catch (e) { fail(e); } });
+    });
+  }
+
+  /* ---------- Sổ từ ---------- */
+  const B = { q: '', y: 0 };
+  function book() {
+    show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Sổ từ</h1></div>
+      <div class="searchbox">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tìm trong từ đã lưu" aria-label="Tìm trong từ đã lưu"></div></div></div>
+      <ul class="list wrap" id="list"></ul></div>`, 'book');
+    const input = $('q');
+    input.value = B.q;
+    const draw = () => {
+      const all = store.words(), q = B.q.trim(), k = readingKey(q), v = plain(q);
+      const hit = all.filter((w) => !q || w.w.includes(q) || (k && readingKey(w.r).startsWith(k)) || (v && ` ${plain(w.vi)} ${plain(w.hv || '')}`.includes(' ' + v)));
+      const st = store.status();
+      $('list').innerHTML = hit.map((w) => `<li class="one"><button class="entry word" data-w="${esc(w.id)}"><span class="face pic">${thumb(store.scanOf(w)?.thumb) || `<span lang="ja">${esc(w.w[0])}</span>`}</span>
+        <span class="what"><b class="ja" lang="ja">${esc(w.w)}</b> <small lang="ja">${esc(w.r)}</small><span class="r">${esc(w.vi)}</span><small>${day(w.at)}</small></span></button></li>`).join('')
+        || `<li class="empty">${st === 'loading' ? 'Đang mở Sổ từ.' : st === 'slow' ? 'Chưa mở được Sổ từ. Kiểm tra mạng, app sẽ tự thử lại.' : all.length ? 'Không thấy từ nào.' : 'Chưa có từ nào. Chụp một tấm biển rồi lưu từ đầu tiên.'}</li>`;
+      if (st === 'local' && all.length) $('list').insertAdjacentHTML('beforeend', '<li class="empty fine">Từ đang được lưu trong máy này.</li>');
+    };
+    input.oninput = () => { B.q = input.value; draw(); };
+    $('list').onclick = (e) => {
+      const b = e.target.closest('.word');
+      if (!b) return;
+      B.y = scrollY;
+      const w = store.words().find((x) => x.id === b.dataset.w);
+      if (w) word({ ...w }, { ...store.scanOf(w) }, book);
+    };
+    draw();
+    scrollTo(0, B.y);
+    const off = store.onChange(() => { if ($('list') && document.querySelector('.solo')) draw(); else off(); });
+  }
+
+  /** Dải ảnh chụp gần đây trên trang chính. */
+  function recent() {
+    const ws = store.words().filter((w) => store.scanOf(w)).slice(0, 3);
+    return ws.length ? `<h2 class="sec">Chụp gần đây</h2><div class="recent">${ws.map((w) => `<button data-recent="${esc(w.id)}">${thumb(store.scanOf(w).thumb)}<b lang="ja">${esc(w.w)}</b><small>${esc(w.vi)}</small></button>`).join('')}</div>` : '';
+  }
+  function openRecent(id) { const w = store.words().find((x) => x.id === id); if (w) word({ ...w }, { ...store.scanOf(w) }, home); }
+
+  return { capture, book, recent, openRecent, onWords: store.onChange };
+}
