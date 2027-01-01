@@ -1,0 +1,224 @@
+// Hai phần học ngoài kanji: Từ mới (thẻ từ, có lịch ôn) và Ngữ pháp N5 (bài ngắn kèm luyện tập).
+import { VOCAB } from './vocab.js';
+import { GRAMMAR } from './grammar.js';
+import { conj, question, shuffle, FORMS } from './conj.js';
+import { dayNumber, newCard, review } from './srs.js';
+import { readingKey, plain } from './search.js';
+import * as store from './store.js';
+
+const LESSONS = GRAMMAR.flatMap(([, l]) => l);
+const ALL = VOCAB.flatMap(([, ws]) => ws);
+const PASS = 0.8, ROUND = 8;
+
+/** Tên thể hiện cho người học. Động từ không có tương lai riêng nên ghi rõ. */
+export function formName(f, cls) {
+  const verb = '51ks'.includes(cls);
+  if (f === 'te') return 'Thể て';
+  if (verb && f === 's+') return 'Thể từ điển';
+  if (verb && f === 's-') return 'Thể ない';
+  if (verb && f === 'sp+') return 'Thể た';
+  if (verb && f === 'sp-') return 'Thể なかった';
+  const time = f === 'p+' || f === 'p-' ? (verb ? ', hiện tại hoặc tương lai' : ', hiện tại') : '';
+  return `${f[0] === 'p' ? 'Lịch sự' : 'Thân mật'}: ${FORMS[f]}${time}`;
+}
+
+/** Từ nào khớp với ô tìm (chữ Nhật, kana, romaji, nghĩa có dấu hoặc không dấu). */
+export function wordMatch([w, r, vi], q) {
+  const s = q.normalize('NFKC').trim();
+  if (!s) return true;
+  const k = readingKey(s), v = plain(s);
+  return w.includes(s) || (k && readingKey(r).startsWith(k)) || (v.length > 0 && ` ${plain(vi)}`.includes(' ' + v));
+}
+
+/** Câu hỏi của một bài; r là hàm ngẫu nhiên. */
+export function makeQuestions(lesson, count, r = Math.random) {
+  const out = [];
+  if (lesson.q) {
+    for (const [jp, yomi, vi, answer, wrong] of shuffle(lesson.q, r)) out.push({ jp, yomi, vi, answer, options: shuffle([answer, ...wrong], r), key: jp });
+  } else if (lesson.group) {
+    const name = { 5: 'Nhóm 1', 1: 'Nhóm 2', s: 'Nhóm 3', k: 'Nhóm 3' };
+    for (const w of shuffle(ALL.filter((x) => name[x[3]]), r).slice(0, count)) out.push({ word: w, ask: 'Động từ này thuộc nhóm nào?', answer: name[w[3]], options: ['Nhóm 1', 'Nhóm 2', 'Nhóm 3'], key: w[0] });
+  } else {
+    const { cls, forms, from, words } = lesson.c, seen = new Set();
+    // です ở câu khẳng định hiện tại quá dễ với tính từ và danh từ nên không hỏi
+    const pool = words || cls.includes('i') || cls.includes('na') ? forms.filter((f) => f !== 'p+') : forms;
+    for (let guard = 0; out.length < count && guard < 400; guard++) {
+      const c = cls && cls[Math.floor(r() * cls.length)];
+      const list = words || ALL.filter((x) => x[3] === c), w = list[Math.floor(r() * list.length)];
+      const f = pool[Math.floor(r() * pool.length)], key = w[0] + f;
+      if (seen.has(key) || (cls && seen.has(w[0]))) continue;
+      seen.add(key).add(w[0]);
+      const q = question(w, f, forms.length > 1 ? forms : Object.keys(FORMS), r);
+      out.push({ word: w, given: from ? conj(w[0], w[3], from) : w[0], givenYomi: from ? conj(w[1], w[3], from) : w[1], ask: formName(f, w[3]), answer: q.answer, yomi: conj(w[1], w[3], f), options: q.options, key });
+    }
+  }
+  return out.slice(0, count);
+}
+
+export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, topBar, flower, head }) {
+  const $ = (id) => document.getElementById(id);
+  const id = (w) => store.wordId({ w: w[0], r: w[1] });
+  const mine = () => store.words().map((w) => [w.w, w.r, w.vi]);
+  const card = (w) => getDb().vocab[id(w)];
+  const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+
+  /* ========== Từ mới ========== */
+  const themes = () => { const m = mine(); return [...(m.length ? [['Từ bạn đã lưu', m]] : []), ...VOCAB]; };
+  function today() {
+    const day = dayNumber(), db = getDb(), seen = new Set(), all = [];
+    for (const [, ws] of themes()) for (const w of ws) if (!seen.has(id(w))) { seen.add(id(w)); all.push(w); }
+    const due = all.filter((w) => card(w) && card(w).due <= day);
+    const left = Math.max(0, db.set.perDay - (db.log[day]?.v || 0));
+    return { due, fresh: all.filter((w) => !card(w)), left };
+  }
+  function vocabHome() {
+    const { due, fresh, left } = today(), news = fresh.slice(0, left), list = [...due, ...news];
+    const parts = [due.length && `${due.length} từ cần ôn`, news.length && `${news.length} từ mới`].filter(Boolean).join(', ');
+    show(`${head('vocab')}<h2>${list.length ? 'Từ hôm nay' : 'Hôm nay xong rồi'}</h2><p>${list.length ? `${parts}.` : 'Bạn có thể nghỉ, hoặc mở một chủ đề để học thêm.'}</p>
+        ${list.length ? '<button class="main" id="go">Học hôm nay</button>' : fresh.length ? '<button class="main" id="more">Học thêm 5 từ mới</button>' : ''}</div></section>
+      <section class="home wrap"><ul class="rows">${themes().map(([t, ws], i) => { const n = ws.filter(card).length; return `<li><button data-i="${i}"><span><b>${esc(t)}</b><small>${n}/${ws.length} từ</small></span><span class="meter"><i style="width:${pct(n, ws.length)}%"></i></span></button></li>`; }).join('')}</ul></section>`, 'home');
+    if (list.length) on('go', () => cards(list, home));
+    else if (fresh.length) on('more', () => cards(fresh.slice(0, 5), home));
+    document.querySelector('.rows').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) theme(+b.dataset.i); };
+  }
+  const wordRow = (w) => `<li><span class="w" lang="ja">${esc(w[0])}</span><span>${esc(w[2])}<small lang="ja">${w[0] === w[1] ? '' : esc(w[1])}</small></span>${speakBtn(esc(w[1]))}</li>`;
+  function theme(i) {
+    const list = themes(), [name, ws] = list[i], go = (n) => theme(n);
+    show(`<div class="lesson wrap free">${nav(i, list.length)}<h1 class="t">${esc(name)}</h1><ul class="words vw">${ws.map(wordRow).join('')}</ul>
+      <div class="foot row sticks"><button class="main" id="go">Học bằng thẻ</button></div></div>`);
+    bindNav(i, list.length, go, home);
+    // từ chưa học và từ đến hạn đi trước
+    const day = dayNumber(), rank = (w) => (!card(w) ? 0 : card(w).due <= day ? 1 : 2);
+    on('go', () => cards([...ws].sort((a, b) => rank(a) - rank(b)).slice(0, 20), () => theme(i)));
+  }
+
+  // Lật thẻ. Từ quên quay lại cuối lượt; từ nhớ rồi mà chưa đến hạn thì không đổi lịch.
+  function cards(list, back) {
+    const st = { q: [...list], total: list.length, done: 0, good: 0, tries: 0 };
+    const step = () => {
+      const w = st.q[0], db = getDb();
+      if (!w) return end();
+      const flip = db.dir === 'vi';
+      const front = flip ? `<p class="viq">${esc(w[2])}</p>` : `<p class="big${w[0].length > 6 ? ' w5' : w[0].length > 2 ? ' w3' : ''}" lang="ja">${esc(w[0])}</p>`;
+      const rest = flip ? `<p class="big w3${w[0].length > 6 ? ' w5' : ''}" lang="ja">${esc(w[0])}</p><p class="yomi" lang="ja">${w[0] === w[1] ? '' : esc(w[1])}</p>` : `<p class="yomi" lang="ja">${w[0] === w[1] ? '' : esc(w[1])}</p><p class="viq">${esc(w[2])}</p>`;
+      show(`<div class="lesson wrap free"><div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><div class="bar"><i style="width:${pct(st.done, st.total)}%"></i></div><span class="pos">${st.done + 1}/${st.total}</span></div>
+        <div class="seg two" role="group" aria-label="Chiều học"><button data-dir="jp" aria-pressed="${!flip}">Nhật → Việt</button><button data-dir="vi" aria-pressed="${flip}">Việt → Nhật</button></div>
+        <button class="flash" id="flash">${front}<span class="ans" id="ans"></span></button>
+        <div class="foot row" id="foot"><button class="main" id="open">Lật thẻ</button></div></div>`);
+      on('back', back);
+      document.querySelectorAll('[data-dir]').forEach((b) => { b.onclick = () => { db.dir = b.dataset.dir; save(); step(); }; });
+      const open = () => {
+        $('flash').onclick = null;
+        $('ans').innerHTML = rest;
+        $('foot').innerHTML = '<button id="no">Chưa nhớ</button><button class="main" id="yes">Nhớ</button>';
+        speak(w[1]);
+        on('no', () => answer(0)); on('yes', () => answer(2));
+      };
+      on('open', open); on('flash', open);
+      const answer = (q) => {
+        const day = dayNumber(), old = card(w);
+        if (!old) { const l = logToday(); l.v = (l.v || 0) + 1; }
+        if (!old || q === 0 || old.due <= day) db.vocab[id(w)] = review(old || newCard(day), q, day);
+        logToday().r++;
+        save();
+        st.q.shift(); st.done++; st.tries++;
+        if (q) st.good++; else { st.q.push(w); st.total++; }
+        step();
+      };
+    };
+    const end = () => {
+      show(`<div class="lesson wrap"><div class="done">${flower}<h1>Xong lượt thẻ này</h1><p>Nhớ ${st.good}/${st.tries} lượt. Từ quên sẽ gặp lại sớm hơn.</p></div><div class="foot row"><button class="main" id="out">Xong</button></div></div>`);
+      on('out', back);
+    };
+    step();
+  }
+
+  /* ========== Ngữ pháp ========== */
+  const mark = (l) => getDb().gram[l.k]?.best || 0;
+  const passed = (l) => mark(l) >= PASS;
+  function grammarHome() {
+    const done = LESSONS.filter(passed), next = LESSONS.find((l) => !passed(l));
+    show(`${head('grammar')}<h2>${next ? esc(next.t) : 'Đã qua hết các bài'}</h2><p>${done.length}/${LESSONS.length} bài đã đạt. Đúng từ 80% là đạt.</p>
+        <div class="row cta">${done.length > 1 ? '<button id="mix">Ôn tổng hợp</button>' : ''}${next ? '<button class="main" id="go">Học bài này</button>' : ''}</div></div></section>
+      <section class="home wrap">${GRAMMAR.map(([g, ls]) => `<h3><span>${g}</span><span class="soft">${ls.filter(passed).length}/${ls.length}</span></h3><ul class="rows">${ls.map((l) => `<li><button data-k="${l.k}"><span><b>${esc(l.t)}</b><small>${esc(l.p)}</small></span>
+        ${passed(l) ? '<i class="tag t-kun">đạt</i>' : mark(l) ? `<i class="tag t-own">${Math.round(mark(l) * 100)}%</i>` : ''}</button></li>`).join('')}</ul>`).join('')}</section>`, 'home');
+    if (next) on('go', () => lesson(LESSONS.indexOf(next)));
+    if (done.length > 1) on('mix', () => practice(shuffle(done).flatMap((l) => makeQuestions(l, 2)).slice(0, 10), 'Ôn tổng hợp', null, home));
+    document.querySelectorAll('.rows').forEach((u) => { u.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) lesson(LESSONS.findIndex((l) => l.k === b.dataset.k)); }; });
+  }
+
+  // Thanh trên dùng chung: quay lại, trước, sau
+  const nav = (i, n) => `<div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><h2></h2><button class="icon" id="prev" aria-label="Trước"${i ? '' : ' disabled'}>${icon('back')}</button>
+    <span class="pos">${i + 1}/${n}</span><button class="icon flip" id="fwd" aria-label="Sau"${i < n - 1 ? '' : ' disabled'}>${icon('back')}</button></div>`;
+  const bindNav = (i, n, go, back) => { on('back', back); on('prev', () => go(i - 1)); on('fwd', () => go(i + 1)); };
+  const seg = (m) => `<div class="seg two" role="group" aria-label="Chế độ"><button data-mode="view" aria-pressed="${m === 'view'}">Bài học</button><button data-mode="quiz" aria-pressed="${m === 'quiz'}">Luyện tập</button></div>`;
+  const ja = (jp, yomi, vi) => `<li><div><p lang="ja">${esc(jp)}</p><p class="soft" lang="ja">${esc(yomi)}</p><p>${esc(vi)}</p></div>${speakBtn(esc(jp))}</li>`;
+
+  function lesson(i) {
+    const l = LESSONS[i];
+    const samples = l.show ? (l.c.words || ['5', '1', 's', 'k', 'i', 'na'].filter((c) => l.c.cls.includes(c)).flatMap((c) => ALL.filter((w) => w[3] === c).slice(0, l.c.cls.length > 1 ? 2 : 6))).slice(0, 7) : [];
+    show(`<div class="lesson wrap free">${nav(i, LESSONS.length)}${seg('view')}<h1 class="t">${esc(l.t)}</h1><p class="pattern" lang="ja">${esc(l.p)}</p>
+      ${l.x.map((p) => `<p class="para">${esc(p)}</p>`).join('')}<div id="table"></div>
+      <h2>Ví dụ</h2><ul class="exs">${l.ex.map((e) => ja(...e)).join('')}</ul>
+      <div class="foot row sticks"><button class="main" id="go">Luyện tập</button></div></div>`);
+    bindNav(i, LESSONS.length, lesson, home);
+    const quiz = () => start(i);
+    on('go', quiz);
+    document.querySelector('[data-mode=quiz]').onclick = quiz;
+    if (!l.show) return;
+    const draw = (w) => { // bảng chia: chạm từ khác để xem từ đó chia thế nào
+      $('table').innerHTML = `<div class="chips" role="group" aria-label="Chọn từ để chia">${[l.show, ...samples.filter((s) => s[0] !== l.show[0])].map((s) => `<button data-w="${esc(s[0])}" aria-pressed="${s[0] === w[0]}" lang="ja">${esc(s[0])}</button>`).join('')}</div>
+        <p class="soft">${esc(w[1])}: ${esc(w[2])}</p><dl class="forms">${l.forms.map((f) => `<div><dt>${esc('51ks'.includes(w[3]) && /^p[+-]$/.test(f) ? `${FORMS[f]} (hiện tại, tương lai)` : FORMS[f])}</dt><dd lang="ja">${esc(conj(w[0], w[3], f))}<small>${esc(conj(w[1], w[3], f))}</small></dd></div>`).join('')}</dl>`;
+      $('table').querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => draw([l.show, ...samples].find((s) => s[0] === b.dataset.w)); });
+    };
+    draw(l.show);
+  }
+  const start = (i) => practice(makeQuestions(LESSONS[i], ROUND), LESSONS[i].t, i, () => lesson(i));
+
+  function practice(qs, title, i, back) {
+    let n = 0, good = 0;
+    const top = () => (i === null ? `<div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><h2>${esc(title)}</h2></div>` : nav(i, LESSONS.length) + seg('quiz'));
+    const bind = () => { if (i === null) on('back', back); else { bindNav(i, LESSONS.length, lesson, home); document.querySelector('[data-mode=view]').onclick = back; } };
+    const step = () => {
+      const q = qs[n];
+      if (!q) return end();
+      const blank = '<span class="gap"></span>';
+      show(`<div class="lesson wrap free quiz">${top()}<div class="bar" aria-label="Câu ${n + 1} trên ${qs.length}"><i style="width:${pct(n, qs.length)}%"></i></div>
+        <div class="ques">${q.jp ? `<p class="jp" lang="ja" id="jp">${esc(q.jp).replace('＿', blank)}</p><p class="soft" lang="ja" id="yo">${esc(q.yomi).replace('＿', blank)}</p><p class="vi">${esc(q.vi)}</p>`
+    : `<p class="jp" lang="ja">${esc(q.given || q.word[0])}</p><p class="soft"><span lang="ja">${esc(q.givenYomi || q.word[1])}</span>: ${esc(q.word[2])}</p><p class="vi"><b>${esc(q.ask)}</b></p>`}</div>
+        <div class="opts">${q.options.map((o) => `<button data-o="${esc(o)}" lang="ja">${esc(o)}</button>`).join('')}</div>
+        <p class="say" id="say" aria-live="polite"></p><div class="foot row" id="foot"></div></div>`);
+      bind();
+      document.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => {
+        const right = b.dataset.o === q.answer;
+        if (right) good++;
+        document.querySelectorAll('[data-o]').forEach((x) => { x.disabled = true; if (x.dataset.o === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        if (q.jp) { $('jp').textContent = q.jp.replace('＿', q.answer); speak(q.jp.replace('＿', q.answer)); } else if (q.yomi) speak(q.yomi);
+        $('say').textContent = `${right ? 'Đúng.' : `Chưa đúng, đáp án là ${q.answer}.`}${!q.jp && q.yomi ? ` Đọc là ${q.yomi}.` : ''}`;
+        $('say').classList.toggle('err', !right);
+        $('foot').innerHTML = `<button class="main" id="next">${n === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp'}</button>`;
+        on('next', () => { n++; step(); });
+      }; });
+    };
+    const end = () => {
+      const rate = good / qs.length, db = getDb();
+      logToday().r++;
+      if (i !== null) { const k = LESSONS[i].k, o = db.gram[k] || { best: 0, n: 0 }; db.gram[k] = { best: Math.max(o.best, rate), n: o.n + 1 }; }
+      save();
+      const ok = rate >= PASS, more = i !== null && i < LESSONS.length - 1;
+      show(`<div class="lesson wrap"><div class="done">${ok ? flower : ''}<h1>Đúng ${good}/${qs.length} câu</h1><p>${i === null ? 'Ôn lại thường xuyên để nhớ lâu.' : ok ? 'Bài này đã đạt.' : 'Cần đúng từ 80% để đạt. Xem lại bài rồi thử lần nữa nhé.'}</p></div>
+        <div class="foot row"><button id="again">${i === null ? 'Xong' : ok ? 'Làm lại' : 'Xem lại bài'}</button>${i === null ? '' : `<button class="main" id="next">${ok && more ? 'Bài sau' : ok ? 'Xong' : 'Làm lại'}</button>`}</div></div>`);
+      on('again', i === null ? back : ok ? () => start(i) : back);
+      if (i !== null) on('next', ok && more ? () => lesson(i + 1) : ok ? home : () => start(i));
+    };
+    step();
+  }
+
+  /** Dòng kết quả cho mục Tra cứu, phần Từ. */
+  function findWords(q) {
+    const seen = new Set(), out = [];
+    for (const w of [...mine(), ...ALL]) if (!seen.has(id(w)) && wordMatch(w, q)) { seen.add(id(w)); out.push(w); }
+    return out;
+  }
+  return { vocabHome, grammarHome, findWords, wordRow };
+}

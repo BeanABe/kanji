@@ -1,8 +1,8 @@
 # Tập viết kanji
 
-App cá nhân để tập viết tay và nhận mặt kanji cơ bản (N5, sau đó N4), giải thích bằng tiếng Việt và âm Hán Việt.
+App cá nhân học tiếng Nhật N5: tập viết kanji, từ mới và ngữ pháp, giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.5 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
+Bản 0.6 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
@@ -10,6 +10,8 @@ Bản 0.5 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công b�
 - **Sổ từ:** lưu từ kèm ảnh cắt, sửa nghĩa, xem âm on/kun của từng chữ, tập viết cả chữ ngoài N5 (hơn 6.600 kanji).
 - **Học chữ mới qua 4 bước:** xem thứ tự nét, tô theo nét mờ, viết khi chỉ còn điểm đầu nét, tự viết từ trí nhớ.
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
+- **Từ mới:** 344 từ N5 theo 15 chủ đề, học bằng thẻ hai chiều Nhật → Việt và Việt → Nhật, có lịch ôn. Từ bạn lưu khi chụp ảnh được học trước.
+- **Ngữ pháp N5:** 28 bài ngắn: chia thể danh từ, tính từ い, tính từ な, động từ; trợ từ; mẫu câu. Mỗi bài có ví dụ và phần luyện tập, câu chia thể được sinh tự động.
 - **Bảng chữ:** xem tất cả chữ cùng âm on, âm kun và romaji; tick chọn nhiều chữ rồi tập viết lần lượt.
 - **Tìm chữ** bằng romaji (`gaku`, `juu`/`jū`/`ju`), hiragana, katakana, kanji, Hán Việt hoặc nghĩa, có dấu hay không dấu đều được.
 - **Hai lịch ôn riêng** cho nhận mặt và viết, giãn dần khi bạn nhớ tốt.
@@ -46,6 +48,10 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 |---|---|
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
+| `js/tracks.js` | Màn hình Từ mới và Ngữ pháp |
+| `js/conj.js` | Chia thể và sinh câu hỏi chia thể |
+| `js/grammar.js` | Nội dung bài ngữ pháp |
+| `js/vocab.js` | Từ vựng, tạo từ `tools/vocab_n5.txt` bằng `python3 tools/build_vocab.py` |
 | `js/photo.js` | Màn hình chụp, cắt ảnh, kết quả, chi tiết từ, Sổ từ |
 | `js/numbers.js` | Chỗ đặt số thứ tự nét, tránh đè lên nét |
 | `js/scan.js` | Lời nhắc gửi Claude và phần lọc câu trả lời |
@@ -57,7 +63,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/data.js` | Dữ liệu chữ, tạo tự động |
 | `sw.js` | Chạy offline |
 | `tools/` | Nội dung gốc và script tạo dữ liệu, icon |
-| `tests/` | `npm test` cho phần chấm nét và lịch ôn; `python3 tests/e2e.py` chạy thử cả buổi học, `python3 tests/e2e_photo.py` chạy thử phần chụp ảnh với Claude giả (cần Playwright, Pillow) |
+| `tests/` | `npm test` cho phần chấm nét và lịch ôn; `python3 tests/e2e.py` chạy thử cả buổi học, `python3 tests/e2e_tracks.py` chạy thử Từ mới và Ngữ pháp, `python3 tests/e2e_photo.py` chạy thử phần chụp ảnh với Claude giả (cần Playwright, Pillow) |
 
 Tạo lại `data/k/`: xem hướng dẫn đầu file `tools/build_strokes.py`.
 

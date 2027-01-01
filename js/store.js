@@ -17,8 +17,8 @@ function goLocal() {
 }
 
 export const ready = (async () => {
-  if (!window.claude?.use) return goLocal();
-  const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]).catch(() => []);
+  if (!globalThis.claude?.use) return goLocal();
+  const [db, user] = await Promise.all([globalThis.claude.use('db'), globalThis.claude.use('user')]).catch(() => []);
   const id = db && user && await user.id();
   if (!id) return goLocal();
   await new Promise((done) => {

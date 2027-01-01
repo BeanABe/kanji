@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Chạy thử phần Từ mới và Ngữ pháp. Dùng: python3 tests/e2e_tracks.py [thư mục lưu ảnh chụp]"""
+import functools, http.server, json, re, sys, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{srv.server_port}/"
+
+
+def run(p, w, h, scheme):
+    tag = f"{w}-{scheme}"; br = p.chromium.launch()
+    pg = br.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, device_scale_factor=2).new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    def shot(n):
+        if SHOTS: SHOTS.mkdir(exist_ok=True); pg.screenshot(path=str(SHOTS / f"{tag}-{n}.png"))
+    def fits(): assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "tràn ngang"
+    def one_screen(): assert pg.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"), "phải cuộn"
+    saved = lambda: json.loads(pg.evaluate("localStorage['kanji-tap-viet']"))
+    # dữ liệu cũ (bản chưa có hai phần này) vẫn mở được
+    old = {"v": 1, "cards": {"一": {"r": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}, "w": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}}}, "log": {}, "set": {"perDay": 5, "tol": "easy"}}
+    pg.goto(URL); pg.evaluate("s => { localStorage['kanji-tap-viet'] = s; localStorage['kanji-so-tu'] = JSON.stringify({'w-539f.3052': {w: '北口', r: 'きたぐち', vi: 'cửa bắc', kanji: [], at: 5}}); }", json.dumps(old)); pg.reload()
+    pg.wait_for_selector("text=1/103"); fits(); shot("0-kanji")
+    # --- từ mới ---
+    pg.click("[data-track=vocab]"); pg.wait_for_selector("text=5 từ mới"); fits(); shot("1-tu"); assert "Từ bạn đã lưu" in pg.inner_text(".rows")
+    pg.click("#go"); one_screen(); assert "北口" in pg.inner_text("#flash"), "từ tự lưu phải đi trước"; shot("2-the"); pg.click("#flash"); assert "cửa bắc" in pg.inner_text("#flash"); one_screen(); shot("3-lat"); pg.click("#no")
+    pg.click("[data-dir=vi]"); assert pg.locator("#flash .viq").count() == 1
+    n = 0
+    while pg.locator("#open").count(): pg.click("#open"); one_screen(); pg.click("#yes"); n += 1
+    assert n == 5 and "Nhớ 5/6" in pg.inner_text(".done"), n
+    d = saved(); assert len(d["vocab"]) == 5 and list(d["log"].values())[0]["v"] == 5 and d["dir"] == "vi"
+    pg.click("#out"); pg.wait_for_selector("text=Hôm nay xong rồi"); pg.click('[data-i="2"]'); fits(); shot("4-chude"); pg.click("#fwd"); pg.click("#prev"); pg.click("#go"); pg.click("#back"); pg.click("#back")
+    pg.reload(); pg.wait_for_selector("[data-track=vocab][aria-pressed=true]")
+    # --- ngữ pháp ---
+    pg.click("[data-track=grammar]"); fits(); shot("5-nguphap"); pg.click("#go"); pg.wait_for_selector("text=Danh từ với です"); fits(); shot("6-bai")
+    pg.click("#fwd"); pg.click('[data-w="小さい"]'); assert "小さくなかったです" in pg.inner_text(".forms"); shot("7-chia"); pg.click("[data-mode=quiz]")
+    G = pg.evaluate("async () => { const m = await import('./js/grammar.js'); return m.GRAMMAR.flatMap(g => g[1]).map(l => ({k: l.k, q: l.q || null})); }")
+    def solve(right=True):
+        c = 0
+        while pg.locator(".opts").count():
+            one_screen() if h > 700 else None; fits()
+            jp = pg.inner_text(".jp"); opts = pg.eval_on_selector_all("[data-o]", "b => b.map(x => x.dataset.o)")
+            pg.locator("[data-o]").first.click(); good = pg.locator("[data-o].right").get_attribute("data-o"); assert good in opts
+            if c == 0: shot("8-cau")
+            c += 1; pg.click("#next")
+        return c
+    assert solve() == 8; assert "/8 câu" in pg.inner_text("h1"); shot("9-ketqua")
+    assert "adj-i" in saved()["gram"]
+    # làm đúng hết bài "Muốn" nhờ biết đáp án
+    pg.click("[data-tab=home]"); i = next(i for i, l in enumerate(G) if l["k"] == "tai"); pg.click('[data-k="tai"]'); pg.click("#go")
+    ans = {re.sub("＿", "", q[0]): q[3] for q in G[i]["q"]}
+    while pg.locator(".opts").count():
+        pg.click(f'[data-o="{ans[pg.inner_text(".jp").strip()]}"]'); assert "Đúng" in pg.inner_text("#say"); pg.click("#next")
+    assert "đã đạt" in pg.inner_text(".done"); pg.click("#next"); pg.wait_for_selector("text=Rủ rê"); pg.click("[data-tab=home]"); assert "1/28" in pg.inner_text(".cover")
+    # mọi bài đều mở được và luyện được
+    for l in G:
+        pg.click(f'[data-k="{l["k"]}"]'); fits(); pg.click("#go"); fits(); pg.locator("[data-o]").first.click(); assert pg.locator(".right").count() == 1; pg.click("[data-tab=home]")
+    # tra từ
+    pg.click("[data-tab=table]"); pg.click("[data-kind=word]"); pg.fill("#q", "taberu"); assert "ăn" in pg.inner_text("#list"); fits(); shot("10-tratu"); pg.click("[data-kind=kanji]"); pg.fill("#q", ""); assert pg.locator(".entry").count() == 103
+    # sao lưu giữ cả hai phần
+    pg.click("[data-tab=home]"); pg.click("#set"); code = pg.input_value("#dump"); pg.click("#wipe"); pg.click("#sure"); pg.click("#set"); pg.fill("#dump", code); pg.click("#load"); d = saved(); assert len(d["vocab"]) == 5 and d["gram"]["tai"]["best"] == 1
+    assert not errs, errs
+    br.close(); print("OK", tag)
+
+
+with sync_playwright() as p:
+    run(p, 390, 844, "light"); run(p, 360, 640, "dark")

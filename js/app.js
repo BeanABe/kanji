@@ -3,6 +3,7 @@ import { gradeStroke, scoreWriting, LEVELS } from './grader.js';
 import { buildIndex, search, toRomaji, plain } from './search.js';
 import { placeNumbers, numberedWidth, numberScale, PAD } from './numbers.js';
 import { photoScreens } from './photo.js';
+import { trackScreens } from './tracks.js';
 import { dayNumber, newCard, review, level, buildQueue } from './srs.js';
 
 const BY = Object.fromEntries(KANJI.map((c) => [c.k, c]));
@@ -13,7 +14,7 @@ const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 
 /* ---------- Lưu tiến độ ---------- */
-const fresh = () => ({ v: 1, cards: {}, log: {}, set: { perDay: 5, tol: 'normal' } });
+const fresh = () => ({ v: 1, cards: {}, vocab: {}, gram: {}, log: {}, track: 'kanji', dir: 'jp', set: { perDay: 5, tol: 'normal' } });
 
 // Đọc dữ liệu đã lưu hoặc dán vào; bỏ qua mọi thứ không đúng dạng.
 function clean(raw) {
@@ -23,7 +24,11 @@ function clean(raw) {
   const today = dayNumber();
   const card = (c) => ({ ivl: num(c?.ivl, 0), ease: num(c?.ease, 2.3), reps: num(c?.reps, 0), lapses: num(c?.lapses, 0), due: num(c?.due, today) });
   for (const k of ORDER) if (raw.cards[k]) out.cards[k] = { r: card(raw.cards[k].r), w: card(raw.cards[k].w) };
-  for (const [d, l] of Object.entries(raw.log || {})) if (/^\d+$/.test(d)) out.log[d] = { n: num(l?.n, 0), r: num(l?.r, 0) };
+  for (const [d, l] of Object.entries(raw.log || {})) if (/^\d+$/.test(d)) out.log[d] = { n: num(l?.n, 0), r: num(l?.r, 0), v: num(l?.v, 0) };
+  for (const [k, c] of Object.entries(raw.vocab || {})) if (/^w-[0-9a-f.-]+$/.test(k)) out.vocab[k] = card(c);
+  for (const [k, g] of Object.entries(raw.gram || {})) if (/^[a-z-]+$/.test(k)) out.gram[k] = { best: Math.min(1, Math.max(0, num(g?.best, 0))), n: num(g?.n, 0) };
+  if (['kanji', 'vocab', 'grammar'].includes(raw.track)) out.track = raw.track;
+  if (raw.dir === 'vi') out.dir = 'vi';
   if ([3, 5, 8, 10].includes(raw.set?.perDay)) out.set.perDay = raw.set.perDay;
   if (Object.hasOwn(LEVELS, raw.set?.tol ?? '')) out.set.tol = raw.set.tol;
   return out;
@@ -143,7 +148,17 @@ app.addEventListener('click', (e) => {
 /* ---------- Trang chính ---------- */
 const NAMES = ['chưa học', 'mới học', 'đang nhớ', 'nhớ chắc'];
 
+const TRACKS = [['kanji', 'Kanji'], ['vocab', 'Từ mới'], ['grammar', 'Ngữ pháp']];
+// Phần đầu trang chính: chọn đang học phần nào. Phần thân nối tiếp ngay sau.
+const head3 = (t) => `<section class="cover"><div class="wrap"><div class="row top"><h1>Hôm nay</h1><button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
+    <div class="seg tracks" role="group" aria-label="Phần học">${TRACKS.map(([id, n]) => `<button data-track="${id}" aria-pressed="${id === t}">${n}</button>`).join('')}</div>`;
 function home() {
+  ({ kanji: kanjiHome, vocab: W.vocabHome, grammar: W.grammarHome })[db.track]();
+  on('set', settings);
+  app.querySelectorAll('[data-track]').forEach((b) => { b.onclick = () => { if (b.dataset.track === db.track) return; db.track = b.dataset.track; save(); Y.home = 0; root = false; home(); }; });
+  scrollTo(0, Y.home || 0);
+}
+function kanjiHome() {
   const today = dayNumber();
   const left = Math.max(0, db.set.perDay - (db.log[today]?.n || 0));
   const q = buildQueue(ORDER, db.cards, today, left);
@@ -155,9 +170,7 @@ function home() {
   const parts = [n('read') && `${n('read')} chữ cần đọc`, n('write') && `${n('write')} chữ cần viết`, n('new') && `${n('new')} chữ mới`].filter(Boolean);
   const mins = Math.max(1, Math.round((n('read') * 8 + n('write') * 25 + n('new') * 80) / 60));
   const active = Array.from({ length: 7 }, (_, i) => db.log[today - i]).filter((l) => l && l.n + l.r > 0).length;
-  show(`
-  <section class="cover"><div class="wrap">
-    <div class="row top"><h1>Tập viết kanji</h1><button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
+  show(`${head3('kanji')}
     <div class="hero"><div>
       <h2>${L ? 'Đang học dở' : q.length ? 'Bài hôm nay' : 'Hôm nay xong rồi'}</h2>
       <p>${L ? `Đã xong ${L.done}/${L.total} lượt. Học tiếp từ chỗ vừa dừng.` : q.length ? `${parts.join(', ')}. Khoảng ${mins}\u00a0phút.` : moreNew ? 'Bạn có thể nghỉ, hoặc học trước vài chữ.' : 'Đã học hết bộ chữ này. Mai quay lại ôn nhé.'}</p>
@@ -172,13 +185,11 @@ function home() {
     <div class="tiles">${ks.map((c) => { const l = level(db.cards[c.k]); return `<button class="tile l${l}" data-k="${c.k}" aria-label="${c.k}, ${c.hv}, ${NAMES[l]}">${small(c)}</button>`; }).join('')}</div>`; }).join('')}
     ${canSave ? '' : '<p class="tip" style="margin-top:16px">Trình duyệt này không cho lưu dữ liệu, nên tiến độ sẽ mất khi đóng trang.</p>'}
   </section>`, 'home');
-  on('set', settings);
   document.getElementById('recent').onclick = (e) => { const b = e.target.closest('[data-recent]'); if (b) P.openRecent(b.dataset.recent); };
   if (L) on('resume', step);
   else if (q.length) on('go', () => startLesson(q));
   else if (moreNew) on('more', () => startLesson(buildQueue(ORDER, db.cards, today, 5)));
   app.querySelectorAll('.tile').forEach((b) => { b.onclick = () => detail(BY[b.dataset.k], home, KANJI); });
-  scrollTo(0, Y.home || 0);
 }
 
 /* ---------- Ô viết ---------- */
@@ -478,10 +489,10 @@ const drill = (list, mode, back) => study({ list, i: 0, mode, back, set: true })
 
 /* ---------- Bảng chữ: tìm, xem âm on kun, chọn chữ để tập ---------- */
 const INDEX = buildIndex(KANJI);
-const T = { q: '', pick: new Set() }; // giữ lại khi vào xem chữ rồi quay ra
+const T = { q: '', kind: 'kanji', pick: new Set() }; // giữ lại khi vào xem chữ rồi quay ra
 
 function table() {
-  show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Tra cứu</h1></div>
+  show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Tra cứu</h1><div class="seg two kind" role="group" aria-label="Tìm trong"><button data-kind="kanji">Kanji</button><button data-kind="word">Từ</button></div></div>
       <div class="searchbox">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gaku, がく, học, 学" aria-label="Tìm chữ bằng romaji, kana, Hán Việt hoặc nghĩa">
         <button class="icon" id="clear" aria-label="Xóa ô tìm">${icon('close')}</button></div>
       <div class="row count"><span id="n" aria-live="polite"></span><button class="link" id="all"></button></div></div></div>
@@ -492,18 +503,22 @@ function table() {
   const input = $('q');
   let found = [];
   function picks() {
-    const n = T.pick.size;
-    $('bar').hidden = n === 0;
+    const n = T.pick.size, word = T.kind === 'word';
+    $('bar').hidden = n === 0 || word;
     $('picked').textContent = `Đã chọn ${n} chữ`;
     const allIn = found.length > 0 && found.every((c) => T.pick.has(c.k));
-    $('all').hidden = found.length === 0 || allIn;
+    $('all').hidden = found.length === 0 || allIn || word;
     $('all').textContent = `Chọn cả ${found.length} chữ`;
     $('list').querySelectorAll('input').forEach((x) => { x.checked = T.pick.has(x.value); });
   }
   function draw() {
-    found = search(INDEX, T.q);
+    const word = T.kind === 'word';
+    found = word ? W.findWords(T.q) : search(INDEX, T.q);
     $('clear').hidden = !T.q;
-    $('n').textContent = T.q.trim() ? `${found.length} kết quả` : `${found.length} chữ`;
+    app.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === T.kind));
+    $('list').classList.toggle('words', word);
+    $('n').textContent = T.q.trim() ? `${found.length} kết quả` : `${found.length} ${word ? 'từ' : 'chữ'}`;
+    if (word) { $('list').innerHTML = found.map(W.wordRow).join('') || '<li class="empty">Không thấy từ nào. Thử gõ cách đọc (taberu, たべる) hoặc nghĩa (ăn).</li>'; return picks(); }
     $('list').innerHTML = found.map((c, i) => {
       const l = level(db.cards[c.k]);
       const title = !T.q.trim() && c.g !== found[i - 1]?.g ? `<li class="gh"><h3>${c.g}</h3></li>` : '';
@@ -517,6 +532,7 @@ function table() {
   }
   input.value = T.q;
   input.oninput = () => { T.q = input.value; draw(); scrollTo(0, 0); };
+  app.querySelectorAll('[data-kind]').forEach((b) => { b.onclick = () => { T.kind = b.dataset.kind; draw(); scrollTo(0, 0); }; });
   on('clear', () => { T.q = input.value = ''; draw(); input.focus(); });
   on('all', () => { found.forEach((c) => T.pick.add(c.k)); picks(); });
   on('none', () => { T.pick.clear(); picks(); });
@@ -536,7 +552,7 @@ function table() {
 function settings() {
   const opt = (v, t, cur) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`;
   show(`<div class="lesson wrap">${topBar('Cài đặt')}
-    <div class="field"><label for="perDay">Chữ mới mỗi ngày</label><select id="perDay">${[3, 5, 8, 10].map((n) => opt(n, `${n} chữ`, db.set.perDay)).join('')}</select></div>
+    <div class="field"><label for="perDay">Số chữ và số từ mới mỗi ngày</label><select id="perDay">${[3, 5, 8, 10].map((n) => opt(n, `${n} chữ, ${n} từ`, db.set.perDay)).join('')}</select></div>
     <div class="field"><label for="tol">Độ khắt khe khi chấm nét</label><select id="tol">${opt('easy', 'Dễ', db.set.tol)}${opt('normal', 'Vừa', db.set.tol)}${opt('strict', 'Khắt khe', db.set.tol)}</select></div>
     <div class="field"><label for="dump">Sao lưu tiến độ</label><p>Tiến độ chỉ nằm trong máy này. Chép đoạn mã dưới đây cất đi, khi đổi máy thì dán vào rồi bấm Khôi phục.</p>
       <textarea id="dump" spellcheck="false" autocomplete="off"></textarea>
@@ -566,8 +582,13 @@ function settings() {
 }
 
 const P = photoScreens({ show, stamp, Y, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain });
+const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: FLOWER, head: head3, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 home();
-P.onWords(() => { const r = document.getElementById('recent'); if (r) r.innerHTML = P.recent(); });
+P.onWords(() => {
+  const r = document.getElementById('recent');
+  if (r) r.innerHTML = P.recent();
+  else if (root && cur === 'home' && db.track === 'vocab') home(); // Sổ từ vừa mở xong: thêm từ đã lưu vào danh sách
+});
 // Mở lại app sang ngày mới thì cập nhật bài hôm nay.
 let seen = dayNumber();
 document.addEventListener('visibilitychange', () => {
