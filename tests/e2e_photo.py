@@ -120,6 +120,20 @@ def run(p, w, h, scheme):
     pg = br.new_page(viewport={"width": w, "height": h}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(URL); pg.click("[data-tab=photo]"); pg.wait_for_selector("text=chỉ chạy khi bạn mở app trong Claude"); assert pg.locator("#cam").is_disabled()
     assert not errs, errs
+    # app Claude: không có nút chụp, có hướng dẫn; Chrome Android: có nút chụp
+    for ua, app in (("Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0 Mobile Safari/537.36", True),
+                    ("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36", False),
+                    ("Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148", True)):
+        c2 = br.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, user_agent=ua, device_scale_factor=2)
+        c2.add_init_script("Object.defineProperty(navigator, 'userAgentData', {value: undefined});" + MOCK % json.dumps(ANSWER, ensure_ascii=False))
+        pg = c2.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(URL); pg.click("[data-tab=photo]"); pg.wait_for_timeout(200); fits(pg)
+        assert pg.locator("#cam").count() == (0 if app else 1) and pg.locator("#link").count() == (1 if app else 0), ua
+        if app and "Android" in ua:
+            shot(pg, tag + "-A-trongapp"); pg.click("#link"); pg.wait_for_selector("text=/Đã chép|claude.ai.artifact/")
+            pg.set_input_files("#pick", {"name": "a.jpg", "mimeType": "image/jpeg", "buffer": photo()}); pg.wait_for_selector("#cut")
+        c2.close()
+    assert not errs, errs
     br.close(); print("OK", tag)
 
 

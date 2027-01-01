@@ -5,6 +5,15 @@ import { lookup, display, points, isKanji } from './kanji.js';
 import { readingKey } from './search.js';
 import * as store from './store.js';
 
+// Trong app Claude trên điện thoại, trang không được dùng máy ảnh: nút chọn file chỉ mở thư viện ảnh.
+// Trình duyệt thật (Chrome, Safari...) thì mở thẳng máy ảnh.
+const UA = navigator.userAgent, BRANDS = (navigator.userAgentData?.brands || []).map((b) => b.brand).join();
+const PHONE = /Android|iPhone|iPad/i.test(UA);
+const IN_APP = PHONE && (/; wv\)|\bClaude\b/i.test(UA) || /WebView/i.test(BRANDS)
+  || (/iPhone|iPad/.test(UA) && !/Safari\//.test(UA))
+  || (/Android/.test(UA) && !!BRANDS && !/Google Chrome|Edge|Opera|Samsung|Brave|Vivaldi/i.test(BRANDS)));
+const PAGE = 'https://claude.ai/artifact/Rt1WJ4pcvCq5cWeWrqhjw9';
+
 export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, readings, sayBtn, drill, detail, home, topBar, plain }) {
   const $ = (id) => document.getElementById(id);
   const sampleP = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
@@ -18,15 +27,20 @@ export function photoScreens({ show, on, esc, icon, svg, small, BY, TAG, reading
       <p class="lead">Chụp biển hiệu, vé tàu hay tờ hướng dẫn. Claude đọc chữ, giải nghĩa tiếng Việt, rồi bạn chọn từ muốn học.</p>
       <div class="finderview" aria-hidden="true">${svg(small.strokes(BY['駅']))}<i></i><i></i><i></i><i></i></div>
       <p class="say${note ? ' err' : ''}" id="say" aria-live="polite">${esc(note)}</p>
-      <div class="stack"><label class="btn main">${icon('cam')}Chụp ảnh<input id="cam" type="file" accept="image/*" capture="environment"></label>
-        <label class="btn">${icon('pic')}Chọn ảnh có sẵn<input id="pick" type="file" accept="image/*"></label></div>
+      <div class="stack">${IN_APP ? '' : `<label class="btn main">${icon('cam')}Chụp ảnh<input id="cam" type="file" accept="image/*" capture="environment"></label>`}
+        <label class="btn${IN_APP ? ' main' : ''}">${icon('pic')}${IN_APP ? 'Chọn ảnh vừa chụp' : 'Chọn ảnh có sẵn'}<input id="pick" type="file" accept="image/*"></label></div>
+      ${IN_APP ? `<div class="tip inapp"><p>App Claude không cho trang này mở máy ảnh. Hãy chụp bằng máy ảnh của điện thoại trước, rồi chọn ảnh ở đây.</p>
+        <p>Muốn chụp thẳng: chép liên kết, dán vào Chrome và đăng nhập Claude. Sổ từ dùng chung cho cả hai nơi.</p><button id="link">Chép liên kết</button></div>`
+    : PHONE ? '<p class="soft fine">Nếu nút Chụp ảnh chỉ mở thư viện, hãy chụp bằng máy ảnh của điện thoại trước rồi chọn ảnh có sẵn.</p>' : ''}
       <p class="soft fine">Chỉ vùng bạn cắt được gửi cho Claude. Đừng chụp thẻ cư trú, thẻ bảo hiểm hay giấy tờ có số cá nhân.</p></div>`, 'photo');
-    for (const id of ['cam', 'pick']) $(id).onchange = (e) => { const f = e.target.files[0]; if (f) open(f); };
+    for (const el of document.querySelectorAll('.btn input')) el.onchange = () => { const f = el.files[0]; if (f) open(f); };
+    if ($('link')) on('link', async () => {
+      try { await navigator.clipboard.writeText(PAGE); $('link').textContent = 'Đã chép'; } catch { $('link').outerHTML = `<p class="url">${PAGE}</p>`; }
+    });
     canRead.then((s) => {
-      if (s || !$('cam')) return;
+      if (s || !$('pick')) return;
       $('say').textContent = 'Phần đọc ảnh chỉ chạy khi bạn mở app trong Claude và đã đăng nhập.';
-      $('cam').disabled = $('pick').disabled = true;
-      document.querySelectorAll('.btn').forEach((b) => b.classList.add('off'));
+      document.querySelectorAll('.btn').forEach((b) => { b.classList.add('off'); b.querySelector('input').disabled = true; });
     });
   }
 

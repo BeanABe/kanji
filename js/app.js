@@ -1,6 +1,7 @@
 import { KANJI } from './data.js';
 import { gradeStroke, scoreWriting, LEVELS } from './grader.js';
 import { buildIndex, search, toRomaji, plain } from './search.js';
+import { placeNumbers, numberedWidth, numberScale, PAD } from './numbers.js';
 import { photoScreens } from './photo.js';
 import { dayNumber, newCard, review, level, buildQueue } from './srs.js';
 
@@ -45,19 +46,27 @@ const I = {
   sound: 'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11',
 };
 const icon = (n) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
-const GUIDE = '<path class="guide" d="M54.5 0V109M0 54.5H109"/>';
+const GUIDE = '<path class="guide" d="M54.5 -9V118M-9 54.5H118"/>';
 const svg = (inner, label = '') => `<svg viewBox="0 0 109 109" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${inner}</svg>`;
 const paths = (c, from = 0, to = c.d.length, anim = false) => c.d.slice(from, to)
   .map((d, i) => `<path d="${d}"${anim ? ` pathLength="1" style="--i:${i}"` : ''}/>`).join('');
+const spots = new Map(); // nhớ chỗ đặt số của chữ đã tính
 function numbers(c) {
-  return c.p.map((s, i) => {
-    const [a, b] = [s[0], s[4]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const x = Math.min(103, Math.max(1, a[0] - ((b[0] - a[0]) / l) * 6 - 2));
-    const y = Math.min(107, Math.max(7, a[1] - ((b[1] - a[1]) / l) * 6 + 2));
-    return `<text class="num" x="${x}" y="${y}">${i + 1}</text>`;
+  const k = numberScale(c.p.length);
+  if (!spots.has(c.k)) spots.set(c.k, placeNumbers(c.p, numberedWidth(c.p.length) / 2));
+  return spots.get(c.k).map((q, i) => {
+    const a = c.p[i][0], far = Math.hypot(q.x - a[0], q.y - a[1]);
+    // số phải đặt xa thì kẻ một đường mảnh dẫn về đầu nét
+    const lead = far > 9 ? `<path class="lead-line" d="M${a[0]} ${a[1]}L${(q.x + ((a[0] - q.x) * 4.6 * k) / far).toFixed(1)} ${(q.y + ((a[1] - q.y) * 4.6 * k) / far).toFixed(1)}"/>` : '';
+    return `<g class="n" style="--i:${i}">${lead}<circle cx="${a[0]}" cy="${a[1]}" r="1.25"/><text class="num" x="${q.x}" y="${(q.y + 3 * k).toFixed(1)}"${k < 1 ? ` style="font-size:${(8.4 * k).toFixed(1)}px"` : ''}>${i + 1}</text></g>`;
   }).join('');
 }
-const animated = (c, nums = true) => `<div class="box">${svg(GUIDE + `<g class="k draw">${paths(c, 0, undefined, true)}</g>` + (nums ? numbers(c) : ''), `Thứ tự nét của chữ ${c.k}`)}</div>`;
+// Hình có đánh số chừa lề rộng hơn và vẽ nét mảnh hơn, để số không đè lên nét.
+function animated(c, nums = true) {
+  const g = `${GUIDE}<g class="k draw"${nums ? ` style="--w:${numberedWidth(c.d.length)}"` : ''}>${paths(c, 0, undefined, true)}</g>${nums ? numbers(c) : ''}`;
+  const pic = svg(g, `Thứ tự nét của chữ ${c.k}`);
+  return `<div class="box">${nums ? pic.replace('viewBox="0 0 109 109"', `viewBox="${-PAD} ${-PAD} ${109 + 2 * PAD} ${109 + 2 * PAD}"`) : pic}</div>`;
+}
 const small = (c) => svg(small.strokes(c));
 small.strokes = (c) => `<g class="k${c.d.length > 9 ? ' dense' : ''}">${paths(c)}</g>`;
 

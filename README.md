@@ -2,11 +2,11 @@
 
 App cá nhân để tập viết tay và nhận mặt kanji cơ bản (N5, sau đó N4), giải thích bằng tiếng Việt và âm Hán Việt.
 
-Bản 0.4 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
+Bản 0.4.1 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công bố danh sách chính thức từ năm 2010; bộ này trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
-- **Chụp ảnh để học:** chụp hoặc chọn ảnh, cắt vùng có chữ, Claude đọc và giải nghĩa tiếng Việt. Chỉ chạy khi mở app trong Claude.
+- **Chụp ảnh để học:** chụp hoặc chọn ảnh, cắt vùng có chữ, Claude đọc và giải nghĩa tiếng Việt. Chỉ chạy khi mở app trong Claude. App Claude trên điện thoại không cho trang mở máy ảnh, nên ở đó phải chụp trước rồi chọn ảnh; mở bằng Chrome thì chụp thẳng được.
 - **Sổ từ:** lưu từ kèm ảnh cắt, sửa nghĩa, xem âm on/kun của từng chữ, tập viết cả chữ ngoài N5 (hơn 6.600 kanji).
 - **Học chữ mới qua 4 bước:** xem thứ tự nét, tô theo nét mờ, viết khi chỉ còn điểm đầu nét, tự viết từ trí nhớ.
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
@@ -47,6 +47,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
 | `js/photo.js` | Màn hình chụp, cắt ảnh, kết quả, chi tiết từ, Sổ từ |
+| `js/numbers.js` | Chỗ đặt số thứ tự nét, tránh đè lên nét |
 | `js/scan.js` | Lời nhắc gửi Claude và phần lọc câu trả lời |
 | `js/reading.js` | Đối chiếu cách đọc của từ với âm on/kun từng chữ |
 | `js/kanji.js`, `data/k/` | Nét viết và cách đọc của mọi kanji, tải theo gói |
