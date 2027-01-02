@@ -190,10 +190,13 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
     show(`${head('grammar')}<div class="todo"><h2>${next ? 'Bài tiếp theo' : 'Đã qua hết các bài'}</h2><p>Đã đạt ${done.length}/${LESSONS.length} bài.</p></div>
         ${sign({ mark: mk(hero), zone: zone[0], count: `${zone[1].filter(passed).length}/${zone[1].length} bài đã đạt`, prev: near(LESSONS[at - 1]), next: near(LESSONS[at + 1]), body: `<p class="big w3 t3">${esc(hero.t)}</p><p class="kana" lang="ja">${esc(hero.p)}</p>` })}
         <div class="row cta">${done.length > 1 ? '<button id="mix">Ôn tổng hợp</button>' : ''}${next ? '<button class="main" id="go">Học bài này</button>' : ''}</div></div></section>
-      <section class="home wrap"><div class="row"><h2>Lộ trình ngữ pháp N5</h2><span class="soft">${done.length}/${LESSONS.length} bài</span></div><p class="soft">Đúng từ 80% phần luyện tập là đạt.</p>
+      <section class="home wrap"><h2>Thư viện tính từ</h2><p class="soft">Chạm vào để tra nghĩa và cách chia từng từ.</p>
+        <div class="shelf gl">${[['i', 'い', '高*くない*', 'たかくない'], ['na', 'な', '静か*じゃない*', 'しずかじゃない']].map(([k, c, jp, y]) => `<button data-shelf="${k}"><span class="sign1" lang="ja">${c}</span><b>Đuôi <span lang="ja">${c}</span></b><span class="rb" lang="ja">${ruby(jp, y)}</span><small>${ADJS.filter((w) => w[3] === k).length} từ</small></button>`).join('')}</div>
+        <div class="row"><h2>Lộ trình ngữ pháp N5</h2><span class="soft">${done.length}/${LESSONS.length} bài</span></div><p class="soft">Đúng từ 80% phần luyện tập là đạt.</p>
         ${GRAMMAR.map(([g, ls]) => `<h3><span>${g}</span><span class="soft">${ls.filter(passed).length}/${ls.length}</span></h3><ol class="route">${ls.map((l) => `<li class="stop${passed(l) ? ' full' : ''}${l === next ? ' now' : ''}"><button data-k="${l.k}">${mk(l)}<span><b>${esc(l.t)}</b><small>${esc(l.p)}</small></span>
         ${!passed(l) && mark(l) ? `<span class="soft">${Math.round(mark(l) * 100)}%</span>` : ''}</button></li>`).join('')}</ol>`).join('')}</section>`, 'home');
     bindSign(() => lesson(at - 1), () => lesson(at + 1));
+    document.querySelectorAll('[data-shelf]').forEach((b) => { b.onclick = () => openAdj(b.dataset.shelf, grammarHome); });
     if (next) on('go', () => lesson(LESSONS.indexOf(next)));
     if (done.length > 1) on('mix', () => practice(shuffle(done).flatMap((l) => makeQuestions(l, 2)).slice(0, 10), 'Ôn tổng hợp', null, home));
     document.querySelectorAll('.route').forEach((u) => { u.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) lesson(LESSONS.findIndex((l) => l.k === b.dataset.k)); }; });
@@ -224,7 +227,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
     bindNav(i, LESSONS.length, lesson, home);
     const quiz = () => start(i);
     on('go', quiz);
-    if (lib) on('lib', openAdj);
+    if (lib) on('lib', () => openAdj({ 'adj-i': 'i', 'adj-na': 'na' }[l.k], () => lesson(i)));
     document.querySelector('[data-mode=quiz]').onclick = quiz;
     if (!m?.w) return;
     const draw = (n) => { // bảng chia: chạm từ khác để xem từ đó chia thế nào

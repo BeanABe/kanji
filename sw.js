@@ -1,7 +1,7 @@
 // Chạy offline: mở từ bộ nhớ đệm trước, đồng thời tải bản mới cho lần mở sau.
 // Đổi VERSION khi thêm hoặc bớt file, và mỗi khi gói giọng đọc thay đổi (index.json phải khớp với các gói).
 // Giọng đọc và tranh không tải sẵn cả 29 MB: nghe tới đâu, lưu tới đó.
-const VERSION = 'v27';
+const VERSION = 'v28';
 const FONTS = [400, 600, 700].flatMap((w) => ['latin', 'vietnamese'].map((s) => `fonts/signika-${s}-${w}-normal.woff2`));
 const LOGO = ['base', 'K', 'a', 'n', 'j', 'i', 'B', 'u', 'd', 'leaf', 'kan', 'ji', 'ba', 'do'].map((k) => `img/logo/${k}.webp`);
 const CAT = ['hi', 'wave', 'face', 'body', 'bag', 'tail', 'foot'].map((k) => `img/cat/${k}.webp`).concat(['start', 'path', 'far', 'hills', 'near', 'road', 'front'].map((k) => `img/road/${k}.svg`));

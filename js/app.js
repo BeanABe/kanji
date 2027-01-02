@@ -8,7 +8,7 @@ import { placeScreens, about } from './place.js';
 import { LOGO } from './logo.js';
 import { player } from './music.js';
 import { trackScreens } from './tracks.js';
-import { adjTable, findAdj } from './adjective.js';
+import { adjTable, findAdj, setKind } from './adjective.js';
 import { talkScreens } from './talk.js';
 import { boldJa, romajiWord } from './text.js';
 import { kanaHi, romajiHi, tell, LEGEND } from './pitch.js';
@@ -156,7 +156,8 @@ const line = (t) => { document.body.dataset.line = t; };
 const stamp = () => turn;
 function openTab(t) {
   flow = null; X.halt();
-  if (t === cur && root && t !== 'home') { Y[t] = 0; return scrollTo(0, 0); }
+  const lib = T.back; T.back = null; // rời thư viện tính từ mở từ trang Ngữ pháp
+  if (t === cur && root && !lib && t !== 'home') { Y[t] = 0; return scrollTo(0, 0); }
   ({ today: D.today, home: D.learn, trip: D.trip, table, book: P.book })[t]();
 }
 // Chạm đúp: cú chạm thứ hai không được ăn vào nút vừa hiện ra ở cùng chỗ (Lật thẻ → Nhớ).
@@ -263,7 +264,7 @@ const BOOT = document.getElementById('boot'), WALKER = BOOT?.querySelector('svg'
 const booted = new Promise((done) => {
   if (!BOOT) return done();
   BOOT.querySelector('p').remove();
-  BOOT.insertAdjacentHTML('beforeend', `${logoHTML('hello')}<div class="forwho"><b>Dành cho người mới bắt đầu</b><span>Học tiếng Nhật từ con số 0 tới N5</span></div>${tuneBtn()}<button class="puff go" id="enter">Bắt đầu</button>`);
+  BOOT.insertAdjacentHTML('beforeend', `${logoHTML('hello')}<p class="forwho">Dành cho những người mới bắt đầu</p>${tuneBtn()}<button class="puff go" id="enter">Bắt đầu</button>`);
   wobble(document.getElementById('hello'), 1100);
   app.inert = true;
   setTimeout(() => { if (tune.blocked && BOOT.isConnected && !BOOT.classList.contains('bye')) BOOT.insertAdjacentHTML('beforeend', '<span class="hint">Chạm màn hình để bật nhạc</span>'); }, 1500);
@@ -611,7 +612,7 @@ const INDEX = buildIndex(KANJI);
 const T = { q: '', kind: 'kanji', pick: new Set() }; // giữ lại khi vào xem chữ rồi quay ra
 
 function table() {
-  show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Tra cứu</h1></div><div class="seg kind" role="group" aria-label="Tìm trong"><button data-kind="kanji">Kanji</button><button data-kind="word">Từ</button><button data-kind="adj">Tính từ</button><button data-kind="talk">Câu</button></div>
+  show(`<div class="table"><div class="sticky"><div class="wrap">${T.back ? `<div class="row top"><button class="icon" id="back" aria-label="Quay lại Ngữ pháp">${icon('back')}</button><h1>Thư viện tính từ</h1></div>` : '<div class="row top solo"><h1>Tra cứu</h1></div>'}${T.back ? '' : '<div class="seg kind" role="group" aria-label="Tìm trong"><button data-kind="kanji">Kanji</button><button data-kind="word">Từ</button><button data-kind="adj">Tính từ</button><button data-kind="talk">Câu</button></div>'}
       <div class="searchbox">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gaku, がく, học, 学" aria-label="Tìm chữ bằng romaji, kana, Hán Việt hoặc nghĩa">
         <button class="icon" id="clear" aria-label="Xóa ô tìm">${icon('close')}</button></div>
       <div class="row count"><span id="n" aria-live="polite"></span><button class="link" id="all"></button></div></div></div>
@@ -653,6 +654,7 @@ function table() {
     }).join('') || `<li class="empty">Không thấy chữ nào. Thử gõ cách đọc (mizu, みず), âm Hán Việt (thủy) hoặc nghĩa (nước). Bản này mới có ${KANJI.length} chữ.</li>`;
     picks();
   }
+  if (T.back) on('back', () => { const b = T.back; T.back = null; b(); });
   input.value = T.q;
   input.oninput = () => { T.q = input.value; draw(); scrollTo(0, 0); };
   app.querySelectorAll('[data-kind]').forEach((b) => { b.onclick = () => { T.kind = b.dataset.kind; draw(); scrollTo(0, 0); }; });
@@ -725,7 +727,7 @@ function settings() {
 /* ---------- Ghép các phần ---------- */
 const base = { show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: CHEER, head: head3, line, verdict, speakBtn: sayOf, inFlow: () => !!flow };
 const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about, walker: WALKER });
-const W = trackScreens({ ...base, openAdj: () => { T.kind = 'adj'; T.q = ''; Y.table = 0; table(); }, topBar, ring, sign, bindSign });
+const W = trackScreens({ ...base, openAdj: (k = '', back) => { setKind(k); T.back = back; T.kind = 'adj'; T.q = ''; Y.table = 0; table(); }, topBar, ring, sign, bindSign });
 const M = placeScreens({ ...base, ring, cards: W.cards, card: W.card, keepBtn: W.keepBtn, nav: W.nav, bindNav: W.bindNav, openWord: (w, back) => P.word(w, null, back, 'place') });
 const S = shadowScreens({ ...base });
 const C = talkScreens({ ...base, shadow: S.shadow });

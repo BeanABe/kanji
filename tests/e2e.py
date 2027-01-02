@@ -47,6 +47,7 @@ def tour(p, w, h, scheme):
     learn("grammar")
     for i in range(41):
         pg.locator(".route [data-k]").nth(i).click(); fits(f"ngữ pháp {i}"); pg.click("#go"); pg.locator("[data-o]").first.click(); assert pg.locator(".opts .right").count() == 1; fits(f"luyện {i}"); learn("grammar")
+    learn("grammar"); pg.click("[data-shelf=na]"); assert pg.locator(".adj button").count() == 39; pg.click("#back"); pg.click("[data-shelf=i]"); assert pg.locator(".adj button").count() == 80; pg.click("[data-adj='']"); pg.click("[data-tab=table]"); assert "Tra cứu" in pg.inner_text("h1"); pg.click("[data-kind=kanji]")
     learn("vocab"); n = pg.locator(".route [data-i]").count(); assert n == 39
     for i in range(n): pg.locator(".route [data-i]").nth(i).click(); fits(f"từ {i}"); learn("vocab")
     learn("kana"); fits("kana")

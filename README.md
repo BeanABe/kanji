@@ -2,7 +2,7 @@
 
 App học tiếng Nhật N5 cho người Việt: bảng chữ, kanji, từ mới, ngữ pháp, câu nói, luyện nghe và thi thử. Chú mèo lữ hành dẫn bạn đi qua 47 tỉnh.
 
-Dành cho người mới bắt đầu, từ con số 0 tới N5. Bản 1.1. JLPT không công bố danh sách chữ và từ chính thức từ năm 2010; bộ chữ ở đây trùng với danh sách cấp 4 của đề cũ.
+Dành cho những người mới bắt đầu. Bản 1.1. JLPT không công bố danh sách chữ và từ chính thức từ năm 2010; bộ chữ ở đây trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
@@ -13,7 +13,7 @@ Mỗi ngày mở app, trang **Hôm nay** chỉ có một nút lớn: học tiế
 - **Viết kanji:** đủ 103 chữ N5, bốn bước xem, tô, viết, nhớ. Chấm theo tiêu chí người khác đọc ra chữ: viết to, nhỏ, lệch trong ô đều được nhận. Nguyên tắc theo 常用漢字表の字体・字形に関する指針 (Cục Văn hóa Nhật, 2016).
 - **Từ mới:** 778 từ theo 39 chủ đề, có âm Hán Việt, hình minh họa cho từ cụ thể, câu ví dụ, thẻ hai chiều, lịch ôn ngắt quãng.
 - **Ngữ pháp:** 41 bài ngắn viết bằng công thức: A tính từ, N danh từ, V động từ; gạch đỏ là bỏ đi, nền vàng là thêm vào, nền xanh là nói lịch sự. Có bảng chia cho từng từ, kana trên chữ Hán, câu ví dụ, luyện tập.
-- **Bảng tính từ:** 80 tính từ đuôi い và 39 đuôi な ở trình độ N5, N4, xếp theo nhóm nghĩa. Chạm vào là thấy định nghĩa, Hán Việt, các thể lịch sự và thân mật; có bài luyện chia.
+- **Bảng tính từ:** 80 tính từ đuôi い và 39 đuôi な ở trình độ N5, N4, xếp theo nhóm nghĩa. Chạm vào là thấy định nghĩa, Hán Việt, các thể lịch sự và thân mật; có bài luyện chia. Mở từ trang Ngữ pháp hoặc Tra cứu.
 - **Câu nói:** 39 tình huống có tranh, từ sân bay, nhận phòng ký túc xá, đổ rác, mua SIM, mở tài khoản, phỏng vấn, ngày đầu đi làm, tới siêu thị, bệnh viện, trường của con.
 - **Tập nói:** nghe câu mẫu, nói theo, ghi âm rồi so đường lên xuống giọng với mẫu. Đoạn ghi chỉ nằm trong máy.
 - **Luyện thi:** hai đề thử 67 câu theo cấu trúc trên [jlpt.jp](https://www.jlpt.jp/guideline/pdf/n5.pdf), 38 câu luyện nghe, 10 bài đọc. Điểm là ước tính: đề thật quy đổi điểm theo độ khó.

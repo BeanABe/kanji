@@ -11,6 +11,8 @@ const WAYS = { p: ['p+', 'p-', 'pp+', 'pp-'], s: ['s+', 's-', 'sp+', 'sp-'] };
 const KIND = { i: 'い', na: 'な' }, S = { kind: '', way: 'p' };
 /** Chữ Nhật nằm trong câu tiếng Việt, có kana trên chữ Hán: 背[せ]が高[たか]い */
 export const note = (s) => s.replace(/(?:[一-龯々]+\[[^\]]+\]|[ぁ-んァ-ヶー])+/g, (x) => `<span lang="ja">${x.replace(/([一-龯々]+)\[(.+?)\]/g, '<ruby>$1<rt>$2</rt></ruby>')}</span>`);
+/** Mở bảng ở nhóm nào: '' tất cả, 'i' đuôi い, 'na' đuôi な. */
+export const setKind = (k) => { S.kind = k; };
 export const findAdj = (q) => ADJS.filter((w) => wordMatch(w, q));
 const tail = (w) => (w[3] === 'na' ? '<span class="f-end">(な)</span>' : '');
 
