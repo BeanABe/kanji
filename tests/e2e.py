@@ -52,6 +52,10 @@ def tour(p, w, h, scheme):
     learn("kana"); fits("kana")
     pg.click("[data-tab=trip]"); fits("hành trình"); assert pg.locator(".stamps li").count() == 47
     for i in range(1, 48): pg.click(f'.stamps [data-n="{i}"]'); fits(f"chặng {i}"); pg.click("#story"); fits(f"chuyện {i}"); pg.click("[data-tab=trip]")
+    # hoạt họa cách viết: đủ số thứ tự nét và nhìn thấy được, cả kanji lẫn kana
+    seen = lambda: pg.eval_on_selector_all("#anim .n", "e => e.map(x => [x.querySelector('.num').textContent, +getComputedStyle(x).opacity])")
+    pg.click("[data-tab=table]"); pg.fill("#q", "gaku"); pg.click('[data-k="学"]'); pg.wait_for_timeout(6200); assert seen() == [[str(i + 1), 1] for i in range(8)], seen()
+    learn("kana"); pg.click('.kt[data-c="あ"]'); pg.wait_for_timeout(2600); assert seen() == [[str(i + 1), 1] for i in range(3)], seen()
     # viết nhỏ 65% và dồn vào góc vẫn được nhận
     pg.click("[data-tab=table]"); pg.fill("#q", "gaku"); pg.click('[data-k="学"]'); pg.click("[data-mode=blank]")
     for q in [[[x * .65 + 38, y * .65 + 2] for x, y in q] for q in DATA["学"]["p"]]: stroke(pg, q); assert pg.locator("#w-ink .bad").count() == 0, pg.inner_text("#say")
