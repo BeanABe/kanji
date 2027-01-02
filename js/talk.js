@@ -1,9 +1,10 @@
 // Tuyến Câu nói: câu dùng hằng ngày theo tình huống. Mỗi ga có câu sẽ nghe (kèm cách đáp), câu muốn nói, hội thoại.
 import { PHRASES } from './phrases.js';
 import { shuffle } from './conj.js';
-import { readingKey, plain } from './search.js';
+import { readingKey, plain, viet } from './search.js';
 import { lines, hi, bare, kana, romajiLine, boldJa } from './text.js';
 import { PICS } from './pics.js';
+import { prep, play } from './voice.js';
 
 const STOPS = PHRASES.flatMap(([, s]) => s);
 const ZONE = new Map(PHRASES.flatMap(([z, ss]) => ss.map((s) => [s, z])));
@@ -46,10 +47,12 @@ export function findPhrases(q) {
     st.hear.forEach((h, n) => { if (hit(h.s, h.vi)) out.push([i, 'hear', n, h.s, h.vi]); });
     st.say.forEach((x, n) => { const w = ['n', 'l', 't'].map((c) => x.w[c]).filter(Boolean), f = w.find((c) => hit(c, x.vi)); if (f) out.push([i, 'say', n, v && ` ${plain(bare(x.vi))}`.includes(' ' + v) ? w[0] : f, x.vi]); });
   });
-  return out;
+  // gõ có dấu thì câu đúng dấu đứng trước ("vé" trước "về")
+  const at = (vi) => (` ${viet(bare(vi))} `.includes(` ${viet(s)} `) ? 0 : 1);
+  return s && viet(s) !== v ? out.sort((a, b) => at(a[4]) - at(b[4])) : out;
 }
 
-export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, verdict }) {
+export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, verdict, shadow, inFlow = () => false }) {
   const $ = (id) => document.getElementById(id);
   const best = (s) => getDb().talk[s.k]?.best || 0, passed = (s) => best(s) >= PASS;
   const pic = (s) => (PICS[s.k] ? `<img class="pic" src="img/s/${PICS[s.k][0]}.webp" alt="${esc(PICS[s.k][1])}" width="1080" height="660">` : '');
@@ -116,27 +119,32 @@ export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakB
   }
 
   /* ---------- Một ga ---------- */
-  const MODES = [['view', 'Xem'], ['quiz', 'Luyện tập'], ['card', 'Lật thẻ']];
+  const MODES = [['view', 'Xem'], ['say', 'Tập nói'], ['quiz', 'Luyện tập'], ['card', 'Lật thẻ']];
   const frame = (i, m) => `<div class="row top"><button class="icon" id="back" aria-label="Quay lại">${icon('back')}</button><h2></h2><button class="icon" id="prev" aria-label="Tình huống trước"${i ? '' : ' disabled'}>${icon('back')}</button>
     <span class="pos">${i + 1}/${STOPS.length}</span><button class="icon flip" id="fwd" aria-label="Tình huống sau"${i < STOPS.length - 1 ? '' : ' disabled'}>${icon('back')}</button></div>
-    <div class="seg" role="group" aria-label="Chế độ">${MODES.map(([k, n]) => `<button data-mode="${k}" aria-pressed="${k === m}">${n}</button>`).join('')}</div>`;
-  const open = { view: (i, back) => stop(i, back), quiz: (i, back) => quiz(i, back), card: (i, back) => flash(i, back) };
+    <div class="seg four" role="group" aria-label="Chế độ">${MODES.map(([k, n]) => `<button data-mode="${k}" aria-pressed="${k === m}">${n}</button>`).join('')}</div>`;
+  const open = { say: (i, back) => shadow(saidIn(STOPS[i]), () => stop(i, back), STOPS[i].t), view: (i, back) => stop(i, back), quiz: (i, back) => quiz(i, back), card: (i, back) => flash(i, back) };
   function bindFrame(i, back, m = 'view') {
     on('back', back);
     on('prev', () => open[m](i - 1, back)); on('fwd', () => open[m](i + 1, back)); // giữ nguyên chế độ đang học
     document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => open[b.dataset.mode](i, back); });
   }
+  // các câu để tập nói: câu mình cần nói trước, rồi lời của mình trong hội thoại
+  const saidIn = (s) => { const out = new Map(); for (const x of s.say) { const w = x.w.n || x.w.l || x.w.t; out.set(bare(w[0]), [...w, x.vi]); } for (const t of s.talk) for (const [me, jp, y, vi] of t.l) if (me && !out.has(bare(jp))) out.set(bare(jp), [jp, y, vi]); return [...out.values()].slice(0, 10); };
   function stop(i, back = home, target = '') {
     line('talk');
     const s = STOPS[i];
+    prep([...s.hear.map((h) => bare(h.s[0])), ...s.say.flatMap((x) => Object.values(x.w).map((w) => bare(w[0]))), ...s.talk.flatMap((t) => t.l.map((l) => bare(l[1])))]);
     show(`<div class="lesson wrap free talk">${frame(i, 'view')}<h1 class="t">${esc(s.t)}</h1>${pic(s)}
       ${s.hear.length ? `<h2>Họ nói với bạn</h2><ul class="phs">${s.hear.map((h, n) => hearCard(h, `hear-${n}`)).join('')}</ul>` : ''}
       ${s.say.length ? `<h2>Bạn nói</h2><ul class="phs">${s.say.map((x, n) => sayCard(x, `say-${n}`)).join('')}</ul>` : ''}
-      ${s.talk.map((t) => `<h2>Hội thoại: ${esc(t.t[0].toLowerCase() + t.t.slice(1))}</h2><ol class="chat">${t.l.map(([me, jp, y, vi]) => `<li class="${me ? 'me' : ''}"><span class="lab">${me ? 'Bạn' : 'Họ'}</span><div class="ph-top"><p>${trio([jp, y], vi)}</p>${speakBtn(voiceOf([jp]))}</div></li>`).join('')}</ol>`).join('')}
-      <div class="foot row sticks"><button class="main" id="go">Luyện tập</button></div></div>`);
+      ${s.talk.map((t) => `<div class="row h2row"><h2>Hội thoại: ${esc(t.t[0].toLowerCase() + t.t.slice(1))}</h2><button class="act" data-talk="${s.talk.indexOf(t)}">${icon('sound')}Nghe cả đoạn</button></div><ol class="chat">${t.l.map(([me, jp, y, vi]) => `<li class="${me ? 'me' : ''}"><span class="lab">${me ? 'Bạn' : 'Họ'}</span><div class="ph-top"><p>${trio([jp, y], vi)}</p>${speakBtn(voiceOf([jp]))}</div></li>`).join('')}</ol>`).join('')}
+      <div class="foot row sticks"><button id="say-it">Tập nói</button><button class="main" id="go">Luyện tập</button></div></div>`);
     bindFrame(i, back);
+    on('say-it', () => open.say(i, back));
     on('go', () => quiz(i, back));
     bindCards(document.querySelector('.talk'));
+    document.querySelectorAll('[data-talk]').forEach((b) => { b.onclick = () => { const ls = [...b.closest('.h2row').nextElementSibling.children]; play(s.talk[+b.dataset.talk].l.map((l) => bare(l[1])), { gap: 500, each: (k) => ls.forEach((x, n) => x.classList.toggle('on-air', n === k)) }).then(() => ls.forEach((x) => x.classList.remove('on-air'))); }; });
     const el = target && $(target);
     if (el) { el.classList.add('hit'); unfold(el, true); el.scrollIntoView({ block: 'center' }); }
   }
@@ -171,7 +179,7 @@ export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakB
       db.talk[s.k] = { best: Math.max(o.best, rate), n: o.n + 1 };
       logToday().r++;
       save();
-      const ok = rate >= PASS, more = i < STOPS.length - 1;
+      const ok = rate >= PASS, more = i < STOPS.length - 1 && !inFlow();
       show(`<div class="lesson wrap"><div class="done">${ok ? flower : ''}<h1>Đúng ${good}/${qs.length} câu</h1><p>${ok ? 'Bạn đã đạt tình huống này.' : 'Cần đúng từ 80% để đạt. Xem lại các câu rồi thử lần nữa nhé.'}</p></div>
         <div class="foot row"><button id="again">${ok ? 'Làm lại' : 'Xem lại các câu'}</button><button class="main" id="next">${ok && more ? 'Tình huống sau' : ok ? 'Xong' : 'Làm lại'}</button></div></div>`);
       on('again', () => (ok ? quiz(i, back) : stop(i, back)));
@@ -222,5 +230,5 @@ export function talkScreens({ show, on, esc, icon, getDb, save, logToday, speakB
 
   /** Dòng kết quả cho mục Tra cứu, phần Câu. */
   const phraseRow = ([i, kind, n, s, vi]) => `<li class="prow"><button class="entry" data-stop="${i}" data-at="${kind}-${n}"><span class="what">${trio(s, vi)}<small>${esc(STOPS[i].t)}</small></span></button>${speakBtn(voiceOf(s))}</li>`;
-  return { talkHome, findPhrases, phraseRow, openPhrase: (b, back) => stop(+b.dataset.stop, back, b.dataset.at) };
+  return { openStop: (k) => stop(STOPS.findIndex((s) => s.k === k)), talkHome, findPhrases, phraseRow, openPhrase: (b, back) => stop(+b.dataset.stop, back, b.dataset.at) };
 }

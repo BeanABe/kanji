@@ -20,12 +20,12 @@ test('tô đúng như từ điển ghi', () => {
   t('中国', 'ちゅうごく', '[ちゅ]うごく', '[chu]ugoku');
   t('先生', 'せんせい', 'せ[んせ]い', 'se[nse]i');
   t('女の人', 'おんなのひと', 'お[んなのひと]', 'o[nna no hito]');
-  t('勉強する', 'べんきょうする', 'べ[んきょうする]', 'be[nkyousuru]');
+  t('勉強する', 'べんきょうする', 'べ[んきょうする]', 'be[nkyou suru]');
   assert.ok(kanaHi('女の人', 'おんなのひと').includes('drop') && !kanaHi('学校', 'がっこう').includes('drop'));
 });
-test('từ chưa đủ nguồn thì không tô và nói rõ', () => {
+test('từ chưa đủ nguồn thì không tô và không nói gì', () => {
   for (const [w, r] of [['五分', 'ごふん'], ['二月', 'にがつ'], ['一万円', 'いちまんえん']]) {
-    assert.equal(accent(w, r), undefined); assert.equal(kanaHi(w, r), r); assert.match(tell(w, r), /Chưa đủ nguồn/);
+    assert.equal(accent(w, r), undefined); assert.equal(kanaHi(w, r), r); assert.equal(tell(w, r), '');
   }
 });
 test('số liệu khớp bảng nguồn; mỗi từ đã tô có hai nguồn hoặc có OJAD', () => {

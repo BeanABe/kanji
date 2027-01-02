@@ -25,7 +25,7 @@ test('mọi câu có cách đọc kana, từ khóa khớp và romaji chỉ gồm
     assert.ok(!/[一-龯]/.test(yomi), jp + ' ' + yomi);
     assert.equal(stars(jp), stars(yomi), jp + ' ' + yomi);
     assert.equal(stars(jp) % 2 + stars(vi) % 2, 0, jp);
-    assert.match(romajiLine(yomi), /^[a-zA-Z*\s.,?!]+$/, jp);
+    assert.match(romajiLine(yomi), /^[a-zA-Z*\s.,?!・-]+$/, jp);
   }
   for (const [, ws] of VOCAB) for (const w of ws) assert.match(romajiWord(w[1]), /^[a-z\s.,?!~〜()-]+$/, w[1]);
 });

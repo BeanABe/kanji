@@ -4,6 +4,241 @@
 // S nghĩa của câu mình nói    n ngắn gọn    l lịch sự    t thân mật    ! ghi chú
 // D tên hội thoại    a người kia    b mình
 
+# Trước và sau ngày bay
+@ go-airport | Sân bay: nhập cảnh, hải quan
+H *パスポート*を見せてください。 | Cho tôi xem *hộ chiếu*.
+R はい、*どうぞ*。 | Vâng, đây ạ.
+H *日本は初めて*ですか。 | Anh/chị đến *Nhật lần đầu* ạ?
+R はい、*初めてです*。 | Vâng, lần đầu ạ.
+R いいえ、*二回目です*。 | Không, lần thứ hai ạ.
+H 日本に来た*目的*は何ですか。 | *Mục đích* đến Nhật là gì ạ?
+R *仕事*で来ました。 | Tôi sang làm việc.
+R *留学*で来ました。 | Tôi sang du học.
+H *どのくらい*いますか。 | Anh/chị ở lại *bao lâu*?
+R *三年*います。 | Tôi ở ba năm.
+H *ここに指を*置いてください。 | *Đặt ngón tay vào đây* giúp tôi.
+r はい。 | Vâng.
+! Nhân viên lấy dấu vân tay hai ngón trỏ, rồi chụp ảnh khuôn mặt.
+H こちらが*在留カード*です。 | Đây là *thẻ cư trú* của anh/chị.
+r ありがとうございます。 | Cảm ơn ạ.
+! Luôn mang thẻ cư trú theo người.
+H *申告するもの*はありますか。 | Anh/chị có *đồ cần khai báo* không?
+R いいえ、*ありません*。 | Không có ạ.
+H *食べ物や肉*はありますか。 | Có *đồ ăn hoặc thịt* không?
+R *お菓子*だけです。 | Chỉ có bánh kẹo ạ.
+! Thịt và giò chả thường không được mang vào Nhật. Có thì phải khai.
+S *Lấy hành lý* ở đâu ạ?
+n *荷物*はどこですか。
+l *荷物はどこで受け取り*ますか。
+S *Hành lý của tôi không ra*.
+n *荷物がありません*。
+l すみません、*荷物が出てこない*のですが。
+S Tôi muốn *đổi tiền*.
+n *両替*、お願いします。
+l *お金を両替したい*のですが。
+S *Xe buýt vào thành phố* ở đâu ạ?
+n *バス乗り場*はどこですか。
+l *町へ行くバスはどこから*出ますか。
+D Ở quầy nhập cảnh
+a こんにちは。*パスポート*をお願いします。 | Xin chào. Cho tôi xin *hộ chiếu*.
+b はい、*どうぞ*。 | Vâng, đây ạ.
+a *日本は初めて*ですか。 | Anh *lần đầu đến Nhật* à?
+b はい、*初めてです*。*仕事*で来ました。 | Vâng, lần đầu ạ. Tôi sang làm việc.
+a では、*ここに指を*置いてください。 | Vậy anh *đặt ngón tay vào đây*.
+b はい。*これでいいですか*。 | Vâng. Thế này được chưa ạ?
+a はい、結構です。こちらが*在留カード*です。 | Được rồi ạ. Đây là *thẻ cư trú*.
+b *ありがとうございます*。 | Cảm ơn ạ.
+
+@ go-home | Nhận phòng, ký túc xá
+H ここが*あなたの部屋*です。 | Đây là *phòng của bạn*.
+r ありがとうございます。 | Cảm ơn ạ.
+H *靴*はここで*脱いで*ください。 | *Cởi giày* ở đây nhé.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *鍵*をなくさないでください。 | Đừng làm mất *chìa khóa* nhé.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *夜十時から*静かにしてください。 | *Từ 10 giờ đêm* giữ yên lặng giúp nhé.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *お風呂とトイレ*はみんなで使います。 | *Nhà tắm và nhà vệ sinh* dùng chung.
+R *掃除*は誰がしますか。 | Ai dọn dẹp ạ?
+H *家賃*は給料から引きます。 | *Tiền nhà* trừ vào lương.
+R *いくら*ですか。 | Bao nhiêu ạ?
+S *Bật cái này* thế nào ạ?
+n *これ、どうやって*つけますか。
+l *これの使い方*を教えてください。
+t *これ、どうやって使うの*？
+S *Máy sưởi bị hỏng*.
+n *ストーブが壊れました*。
+l すみません、*ストーブが動かない*のですが。
+S *Nước nóng không ra*.
+n *お湯が出ません*。
+l すみません、*お湯が出ない*のですが。
+S Ở đây có *Wi-Fi* không ạ?
+n *Wi-Fiはありますか*。
+l *Wi-Fiのパスワードを教えて*いただけますか。
+S Từ hôm nay tôi ở đây, *mong được giúp đỡ*.
+n 今日から*お世話になります*。
+l 今日からこちらに住みます。*よろしくお願いします*。
+D Ngày đầu ở ký túc xá
+a いらっしゃい。*ここがあなたの部屋*です。 | Chào em. *Đây là phòng của em*.
+b ありがとうございます。*広いですね*。 | Cảm ơn ạ. Rộng quá ạ.
+a *靴はここで脱いで*ください。 | Em *cởi giày ở đây* nhé.
+b はい。*トイレ*はどこですか。 | Vâng. Nhà vệ sinh ở đâu ạ?
+a *あそこ*です。みんなで使います。 | Ở *đằng kia*. Mọi người dùng chung.
+b 分かりました。*今日からよろしくお願いします*。 | Em hiểu rồi ạ. Từ hôm nay mong anh chị giúp đỡ.
+
+@ go-trash | Đổ rác, phân loại rác
+H *ゴミ*は分けて*出してください*。 | *Phân loại rác* rồi mới mang ra nhé.
+R *どうやって*分けますか。 | Phân loại thế nào ạ?
+H *燃えるゴミ*は月曜日と木曜日です。 | *Rác cháy được* đổ thứ hai và thứ năm.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *ペットボトル*は水曜日です。 | *Chai nhựa* là thứ tư.
+R *缶とびん*はいつですか。 | Lon và chai thủy tinh thì hôm nào ạ?
+H *朝八時まで*に出してください。 | Mang ra *trước 8 giờ sáng* nhé.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *この袋*を使ってください。 | Dùng *túi này* nhé.
+R *どこ*で買えますか。 | Mua ở đâu ạ?
+! Nhiều nơi bắt dùng túi riêng của thành phố, bán ở siêu thị và cửa hàng tiện lợi.
+H これは*今日じゃありません*よ。 | Cái này *không phải hôm nay* đâu.
+R *すみません、持って帰ります*。 | Xin lỗi, tôi mang về ạ.
+S *Cái này là rác gì* ạ?
+n *これは何ゴミ*ですか。
+l すみません、*これは燃えるゴミですか*。
+S *Chỗ đổ rác* ở đâu ạ?
+n *ゴミ置き場*はどこですか。
+l *ゴミはどこに出せば*いいですか。
+S Tôi muốn *vứt cái giường này*.
+n *このベッドを捨てたい*です。
+l *このベッドを捨てたい*のですが、どうすればいいですか。
+! Đồ to là 粗大ゴミ, phải gọi đặt lịch và trả phí.
+D Hỏi người hàng xóm
+b すみません。*これは燃えるゴミ*ですか。 | Xin lỗi. *Cái này là rác cháy được* ạ?
+a いいえ、それは*プラスチック*です。 | Không, đó là *nhựa*.
+b *何曜日*に出しますか。 | Đổ vào *thứ mấy* ạ?
+a *火曜日*ですよ。*朝八時まで*です。 | *Thứ ba* nhé. *Trước 8 giờ sáng*.
+b 分かりました。*ありがとうございます*。 | Tôi hiểu rồi. Cảm ơn ạ.
+
+@ go-sim | Mua SIM, đăng ký điện thoại
+H *どのプラン*にしますか。 | Anh/chị chọn *gói nào* ạ?
+R *安いの*がいいです。 | Tôi muốn gói rẻ.
+H *何ギガ*必要ですか。 | Anh/chị cần *bao nhiêu GB*?
+R *二十ギガ*お願いします。 | Cho tôi 20 GB.
+H *電話もできます*か、データだけですか。 | Cần *gọi điện được* hay chỉ dữ liệu ạ?
+R *電話もしたい*です。 | Tôi muốn gọi được nữa.
+H *在留カードと銀行のカード*はありますか。 | Anh/chị có *thẻ cư trú và thẻ ngân hàng* không?
+R 在留カードはあります。*銀行のカードはまだ*です。 | Thẻ cư trú thì có. Thẻ ngân hàng thì chưa ạ.
+H *毎月二千円*です。 | *Mỗi tháng 2.000 yên* ạ.
+R *いつ払いますか*。 | Khi nào trả ạ?
+S Tôi muốn mua *SIM*.
+n *SIMカード*、ください。
+l *SIMカードを買いたい*のですが。
+S Tôi muốn *hủy hợp đồng* thì làm thế nào ạ?
+n *やめたい時*はどうしますか。
+l *解約したい時はどうすれば*いいですか。
+S *Mạng không vào được*.
+n *インターネットができません*。
+l すみません、*インターネットにつながらない*のですが。
+D Ở cửa hàng điện thoại
+b すみません。*SIMカードを買いたい*のですが。 | Xin lỗi. Tôi muốn *mua SIM* ạ.
+a はい。*何ギガ*必要ですか。 | Vâng. Anh cần *bao nhiêu GB*?
+b *二十ギガ*ぐらいです。*いくらですか*。 | Khoảng 20 GB. Bao nhiêu tiền ạ?
+a *毎月二千円*です。*在留カード*はありますか。 | *Mỗi tháng 2.000 yên*. Anh có *thẻ cư trú* không?
+b はい、*これです*。 | Vâng, đây ạ.
+
+@ go-bank | Mở tài khoản, làm thẻ
+H *口座を作りたい*ですか。 | Anh/chị muốn *mở tài khoản* ạ?
+R はい、*お願いします*。 | Vâng, nhờ anh/chị.
+H ここに*名前と住所*を書いてください。 | Viết *tên và địa chỉ* vào đây giúp tôi.
+R *カタカナ*で書きますか。 | Viết bằng katakana ạ?
+H *会社の名前*も書いてください。 | Viết cả *tên công ty* nữa nhé.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *暗証番号*は四桁《よんけた》の数字です。 | *Mã số bí mật* gồm bốn chữ số.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+! Không dùng ngày sinh, không nói cho ai biết.
+H *カードは一週間ぐらい*で届きます。 | *Thẻ khoảng một tuần* sẽ gửi tới.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+S Tôi muốn *rút tiền*.
+n *お金を出したい*です。
+l *お金を下ろしたい*のですが。
+S *Máy ATM* ở đâu ạ?
+n *ATM*はどこですか。
+l この近くに*ATMはありますか*。
+S Tôi muốn *gửi tiền về Việt Nam*.
+n *ベトナムにお金を送りたい*です。
+l *ベトナムに送金したい*のですが。
+S Tôi *làm mất thẻ*.
+n *カードをなくしました*。
+l すみません、*カードをなくしてしまいました*。
+
+@ go-interview | Phỏng vấn việc làm
+H *お名前*をお願いします。 | Cho tôi biết *tên*.
+R *グエン・バン・ナムと申します*。 | Tôi tên là Nguyễn Văn Nam ạ.
+H *自己紹介*をしてください。 | Hãy *giới thiệu bản thân*.
+R *ベトナムから来ました*。よろしくお願いします。 | Tôi đến từ Việt Nam. Rất mong được giúp đỡ.
+H *どうして日本の会社で*働きたいですか。 | *Vì sao* anh/chị muốn làm việc ở *công ty Nhật*?
+R *日本の技術を勉強したい*からです。 | Vì tôi muốn học kỹ thuật của Nhật.
+R *日本の文化が好き*だからです。 | Vì tôi thích văn hóa Nhật.
+H *日本語*はどのくらい勉強しましたか。 | Anh/chị học *tiếng Nhật* bao lâu rồi?
+R *半年*勉強しました。 | Tôi học nửa năm.
+H *この仕事の経験*はありますか。 | Anh/chị có *kinh nghiệm việc này* không?
+R はい、*二年*あります。 | Có, hai năm ạ.
+R いいえ、ありません。でも、*頑張ります*。 | Chưa có ạ. Nhưng tôi sẽ cố gắng.
+H *休みの日*は何をしますか。 | *Ngày nghỉ* anh/chị làm gì?
+R *サッカーをします*。 | Tôi chơi bóng đá.
+H *質問*はありますか。 | Anh/chị có *câu hỏi* gì không?
+R *仕事は何時から何時まで*ですか。 | Công việc từ mấy giờ đến mấy giờ ạ?
+S *Khi vào phòng*: Tôi xin phép.
+n *失礼します*。
+S *Khi ra về*: Cảm ơn anh/chị đã dành thời gian.
+n *ありがとうございました。失礼します*。
+l 本日は*お時間をいただき*、ありがとうございました。
+D Phỏng vấn
+b *失礼します*。 | Tôi xin phép.
+a どうぞ。*お名前*をお願いします。 | Mời vào. Cho tôi biết *tên*.
+b *グエン・バン・ナムと申します*。ベトナムから来ました。 | Tôi tên là Nguyễn Văn Nam. Tôi đến từ Việt Nam.
+a *どうして日本の会社で*働きたいですか。 | *Vì sao* anh muốn làm việc ở *công ty Nhật*?
+b *日本の技術を勉強したい*からです。 | Vì tôi muốn học kỹ thuật của Nhật.
+a *いつから*働けますか。 | Anh làm được *từ khi nào*?
+b *四月から*働けます。 | Tôi làm được từ tháng tư.
+
+@ go-work | Ngày đầu đi làm, an toàn
+H *危ない*！ | *Nguy hiểm*!
+! Nghe thấy 危ない thì dừng tay ngay, lùi lại rồi mới hỏi.
+H *触らないで*ください。 | *Đừng chạm vào*.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *ヘルメット*をかぶってください。 | *Đội mũ bảo hộ* vào nhé.
+r はい、分かりました。 | Vâng, tôi hiểu rồi.
+H *止めて*ください。 | *Dừng lại*, tắt máy đi.
+r はい。 | Vâng.
+H *もう一度やって*みてください。 | *Làm thử lại một lần* nhé.
+R はい、*見ていてください*。 | Vâng, anh/chị xem giúp tôi.
+H *休憩*は十二時からです。 | *Nghỉ giải lao* từ 12 giờ.
+R *どこで*休みますか。 | Nghỉ ở đâu ạ?
+H *ゆっくりでいい*ですよ。 | *Làm từ từ thôi cũng được*.
+r ありがとうございます。 | Cảm ơn ạ.
+S *Tôi bị thương*.
+n *けがをしました*。
+l すみません、*手をけがしました*。
+S *Máy bị dừng*.
+n *機械が止まりました*。
+l すみません、*機械が止まってしまいました*。
+S Anh/chị *làm mẫu cho tôi xem* được không?
+n *見せてください*。
+l *一度やって見せて*いただけますか。
+S *Làm thế này có đúng không* ạ?
+n *これでいいですか*。
+l *このやり方で合っていますか*。
+S Hôm nay là ngày đầu, *mong mọi người giúp đỡ*.
+n 今日から入りました。*よろしくお願いします*。
+l *本日からお世話になります*、ナムと申します。よろしくお願いいたします。
+D Sáng đầu tiên ở xưởng
+b おはようございます。*今日から入りました、ナムです*。 | Chào buổi sáng. Em là Nam, *bắt đầu từ hôm nay*.
+a おはよう。*ヘルメットをかぶって*ください。 | Chào em. *Đội mũ bảo hộ* vào nhé.
+b はい。*これでいいですか*。 | Vâng. Thế này được chưa ạ?
+a いいですよ。この機械は*触らないで*ください。 | Được rồi. Máy này *đừng chạm vào* nhé.
+b はい、分かりました。*すみません、もう一度お願いします*。 | Vâng, em hiểu rồi. Xin lỗi, anh nói lại một lần nữa giúp em.
+a *この赤いボタン*は押さないでください。 | *Nút đỏ này* đừng ấn nhé.
+b 分かりました。*ありがとうございます*。 | Em hiểu rồi. Cảm ơn anh.
+
 # Siêu thị, mua sắm
 @ sm-point | Thu ngân: thẻ và điểm
 H *ポイントカード*はお持ちですか。 | Anh/chị có *thẻ tích điểm* không?
@@ -647,218 +882,6 @@ n *お土産*です。どうぞ。
 l *お土産です*。よかったら、皆さんでどうぞ。
 t *お土産*だよ。食べて。
 
-# Con ở trường
-@ kd-drop | Kodomoen: đưa và đón
-H おはようございます。*元気ですか*。 | Chào buổi sáng, cháu *khỏe không*?
-R はい、*元気です*。お願いします。 | Cháu khỏe ạ, nhờ cô.
-R *少し咳が出ます*。 | Cháu hơi ho ạ.
-H *朝ご飯*は食べましたか。 | Cháu *ăn sáng* chưa ạ?
-R はい、*全部食べました*。 | Rồi ạ, cháu ăn hết.
-R *少しだけ*食べました。 | Cháu chỉ ăn một chút ạ.
-H 今日の*お迎え*は何時ですか。 | Hôm nay *đón* lúc mấy giờ ạ?
-R *五時ごろ*来ます。 | Khoảng 5 giờ tôi đến ạ.
-H 今日の*お迎え*はどなたですか。 | Hôm nay *ai đón* ạ?
-R *母親*が来ます。 | Mẹ cháu đến ạ.
-H *おかえりなさい*。 | *Mừng anh/chị đã về* (cô nói khi đến đón).
-R *ただいま。ありがとうございます*。 | Tôi về rồi, cảm ơn cô.
-H 今日も*元気に遊びました*よ。 | Hôm nay cháu cũng *chơi rất vui*.
-R *よかったです*。ありがとうございます。 | May quá, cảm ơn cô.
-H *給食*も全部食べました。 | Cháu ăn hết *bữa trưa* ạ.
-R *家ではあまり食べません*。 | Ở nhà cháu ít ăn lắm ạ.
-H *お昼寝*は二時間しました。 | Cháu *ngủ trưa* 2 tiếng ạ.
-r そうですか。ありがとうございます。 | Vậy ạ, cảm ơn cô.
-H 今日、*転んで*、ひざをすりむきました。 | Hôm nay cháu bị *ngã*, trầy đầu gối ạ.
-R *分かりました。見てみます*。 | Tôi hiểu rồi, để tôi xem ạ.
-H *お友だちとけんか*しました。 | Cháu *cãi nhau với bạn* ạ.
-R すみません。*家で話します*。 | Xin lỗi cô, về nhà tôi sẽ nói chuyện với cháu.
-H *さようなら。また明日*。 | *Tạm biệt, hẹn mai gặp*.
-R *さようなら。また明日、お願いします*。 | Tạm biệt cô, mai lại nhờ cô ạ.
-S *Nhờ cô* hôm nay ạ.
-n *お願いします*。
-l *今日もよろしくお願いします*。
-S Tôi *đến đón* cháu ạ.
-n *お迎えに来ました*。
-l お世話になっております。*子どもを迎えに来ました*。
-S Hôm nay cháu *thế nào* ạ?
-n 今日、*どうでしたか*。
-l 今日は*どんな様子でしたか*。
-S Tôi *đến đón muộn* một chút ạ.
-n *お迎え、少し遅れます*。
-l すみません、*お迎えが三十分ほど遅れます*。
-S Hôm nay *ông bà* đón cháu ạ.
-n 今日は*おばあさん*が来ます。
-l 今日は*祖母が迎えに参ります*。
-S *Cảm ơn cô* vì hôm nay.
-n *ありがとうございました*。
-l *今日も一日、ありがとうございました*。
-S Nào, *về thôi con*!
-t *帰ろう*。
-S *Chào cô đi con*.
-t *先生にさようならして*。
-D Đón con ở Kodomoen
-a *おかえりなさい*。 | *Chào anh/chị* (cô nói khi đến đón).
-b *お世話になっております*。今日はどうでしたか。 | *Cảm ơn cô đã chăm cháu*. Hôm nay cháu thế nào ạ?
-a *元気に遊びました*よ。*給食も全部*食べました。 | Cháu *chơi rất vui*, ăn *hết cả bữa trưa* ạ.
-b *よかったです*。ありがとうございました。 | *May quá*, cảm ơn cô.
-a *明日は水着*を持ってきてください。 | *Mai* mang *đồ bơi* đến giúp cô nhé.
-b *水着*ですね。分かりました。さようなら。 | *Đồ bơi* ạ, tôi hiểu rồi. Chào cô.
-
-@ kd-bring | Kodomoen: dặn dò, đồ mang theo
-H 明日は*お弁当*の日です。 | Ngày mai là ngày mang *cơm hộp* ạ.
-R *水筒*もいりますか。 | Có cần bình nước không ạ?
-H *着替え*を持ってきてください。 | Mang *quần áo thay* giúp cô ạ.
-R *何枚*いりますか。 | Cần mấy bộ ạ?
-H *おむつ*が少なくなりました。 | *Bỉm* sắp hết ạ.
-R *明日持ってきます*。 | Mai tôi mang đến ạ.
-H *名前*を書いてください。 | Viết *tên* vào giúp cô ạ.
-R *どこに書きますか*。 | Viết ở đâu ạ?
-H この*プリント*を読んでください。 | Đọc *tờ thông báo* này giúp cô ạ.
-R すみません、*漢字が難しい*です。 | Xin lỗi, chữ Hán khó quá ạ.
-H *金曜日まで*に出してください。 | Nộp *trước thứ sáu* giúp cô ạ.
-R *金曜日まで*ですね。 | Hạn thứ sáu ạ.
-H 来週、*遠足*があります。 | Tuần sau có buổi *đi dã ngoại* ạ.
-R *何を持っていきますか*。 | Mang theo những gì ạ?
-H *布団*を洗ってきてください。 | Mang *chăn đệm* về giặt giúp cô ạ.
-R *月曜日に持ってきます*。 | Thứ hai tôi mang lại ạ.
-H *アレルギー*はありますか。 | Cháu có *dị ứng* gì không ạ?
-R *卵が食べられません*。 | Cháu không ăn được trứng ạ.
-R *アレルギーはありません*。 | Cháu không bị dị ứng ạ.
-S Ngày mai *cần mang gì* ạ?
-n 明日、*何がいりますか*。
-l 明日の*持ち物は何ですか*。
-S Cô viết bằng *hiragana* giúp tôi được không?
-n *ひらがな*でお願いします。
-l *ひらがなで書いていただけますか*。
-S *Tờ này* nghĩa là gì ạ?
-n *これは何ですか*。
-l *このプリントの意味を教えていただけますか*。
-S Tôi *quên mang* rồi ạ.
-n すみません、*忘れました*。
-l すみません、*持ってくるのを忘れてしまいました*。
-S *Mua ở đâu* ạ?
-n *どこで買いますか*。
-l *どこで買えますか*。
-
-@ kd-sick | Con ốm, báo nghỉ
-H お子さんが*熱*を出しました。 | Cháu bị *sốt* ạ.
-R *すぐ迎えに行きます*。 | Tôi đến đón ngay ạ.
-H *何度*ありますか。 | Cháu sốt *bao nhiêu độ* ạ?
-R *三十八度*あります。 | 38 độ ạ.
-H *病院*へ行きましたか。 | Đi *khám* chưa ạ?
-R はい、*かぜでした*。 | Rồi ạ, cháu bị cảm.
-R *これから*行きます。 | Bây giờ tôi đi ạ.
-H *お迎え*に来られますか。 | Anh/chị *đến đón* được không ạ?
-R はい、*三十分*で行きます。 | Vâng, 30 phút nữa tôi đến ạ.
-H *いつから*ですか。 | *Từ khi nào* ạ?
-R *昨日の夜から*です。 | Từ tối qua ạ.
-H *明日は休ませて*ください。 | *Mai cho cháu nghỉ* ạ.
-r 分かりました。 | Tôi hiểu rồi ạ.
-H *インフルエンザ*が流行っています。 | Đang có *cúm mùa* ạ.
-R *気をつけます*。 | Tôi sẽ để ý ạ.
-S Hôm nay cháu *nghỉ* ạ.
-n 今日、*休みます*。
-l 今日は*熱があるので、お休みします*。
-S Cháu bị *sốt* ạ.
-n *熱があります*。
-l *昨日の夜から熱があります*。
-t *熱がある*。
-S Cháu bị *đau bụng* ạ.
-n *おなかが痛い*です。
-l *おなかが痛いと言っています*。
-S Nhờ cô cho cháu *uống thuốc*.
-n *薬*、お願いします。
-l お昼のあとに、*薬を飲ませていただけますか*。
-S *Mai cháu đi học được* ạ.
-n *明日は行きます*。
-l *熱が下がったので、明日は登園します*。
-! 登園 (とうえん) là đi mẫu giáo. Với tiểu học nói 登校 (とうこう).
-S Hôm nay cháu *đến muộn* ạ.
-n 今日、*遅れます*。
-l *病院に寄ってから行く*ので、遅れます。
-D Trường gọi báo con sốt
-a こども園の*佐藤*です。お子さんが*熱*を出しました。 | Tôi là *Sato* ở Kodomoen. Cháu bị *sốt* ạ.
-b *何度*ありますか。 | Cháu *bao nhiêu độ* ạ?
-a *三十八度五分*です。お迎えに来られますか。 | *38,5 độ* ạ. Anh/chị đến đón được không?
-b はい、*すぐ行きます*。三十分ぐらいかかります。 | Vâng, tôi *đến ngay*, mất khoảng 30 phút ạ.
-a 分かりました。*お待ちしています*。 | Vâng, *tôi đợi* ạ.
-
-@ es-school | Tiểu học: trường gọi, họp phụ huynh
-H *三年二組*の担任の鈴木です。 | Tôi là Suzuki, chủ nhiệm *lớp 3-2*.
-R *お世話になっております*。 | Cảm ơn thầy cô đã quan tâm cháu ạ.
-H *個人面談*は何曜日がいいですか。 | *Họp riêng với phụ huynh* thứ mấy thì tiện ạ?
-R *水曜日*がいいです。 | Thứ tư ạ.
-H *授業参観*に来られますか。 | Anh/chị đến *dự giờ* được không?
-R はい、*行きます*。 | Vâng, tôi đến ạ.
-R すみません、*仕事*で行けません。 | Xin lỗi, tôi bận việc không đến được ạ.
-H *宿題*を忘れました。 | Cháu quên *bài tập* ạ.
-R すみません、*家で確認します*。 | Xin lỗi, ở nhà tôi sẽ kiểm tra ạ.
-H 学校では*頑張っています*よ。 | Ở trường cháu *rất cố gắng* ạ.
-R *ありがとうございます。うれしいです*。 | Cảm ơn thầy cô, tôi vui lắm.
-H *心配なこと*はありますか。 | Anh/chị có *điều gì lo lắng* không?
-R *日本語*が少し心配です。 | Tôi hơi lo về tiếng Nhật ạ.
-R *友だち*はいますか。 | Cháu có bạn không ạ?
-H *集金*は来週までです。 | *Tiền thu* hạn đến tuần sau ạ.
-R *いくら*ですか。 | Bao nhiêu ạ?
-H *PTA*の係を決めます。 | Chúng ta phân công việc *hội phụ huynh*.
-R *簡単な係*をお願いします。 | Cho tôi việc nào đơn giản ạ.
-H 明日は*早く帰ります*。 | Ngày mai các cháu *về sớm* ạ.
-R *何時*に終わりますか。 | Mấy giờ tan ạ?
-S Tôi là *bố của cháu Lan, lớp 3-2*.
-n *三年二組のランの父*です。
-l お世話になっております。*三年二組のランの父*です。
-S Hôm nay cháu *nghỉ học* ạ.
-n 今日は*休みます*。
-l *かぜをひいたので、今日は欠席します*。
-S Hôm nay cháu *về sớm* ạ.
-n 今日、*早く帰ります*。
-l *病院へ行くので、早退します*。
-S Cháu ở trường *thế nào* ạ?
-n 学校で*どうですか*。
-l *学校での様子はいかがですか*。
-S Thầy cô nói *đơn giản hơn* giúp tôi được không?
-n *簡単な日本語*でお願いします。
-l *やさしい日本語で話していただけますか*。
-S Có *phiên dịch* không ạ?
-n *通訳*はいますか。
-l *通訳をお願いできますか*。
-S Con *làm bài tập* chưa?
-t *宿題した？*
-S Hôm nay *ở trường thế nào*?
-t 今日、*学校どうだった？*
-D Gọi điện báo nghỉ học
-b おはようございます。*三年二組のランの父*です。 | Chào buổi sáng, tôi là *bố của Lan, lớp 3-2*.
-a おはようございます。 | Chào anh ạ.
-b *熱がある*ので、今日は*欠席*します。 | Cháu *bị sốt* nên hôm nay *nghỉ* ạ.
-a 分かりました。*プリント*は友だちに渡します。 | Vâng, *tài liệu* tôi sẽ gửi qua bạn cháu.
-b *ありがとうございます。よろしくお願いします*。 | *Cảm ơn thầy cô, nhờ thầy cô ạ*.
-
-@ es-club | Học sau giờ, câu lạc bộ thể thao
-H *練習*は九時からです。 | *Tập* từ 9 giờ ạ.
-R *八時五十分*に着きます。 | 8 giờ 50 chúng tôi đến ạ.
-H *集合*は駅の前です。 | *Tập trung* ở trước nhà ga ạ.
-R *何時*に集まりますか。 | Tập trung mấy giờ ạ?
-H 来週、*大会*があります。 | Tuần sau có *giải đấu* ạ.
-R *応援*に行きます。 | Tôi sẽ đến cổ vũ ạ.
-H とても*上手になりました*ね。 | Cháu *tiến bộ* nhiều rồi đấy.
-R *コーチのおかげです*。 | Nhờ huấn luyện viên cả ạ.
-H *車で送って*もらえますか。 | Anh/chị *chở bằng ô tô* được không?
-R はい、*四人*乗れます。 | Được, xe chở được 4 người ạ.
-H 雨なので、今日は*中止*です。 | Trời mưa nên hôm nay *hủy* ạ.
-r 分かりました。ありがとうございます。 | Tôi hiểu rồi, cảm ơn.
-S Hôm nay cháu *nghỉ tập* ạ.
-n 今日、*練習を休みます*。
-l すみません、今日は*練習をお休みします*。
-S *Cảm ơn huấn luyện viên* đã chỉ dạy.
-n *ご指導、ありがとうございます*。
-l *いつもご指導いただき、ありがとうございます*。
-S *Mấy giờ xong* ạ?
-n *何時に終わりますか*。
-l *終わる時間を教えていただけますか*。
-S *Cố lên!*
-t *がんばれ*。
-S Con *làm tốt lắm*!
-t *よくがんばったね*。
-
 # Ăn uống, đi lại
 @ rs-order | Nhà hàng: vào quán, gọi món
 H *何名様*ですか。 | Anh/chị đi *mấy người*?
@@ -1432,3 +1455,215 @@ a *おめでとうございます*。*お正月*はどうでしたか。 | *Chú
 b *家族とゆっくりしました*。 | Em *nghỉ ngơi cùng gia đình* ạ.
 a *よかったですね*。 | *Tốt quá nhỉ*.
 b *今年もよろしくお願いいたします*。 | *Năm nay cũng mong thầy giúp đỡ* ạ.
+
+# Con ở trường
+@ kd-drop | Kodomoen: đưa và đón
+H おはようございます。*元気ですか*。 | Chào buổi sáng, cháu *khỏe không*?
+R はい、*元気です*。お願いします。 | Cháu khỏe ạ, nhờ cô.
+R *少し咳が出ます*。 | Cháu hơi ho ạ.
+H *朝ご飯*は食べましたか。 | Cháu *ăn sáng* chưa ạ?
+R はい、*全部食べました*。 | Rồi ạ, cháu ăn hết.
+R *少しだけ*食べました。 | Cháu chỉ ăn một chút ạ.
+H 今日の*お迎え*は何時ですか。 | Hôm nay *đón* lúc mấy giờ ạ?
+R *五時ごろ*来ます。 | Khoảng 5 giờ tôi đến ạ.
+H 今日の*お迎え*はどなたですか。 | Hôm nay *ai đón* ạ?
+R *母親*が来ます。 | Mẹ cháu đến ạ.
+H *おかえりなさい*。 | *Mừng anh/chị đã về* (cô nói khi đến đón).
+R *ただいま。ありがとうございます*。 | Tôi về rồi, cảm ơn cô.
+H 今日も*元気に遊びました*よ。 | Hôm nay cháu cũng *chơi rất vui*.
+R *よかったです*。ありがとうございます。 | May quá, cảm ơn cô.
+H *給食*も全部食べました。 | Cháu ăn hết *bữa trưa* ạ.
+R *家ではあまり食べません*。 | Ở nhà cháu ít ăn lắm ạ.
+H *お昼寝*は二時間しました。 | Cháu *ngủ trưa* 2 tiếng ạ.
+r そうですか。ありがとうございます。 | Vậy ạ, cảm ơn cô.
+H 今日、*転んで*、ひざをすりむきました。 | Hôm nay cháu bị *ngã*, trầy đầu gối ạ.
+R *分かりました。見てみます*。 | Tôi hiểu rồi, để tôi xem ạ.
+H *お友だちとけんか*しました。 | Cháu *cãi nhau với bạn* ạ.
+R すみません。*家で話します*。 | Xin lỗi cô, về nhà tôi sẽ nói chuyện với cháu.
+H *さようなら。また明日*。 | *Tạm biệt, hẹn mai gặp*.
+R *さようなら。また明日、お願いします*。 | Tạm biệt cô, mai lại nhờ cô ạ.
+S *Nhờ cô* hôm nay ạ.
+n *お願いします*。
+l *今日もよろしくお願いします*。
+S Tôi *đến đón* cháu ạ.
+n *お迎えに来ました*。
+l お世話になっております。*子どもを迎えに来ました*。
+S Hôm nay cháu *thế nào* ạ?
+n 今日、*どうでしたか*。
+l 今日は*どんな様子でしたか*。
+S Tôi *đến đón muộn* một chút ạ.
+n *お迎え、少し遅れます*。
+l すみません、*お迎えが三十分ほど遅れます*。
+S Hôm nay *ông bà* đón cháu ạ.
+n 今日は*おばあさん*が来ます。
+l 今日は*祖母が迎えに参ります*。
+S *Cảm ơn cô* vì hôm nay.
+n *ありがとうございました*。
+l *今日も一日、ありがとうございました*。
+S Nào, *về thôi con*!
+t *帰ろう*。
+S *Chào cô đi con*.
+t *先生にさようならして*。
+D Đón con ở Kodomoen
+a *おかえりなさい*。 | *Chào anh/chị* (cô nói khi đến đón).
+b *お世話になっております*。今日はどうでしたか。 | *Cảm ơn cô đã chăm cháu*. Hôm nay cháu thế nào ạ?
+a *元気に遊びました*よ。*給食も全部*食べました。 | Cháu *chơi rất vui*, ăn *hết cả bữa trưa* ạ.
+b *よかったです*。ありがとうございました。 | *May quá*, cảm ơn cô.
+a *明日は水着*を持ってきてください。 | *Mai* mang *đồ bơi* đến giúp cô nhé.
+b *水着*ですね。分かりました。さようなら。 | *Đồ bơi* ạ, tôi hiểu rồi. Chào cô.
+
+@ kd-bring | Kodomoen: dặn dò, đồ mang theo
+H 明日は*お弁当*の日です。 | Ngày mai là ngày mang *cơm hộp* ạ.
+R *水筒*もいりますか。 | Có cần bình nước không ạ?
+H *着替え*を持ってきてください。 | Mang *quần áo thay* giúp cô ạ.
+R *何枚*いりますか。 | Cần mấy bộ ạ?
+H *おむつ*が少なくなりました。 | *Bỉm* sắp hết ạ.
+R *明日持ってきます*。 | Mai tôi mang đến ạ.
+H *名前*を書いてください。 | Viết *tên* vào giúp cô ạ.
+R *どこに書きますか*。 | Viết ở đâu ạ?
+H この*プリント*を読んでください。 | Đọc *tờ thông báo* này giúp cô ạ.
+R すみません、*漢字が難しい*です。 | Xin lỗi, chữ Hán khó quá ạ.
+H *金曜日まで*に出してください。 | Nộp *trước thứ sáu* giúp cô ạ.
+R *金曜日まで*ですね。 | Hạn thứ sáu ạ.
+H 来週、*遠足*があります。 | Tuần sau có buổi *đi dã ngoại* ạ.
+R *何を持っていきますか*。 | Mang theo những gì ạ?
+H *布団*を洗ってきてください。 | Mang *chăn đệm* về giặt giúp cô ạ.
+R *月曜日に持ってきます*。 | Thứ hai tôi mang lại ạ.
+H *アレルギー*はありますか。 | Cháu có *dị ứng* gì không ạ?
+R *卵が食べられません*。 | Cháu không ăn được trứng ạ.
+R *アレルギーはありません*。 | Cháu không bị dị ứng ạ.
+S Ngày mai *cần mang gì* ạ?
+n 明日、*何がいりますか*。
+l 明日の*持ち物は何ですか*。
+S Cô viết bằng *hiragana* giúp tôi được không?
+n *ひらがな*でお願いします。
+l *ひらがなで書いていただけますか*。
+S *Tờ này* nghĩa là gì ạ?
+n *これは何ですか*。
+l *このプリントの意味を教えていただけますか*。
+S Tôi *quên mang* rồi ạ.
+n すみません、*忘れました*。
+l すみません、*持ってくるのを忘れてしまいました*。
+S *Mua ở đâu* ạ?
+n *どこで買いますか*。
+l *どこで買えますか*。
+
+@ kd-sick | Con ốm, báo nghỉ
+H お子さんが*熱*を出しました。 | Cháu bị *sốt* ạ.
+R *すぐ迎えに行きます*。 | Tôi đến đón ngay ạ.
+H *何度*ありますか。 | Cháu sốt *bao nhiêu độ* ạ?
+R *三十八度*あります。 | 38 độ ạ.
+H *病院*へ行きましたか。 | Đi *khám* chưa ạ?
+R はい、*かぜでした*。 | Rồi ạ, cháu bị cảm.
+R *これから*行きます。 | Bây giờ tôi đi ạ.
+H *お迎え*に来られますか。 | Anh/chị *đến đón* được không ạ?
+R はい、*三十分*で行きます。 | Vâng, 30 phút nữa tôi đến ạ.
+H *いつから*ですか。 | *Từ khi nào* ạ?
+R *昨日の夜から*です。 | Từ tối qua ạ.
+H *明日は休ませて*ください。 | *Mai cho cháu nghỉ* ạ.
+r 分かりました。 | Tôi hiểu rồi ạ.
+H *インフルエンザ*が流行っています。 | Đang có *cúm mùa* ạ.
+R *気をつけます*。 | Tôi sẽ để ý ạ.
+S Hôm nay cháu *nghỉ* ạ.
+n 今日、*休みます*。
+l 今日は*熱があるので、お休みします*。
+S Cháu bị *sốt* ạ.
+n *熱があります*。
+l *昨日の夜から熱があります*。
+t *熱がある*。
+S Cháu bị *đau bụng* ạ.
+n *おなかが痛い*です。
+l *おなかが痛いと言っています*。
+S Nhờ cô cho cháu *uống thuốc*.
+n *薬*、お願いします。
+l お昼のあとに、*薬を飲ませていただけますか*。
+S *Mai cháu đi học được* ạ.
+n *明日は行きます*。
+l *熱が下がったので、明日は登園します*。
+! 登園 (とうえん) là đi mẫu giáo. Với tiểu học nói 登校 (とうこう).
+S Hôm nay cháu *đến muộn* ạ.
+n 今日、*遅れます*。
+l *病院に寄ってから行く*ので、遅れます。
+D Trường gọi báo con sốt
+a こども園の*佐藤*です。お子さんが*熱*を出しました。 | Tôi là *Sato* ở Kodomoen. Cháu bị *sốt* ạ.
+b *何度*ありますか。 | Cháu *bao nhiêu độ* ạ?
+a *三十八度五分*です。お迎えに来られますか。 | *38,5 độ* ạ. Anh/chị đến đón được không?
+b はい、*すぐ行きます*。三十分ぐらいかかります。 | Vâng, tôi *đến ngay*, mất khoảng 30 phút ạ.
+a 分かりました。*お待ちしています*。 | Vâng, *tôi đợi* ạ.
+
+@ es-school | Tiểu học: trường gọi, họp phụ huynh
+H *三年二組*の担任の鈴木です。 | Tôi là Suzuki, chủ nhiệm *lớp 3-2*.
+R *お世話になっております*。 | Cảm ơn thầy cô đã quan tâm cháu ạ.
+H *個人面談*は何曜日がいいですか。 | *Họp riêng với phụ huynh* thứ mấy thì tiện ạ?
+R *水曜日*がいいです。 | Thứ tư ạ.
+H *授業参観*に来られますか。 | Anh/chị đến *dự giờ* được không?
+R はい、*行きます*。 | Vâng, tôi đến ạ.
+R すみません、*仕事*で行けません。 | Xin lỗi, tôi bận việc không đến được ạ.
+H *宿題*を忘れました。 | Cháu quên *bài tập* ạ.
+R すみません、*家で確認します*。 | Xin lỗi, ở nhà tôi sẽ kiểm tra ạ.
+H 学校では*頑張っています*よ。 | Ở trường cháu *rất cố gắng* ạ.
+R *ありがとうございます。うれしいです*。 | Cảm ơn thầy cô, tôi vui lắm.
+H *心配なこと*はありますか。 | Anh/chị có *điều gì lo lắng* không?
+R *日本語*が少し心配です。 | Tôi hơi lo về tiếng Nhật ạ.
+R *友だち*はいますか。 | Cháu có bạn không ạ?
+H *集金*は来週までです。 | *Tiền thu* hạn đến tuần sau ạ.
+R *いくら*ですか。 | Bao nhiêu ạ?
+H *PTA*の係を決めます。 | Chúng ta phân công việc *hội phụ huynh*.
+R *簡単な係*をお願いします。 | Cho tôi việc nào đơn giản ạ.
+H 明日は*早く帰ります*。 | Ngày mai các cháu *về sớm* ạ.
+R *何時*に終わりますか。 | Mấy giờ tan ạ?
+S Tôi là *bố của cháu Lan, lớp 3-2*.
+n *三年二組のランの父*です。
+l お世話になっております。*三年二組のランの父*です。
+S Hôm nay cháu *nghỉ học* ạ.
+n 今日は*休みます*。
+l *かぜをひいたので、今日は欠席します*。
+S Hôm nay cháu *về sớm* ạ.
+n 今日、*早く帰ります*。
+l *病院へ行くので、早退します*。
+S Cháu ở trường *thế nào* ạ?
+n 学校で*どうですか*。
+l *学校での様子はいかがですか*。
+S Thầy cô nói *đơn giản hơn* giúp tôi được không?
+n *簡単な日本語*でお願いします。
+l *やさしい日本語で話していただけますか*。
+S Có *phiên dịch* không ạ?
+n *通訳*はいますか。
+l *通訳をお願いできますか*。
+S Con *làm bài tập* chưa?
+t *宿題した？*
+S Hôm nay *ở trường thế nào*?
+t 今日、*学校どうだった？*
+D Gọi điện báo nghỉ học
+b おはようございます。*三年二組のランの父*です。 | Chào buổi sáng, tôi là *bố của Lan, lớp 3-2*.
+a おはようございます。 | Chào anh ạ.
+b *熱がある*ので、今日は*欠席*します。 | Cháu *bị sốt* nên hôm nay *nghỉ* ạ.
+a 分かりました。*プリント*は友だちに渡します。 | Vâng, *tài liệu* tôi sẽ gửi qua bạn cháu.
+b *ありがとうございます。よろしくお願いします*。 | *Cảm ơn thầy cô, nhờ thầy cô ạ*.
+
+@ es-club | Học sau giờ, câu lạc bộ thể thao
+H *練習*は九時からです。 | *Tập* từ 9 giờ ạ.
+R *八時五十分*に着きます。 | 8 giờ 50 chúng tôi đến ạ.
+H *集合*は駅の前です。 | *Tập trung* ở trước nhà ga ạ.
+R *何時*に集まりますか。 | Tập trung mấy giờ ạ?
+H 来週、*大会*があります。 | Tuần sau có *giải đấu* ạ.
+R *応援*に行きます。 | Tôi sẽ đến cổ vũ ạ.
+H とても*上手になりました*ね。 | Cháu *tiến bộ* nhiều rồi đấy.
+R *コーチのおかげです*。 | Nhờ huấn luyện viên cả ạ.
+H *車で送って*もらえますか。 | Anh/chị *chở bằng ô tô* được không?
+R はい、*四人*乗れます。 | Được, xe chở được 4 người ạ.
+H 雨なので、今日は*中止*です。 | Trời mưa nên hôm nay *hủy* ạ.
+r 分かりました。ありがとうございます。 | Tôi hiểu rồi, cảm ơn.
+S Hôm nay cháu *nghỉ tập* ạ.
+n 今日、*練習を休みます*。
+l すみません、今日は*練習をお休みします*。
+S *Cảm ơn huấn luyện viên* đã chỉ dạy.
+n *ご指導、ありがとうございます*。
+l *いつもご指導いただき、ありがとうございます*。
+S *Mấy giờ xong* ạ?
+n *何時に終わりますか*。
+l *終わる時間を教えていただけますか*。
+S *Cố lên!*
+t *がんばれ*。
+S Con *làm tốt lắm*!
+t *よくがんばったね*。

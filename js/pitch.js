@@ -52,7 +52,7 @@ export function romajiHi(w, r) {
 /** Một câu nói cách lên xuống giọng. */
 export function tell(w, r) {
   const a = accent(w, r), m = morae(r), n = m.length;
-  if (a === undefined) return 'Chưa đủ nguồn để ghi giọng cao thấp của từ này.';
+  if (a === undefined) return '';
   if (n === 1) return a ? 'Đọc cao, trợ từ theo sau hạ xuống.' : 'Đọc thấp, trợ từ theo sau lên cao.';
   if (a === 1) return `Cao ở ${m[0]}, rồi hạ xuống.`;
   if (!a) return `Lên cao từ ${m[1]}, không hạ giọng.`;

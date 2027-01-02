@@ -44,6 +44,31 @@ export const ready = (async () => {
 export const status = () => state;
 export const onChange = (f) => { subs.add(f); return () => subs.delete(f); };
 
+/* Tiến độ học: một tài liệu riêng trong kho của người dùng, gộp giữa các máy. */
+let sent = '', timer = 0, next = null;
+const body = (o) => JSON.stringify(o);
+export function pushProgress(db) {
+  next = body(db);
+  clearTimeout(timer);
+  timer = setTimeout(flushProgress, 2500);
+}
+export async function flushProgress() {
+  clearTimeout(timer);
+  if (!col || state !== 'cloud' || !pulled || !next || next === sent) return;
+  const j = next;
+  try { await col.doc('progress').set({ j, at: Date.now() }); sent = j; } catch { /* mạng yếu: lần lưu sau gửi lại */ }
+}
+let pulled = false;
+/** Tiến độ đã lưu trên tài khoản, hoặc null. Chỉ tin dữ liệu thật từ máy chủ. */
+export async function pullProgress() {
+  await ready;
+  for (let i = 0; i < 60 && state !== 'cloud' && state !== 'local'; i++) await new Promise((r) => setTimeout(r, 500));
+  if (state !== 'cloud') return null;
+  pulled = true;
+  try { return docs.progress ? JSON.parse(docs.progress.j) : null; } catch { return null; }
+}
+globalThis.addEventListener?.('pagehide', () => { flushProgress(); });
+
 const list = (p) => Object.entries(docs).filter(([k, v]) => k.startsWith(p) && v).map(([id, v]) => ({ id, ...v }));
 export const words = () => list('w-').sort((a, b) => b.at - a.at);
 export const scanOf = (w) => (w.scan && docs[w.scan]) || null;

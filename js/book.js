@@ -100,7 +100,7 @@ export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, rea
       const st = store.status();
       $('list').innerHTML = hit.map((w) => `<li class="one"><button class="entry word" data-w="${esc(w.id)}"><span class="face pic">${thumb(store.scanOf(w)?.thumb) || `<span lang="ja">${esc(w.w[0])}</span>`}</span>
         <span class="what"><b class="ja" lang="ja">${w.w === w.r ? kanaHi(w.w, w.r) : esc(w.w)}</b> ${w.w === w.r ? '' : `<small lang="ja">${kanaHi(w.w, w.r)}</small> `}<small class="rj">${rj(w.r, w.w)}</small><span class="r">${esc(w.vi)}</span><small>${day(w.at)}</small></span></button></li>`).join('')
-        || `<li class="empty">${st === 'loading' ? `${walker}Đang mở Sổ từ.` : st === 'slow' ? 'Chưa mở được Sổ từ. Kiểm tra mạng, app sẽ tự thử lại.' : all.length ? 'Không thấy từ nào.' : 'Chưa có từ nào. Chạm ngôi sao cạnh một từ trong Từ mới hoặc Tra cứu để lưu vào đây.'}</li>`;
+        || `<li class="empty">${st === 'loading' ? `${walker}Đang mở Sổ từ.` : st === 'slow' ? 'Chưa mở được Sổ từ. Kiểm tra mạng, app sẽ tự thử lại.' : all.length ? 'Không thấy từ nào.' : '<img src="img/cat/hi.webp" alt="" width="150" height="167"><b>Sổ từ còn trống</b>Gặp từ muốn nhớ, chạm ngôi sao cạnh từ đó. Mèo sẽ cất vào đây và nhắc bạn ôn.'}</li>`;
       if (st === 'local' && all.length) $('list').insertAdjacentHTML('beforeend', '<li class="empty fine">Từ đang được lưu trong máy này.</li>');
     };
     input.oninput = () => { B.q = input.value; draw(); };

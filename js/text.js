@@ -10,11 +10,11 @@ function token(t, part) {
   return s.split('*').map(toRomaji).join('*');
 }
 /** Romaji của một câu. Dấu * giữ nguyên chỗ. */
-const loosen = (y) => y.replace(/^(おんな|おとこ)の/, '$1~の~').replace(/(?<=[ぁ-ん])(\*?)ござ/g, '~$1ござ').replace(/(おねがい)(します|いたします)/g, '$1~$2');
+const loosen = (y) => y.replace(/^(おんな|おとこ)の/, '$1~の~').replace(/(?<=[ぁ-ん])(\*?)ござ/g, '~$1ござ').replace(/(おねがい)(します|いたします)/g, '$1~$2').replace(/(くらい|ぐらい)(\*?)(?=[いまかべ])/g, '$1$2~').replace(/(ません)(でした)/g, '$1~$2').replace(/じゃ(?=\*?(あり|ない|なか))/g, 'じゃ~').replace(/(ないで|なおして|けて|せて|って|んで|いて|して)(ください|くださ)/g, '$1~$2').replace(/(べんきょう|れんしゅう|しょくじ|かくにん)([しす])/g, '$1~$2');
 export const romajiLine = (yomi) => {
   const p = loosen(yomi).split(/([\s、。，．？！?!＿~]+)/);
   return p.map((t, i) => (i % 2 ? t.replace(/~/g, ' ').replace(/、/g, ', ').replace(/。/g, '. ').replace(/？/g, '? ').replace(/！/g, '! ') : token(t, /~$/.test(p[i - 1] || '')))).join('')
-    .replace(/ {2,}/g, ' ').replace(/ ([,.?!])/g, '$1').trim();
+    .replace(/ - /g, '-').replace(/ {2,}/g, ' ').replace(/ ([,.?!])/g, '$1').trim();
 };
 export const kana = (yomi) => yomi.replace(/~/g, '');
 /** Romaji của một từ: は trong từ vẫn là ha (はは → haha), trừ vài câu chào. */

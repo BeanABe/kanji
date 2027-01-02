@@ -343,43 +343,452 @@ từ	cách đọc	chọn	Kanjium	UniDic	Wadoku	OJAD	đối chiếu
 そして	そして	0		0	0,3		2/2 nguồn khớp
 でも	でも	1	1		1		2/2 nguồn khớp
 だから	だから	1	1		1		2/2 nguồn khớp
-一つ	ひとつ	2	2		2		2/2 nguồn khớp
-一月	いちがつ	4	4		4,0		2/2 nguồn khớp
-一人	ひとり	2	2	2	2		3/3 nguồn khớp
-二つ	ふたつ	3	3		3		2/2 nguồn khớp
-二月	にがつ		3			1	các nguồn trái nhau
-二人	ふたり	3	3	3,0	3,0		3/3 nguồn khớp
-三つ	みっつ	3	3		3		2/2 nguồn khớp
-三月	さんがつ	1	1		1		2/2 nguồn khớp
-三年	さんねん		0				mới có một nguồn
-四つ	よっつ	3	3		3		2/2 nguồn khớp
-四月	しがつ	3	3			3	2/2 nguồn khớp
-四人	よにん		0				mới có một nguồn
-五つ	いつつ	2	2		2		2/2 nguồn khớp
-五月	ごがつ	1	1			1	2/2 nguồn khớp
-五人	ごにん						chưa có nguồn
-六つ	むっつ	3	3		3		2/2 nguồn khớp
-六月	ろくがつ	4	4			4	2/2 nguồn khớp
-六時	ろくじ	2	2			2	2/2 nguồn khớp
-七つ	ななつ	2	2		2		2/2 nguồn khớp
-七月	しちがつ	4	4			4	2/2 nguồn khớp
-七時	しちじ	2			2	2	2/2 nguồn khớp
-八つ	やっつ	3	3		3		2/2 nguồn khớp
-八月	はちがつ	4	4			4	2/2 nguồn khớp
-八時	はちじ	2				2	chỉ OJAD
-九つ	ここのつ	2	2		2		2/2 nguồn khớp
-九月	くがつ	1	1			1	2/2 nguồn khớp
-九時	くじ	1				1	chỉ OJAD
+ゼロ	ゼロ	1	1	1	1		3/3 nguồn khớp
+一	いち	2	2	2	2		3/3 nguồn khớp
+二	に	1	1	1	1,0		3/3 nguồn khớp
+三	さん	0	1	0	0		2/3 nguồn khớp
+四	よん	1	1	1	1		3/3 nguồn khớp
+五	ご	1	1	1	1		3/3 nguồn khớp
+六	ろく	2	2	2	2		3/3 nguồn khớp
+七	なな	1	1	1	1		3/3 nguồn khớp
+八	はち	2	2	2	2		3/3 nguồn khớp
+九	きゅう	1	1	1	1		3/3 nguồn khớp
 十	じゅう	1	1	1	1		3/3 nguồn khớp
-十月	じゅうがつ	4	4		4		2/2 nguồn khớp
-十日	とおか	0	0		0		2/2 nguồn khớp
 百	ひゃく	2	2	2	2		3/3 nguồn khớp
 三百	さんびゃく	1	1	1	1		3/3 nguồn khớp
-百円	ひゃくえん	0				0	chỉ OJAD
+六百	ろっぴゃく			4			mới có một nguồn
+八百	はっぴゃく	4	4	4			2/2 nguồn khớp
 千	せん	1	1	1	1		3/3 nguồn khớp
 三千	さんぜん	3	3	3	3		3/3 nguồn khớp
-千円	せんえん	0	0		0		2/2 nguồn khớp
+八千	はっせん			3			mới có một nguồn
 一万	いちまん	3				3	chỉ OJAD
+半分	はんぶん	3	3	3	3,0		3/3 nguồn khớp
+番号	ばんごう	3	3	3	3		3/3 nguồn khớp
+一つ	ひとつ	2	2		2		2/2 nguồn khớp
+二つ	ふたつ	3	3		3		2/2 nguồn khớp
+三つ	みっつ	3	3		3		2/2 nguồn khớp
+四つ	よっつ	3	3		3		2/2 nguồn khớp
+五つ	いつつ	2	2		2		2/2 nguồn khớp
+六つ	むっつ	3	3		3		2/2 nguồn khớp
+七つ	ななつ	2	2		2		2/2 nguồn khớp
+八つ	やっつ	3	3		3		2/2 nguồn khớp
+九つ	ここのつ	2	2		2		2/2 nguồn khớp
+十	とお	1	1		1		2/2 nguồn khớp
+一人	ひとり	2	2	2	2		3/3 nguồn khớp
+二人	ふたり	3	3	3,0	3,0		3/3 nguồn khớp
+三人	さんにん	3	3		3	3	3/3 nguồn khớp
+四人	よにん		0				mới có một nguồn
+一本	いっぽん	1	1		1		2/2 nguồn khớp
+一枚	いちまい	2	2		2		2/2 nguồn khớp
+一冊	いっさつ		4,0				mới có một nguồn
+一杯	いっぱい	1	1,0		1,0		2/2 nguồn khớp
+一個	いっこ		1				mới có một nguồn
+一匹	いっぴき	4	4		4		2/2 nguồn khớp
+一台	いちだい	2	2		2		2/2 nguồn khớp
+一回	いっかい	3	3,0		3		2/2 nguồn khớp
+一階	いっかい	0	0		0		2/2 nguồn khớp
+二階	にかい	0	0		0		2/2 nguồn khớp
+三階	さんがい	0	0		0		2/2 nguồn khớp
+一時	いちじ	2	2		2		2/2 nguồn khớp
+四時	よじ		1				mới có một nguồn
+七時	しちじ	2			2	2	2/2 nguồn khớp
+九時	くじ	1				1	chỉ OJAD
+半	はん	1	1	1	1		3/3 nguồn khớp
+一分	いっぷん						chưa có nguồn
+五分	ごふん		0			1	các nguồn trái nhau
+十分	じゅっぷん						chưa có nguồn
+三十分	さんじゅっぷん						chưa có nguồn
+一時間	いちじかん		3				mới có một nguồn
+一週間	いっしゅうかん	3	3		3		2/2 nguồn khớp
+一か月	いっかげつ						chưa có nguồn
+一年	いちねん	2	2			2	2/2 nguồn khớp
+今朝	けさ	1	1	1	1		3/3 nguồn khớp
+今晩	こんばん	1	1	1			2/2 nguồn khớp
+昨夜	ゆうべ		3				mới có một nguồn
+夕方	ゆうがた	0	0	0	0		3/3 nguồn khớp
+明後日	あさって	2	2		2		2/2 nguồn khớp
+一昨日	おととい	3	3		3		2/2 nguồn khớp
+一昨年	おととし	2	2		2		2/2 nguồn khớp
+再来年	さらいねん	0	0		0		2/2 nguồn khớp
+先月	せんげつ	1	1	1	1		3/3 nguồn khớp
+毎晩	まいばん	1	1,0	0,1			2/2 nguồn khớp
+毎週	まいしゅう	0	0	0	0		3/3 nguồn khớp
+毎月	まいつき	0	0	0	0		3/3 nguồn khớp
+毎年	まいとし	0	0	0	0		3/3 nguồn khớp
+夏休み	なつやすみ	3	3	3	3		3/3 nguồn khớp
+一月	いちがつ	4	4		4,0		2/2 nguồn khớp
+四月	しがつ	3	3			3	2/2 nguồn khớp
+七月	しちがつ	4	4			4	2/2 nguồn khớp
+九月	くがつ	1	1			1	2/2 nguồn khớp
+十二月	じゅうにがつ	5	5		5,0		2/2 nguồn khớp
+一日	ついたち	4	4		4		2/2 nguồn khớp
+二日	ふつか	0	0		0		2/2 nguồn khớp
+三日	みっか	0	0		0		2/2 nguồn khớp
+四日	よっか	0	0		0		2/2 nguồn khớp
+五日	いつか	3	3,0		3,0		2/2 nguồn khớp
+六日	むいか	0	0		0		2/2 nguồn khớp
+七日	なのか	0	0		0,3		2/2 nguồn khớp
+八日	ようか	0	0		0		2/2 nguồn khớp
+九日	ここのか	4	4		4,0		2/2 nguồn khớp
+十日	とおか	0	0		0		2/2 nguồn khớp
+二十日	はつか	0	0		0		2/2 nguồn khớp
+何月	なんがつ		1				mới có một nguồn
+何日	なんにち	1	1		1		2/2 nguồn khớp
+何曜日	なんようび		3				mới có một nguồn
+二十歳	はたち	1	1		1		2/2 nguồn khớp
+色	いろ	2	2	2	2		3/3 nguồn khớp
+赤	あか	1	1	1			2/2 nguồn khớp
+青	あお	1	1	1	1		3/3 nguồn khớp
+白	しろ	1	1	1	1		3/3 nguồn khớp
+黒	くろ	1	1	1	1		3/3 nguồn khớp
+黄色	きいろ	0	0	0	0		3/3 nguồn khớp
+緑	みどり	1	1	1	1		3/3 nguồn khớp
+茶色	ちゃいろ	0	0	0	0		3/3 nguồn khớp
+黄色い	きいろい	0	0	0	0		3/3 nguồn khớp
+お兄さん	おにいさん	2	2		2		2/2 nguồn khớp
+お姉さん	おねえさん	2	2		2		2/2 nguồn khớp
+おじいさん	おじいさん	2	2		2		2/2 nguồn khớp
+おばあさん	おばあさん	2	2		2		2/2 nguồn khớp
+おじさん	おじさん	0	0		0		2/2 nguồn khớp
+おばさん	おばさん		0				mới có một nguồn
+兄弟	きょうだい	1	1	1	1		3/3 nguồn khớp
+両親	りょうしん	1	1	1	1		3/3 nguồn khớp
+奥さん	おくさん	1	1		1		2/2 nguồn khớp
+男	おとこ	3	3	3	3		3/3 nguồn khớp
+女	おんな	3	3	3	3		3/3 nguồn khớp
+男の子	おとこのこ	3	3	3	3		3/3 nguồn khớp
+女の子	おんなのこ	3	3	3	3		3/3 nguồn khớp
+大人	おとな	0	0	0	0		3/3 nguồn khớp
+自分	じぶん	0	0	0	0		3/3 nguồn khớp
+皆さん	みなさん	2	2		2		2/2 nguồn khớp
+みんな	みんな	3	3	3,0	3		3/3 nguồn khớp
+生徒	せいと	1	1	1	1		3/3 nguồn khớp
+お巡りさん	おまわりさん	2	2		2		2/2 nguồn khớp
+警官	けいかん	0	0	0	0		3/3 nguồn khớp
+方	かた	2	2		2		2/2 nguồn khớp
+名前	なまえ	0	0	0	0		3/3 nguồn khớp
+授業	じゅぎょう	1	1	1	1		3/3 nguồn khớp
+クラス	クラス	1	1	1	1		3/3 nguồn khớp
+テスト	テスト	1	1	1	1		3/3 nguồn khớp
+問題	もんだい	0	0	0	0		3/3 nguồn khớp
+質問	しつもん	0	0	0	0		3/3 nguồn khớp
+意味	いみ	1	1	1	1		3/3 nguồn khớp
+言葉	ことば	3	3	3	3		3/3 nguồn khớp
+漢字	かんじ	0	0	0	0		3/3 nguồn khớp
+平仮名	ひらがな	3	3	3	3,4		3/3 nguồn khớp
+片仮名	かたかな	3	3	3,2	2,3		3/3 nguồn khớp
+文章	ぶんしょう	1	1	1	1		3/3 nguồn khớp
+作文	さくぶん	0	0	0	0		3/3 nguồn khớp
+話	はなし	3	3	3	3		3/3 nguồn khớp
+ページ	ページ	0		0	0		2/2 nguồn khớp
+ノート	ノート	1	1	1	1		3/3 nguồn khớp
+ペン	ペン	1	1	1	1		3/3 nguồn khớp
+ボールペン	ボールペン	0	0		0		2/2 nguồn khớp
+本棚	ほんだな	1	1	1			2/2 nguồn khớp
+絵	え	1	1	1	1		3/3 nguồn khớp
+声	こえ	1	1	1	1		3/3 nguồn khớp
+台所	だいどころ	0	0	0	0		3/3 nguồn khớp
+玄関	げんかん	1	1	1	1		3/3 nguồn khớp
+庭	にわ	0	0	0	0		3/3 nguồn khớp
+ドア	ドア	1	1	1	1		3/3 nguồn khớp
+戸	と	0	0	0	0		3/3 nguồn khớp
+廊下	ろうか	0	0	0	0		3/3 nguồn khớp
+階段	かいだん	0	0	0	0		3/3 nguồn khớp
+エレベーター	エレベーター	3	3	3	3		3/3 nguồn khớp
+お風呂	おふろ		2				mới có một nguồn
+シャワー	シャワー	1	1	1	1		3/3 nguồn khớp
+お手洗い	おてあらい	3	3		3		2/2 nguồn khớp
+石けん	せっけん	0	0	0	0		3/3 nguồn khớp
+冷蔵庫	れいぞうこ	3	3		3		2/2 nguồn khớp
+電気	でんき	1	1	1	1		3/3 nguồn khớp
+ストーブ	ストーブ	2	2	2	2		3/3 nguồn khớp
+テーブル	テーブル	0	0	0	0		3/3 nguồn khớp
+ベッド	ベッド	1	1	1	1		3/3 nguồn khớp
+ラジオ	ラジオ	1	1	1	1		3/3 nguồn khớp
+カレンダー	カレンダー	2	2	2	2		3/3 nguồn khớp
+花瓶	かびん	0	0	0	0		3/3 nguồn khớp
+ボタン	ボタン	0	0	0	1,0		3/3 nguồn khớp
+箱	はこ	0	0		0		2/2 nguồn khớp
+物	もの	2	2,0	2,0	2		3/3 nguồn khớp
+カメラ	カメラ	1	1	1	1		3/3 nguồn khớp
+ギター	ギター	1	1	1,0	1		3/3 nguồn khớp
+お皿	おさら						chưa có nguồn
+茶碗	ちゃわん	0	0	0	0		3/3 nguồn khớp
+コップ	コップ	0	0	0	0		3/3 nguồn khớp
+カップ	カップ	1	1	1	1		3/3 nguồn khớp
+箸	はし	1	1	1	1		3/3 nguồn khớp
+スプーン	スプーン	2	2	2	2		3/3 nguồn khớp
+フォーク	フォーク	1	1	1	1		3/3 nguồn khớp
+ナイフ	ナイフ	1	1	1	1		3/3 nguồn khớp
+カレー	カレー	0	0	0	0		3/3 nguồn khớp
+お菓子	おかし		2				mới có một nguồn
+牛肉	ぎゅうにく	0	0	0	0		3/3 nguồn khớp
+豚肉	ぶたにく	0	0	0	0		3/3 nguồn khớp
+とり肉	とりにく	0	0	0	0		3/3 nguồn khớp
+しょうゆ	しょうゆ	0	0	0	0		3/3 nguồn khớp
+バター	バター	1	1	1	1		3/3 nguồn khớp
+紅茶	こうちゃ	0	0	0	0		3/3 nguồn khớp
+夕飯	ゆうはん	0	0	0	0		3/3 nguồn khớp
+あめ	あめ	0	0	0	0,1		3/3 nguồn khớp
+ラーメン	ラーメン	1	1	1	1		3/3 nguồn khớp
+うどん	うどん	0	0	0	0		3/3 nguồn khớp
+おそば	おそば				2,0		mới có một nguồn
+すし	すし	2	2,1	1,2	2,1		3/3 nguồn khớp
+シャツ	シャツ	1	1	1	1		3/3 nguồn khớp
+ワイシャツ	ワイシャツ	0		0	0		2/2 nguồn khớp
+セーター	セーター	1	1	1	1		3/3 nguồn khớp
+コート	コート	1	1	1	1		3/3 nguồn khớp
+上着	うわぎ	0	0	0	0		3/3 nguồn khớp
+背広	せびろ	0	0	0	0		3/3 nguồn khớp
+洋服	ようふく	0	0	0	0		3/3 nguồn khớp
+ズボン	ズボン	2	2,1	1,2	2,1		3/3 nguồn khớp
+スカート	スカート	2	2	2	2		3/3 nguồn khớp
+靴下	くつした	2	2,4	2,4	2,3,4		3/3 nguồn khớp
+ネクタイ	ネクタイ	1	1	1	1		3/3 nguồn khớp
+ハンカチ	ハンカチ	3	3,0	0,3,1	3,0,1		3/3 nguồn khớp
+ポケット	ポケット	2	2,1	1,2	2,1		3/3 nguồn khớp
+アパート	アパート	2	2	2	2		3/3 nguồn khớp
+デパート	デパート	2	2	2	2		3/3 nguồn khớp
+映画館	えいがかん	3	3		3		2/2 nguồn khớp
+喫茶店	きっさてん	3	3,0		3,0		2/2 nguồn khớp
+食堂	しょくどう	0	0	0	0		3/3 nguồn khớp
+八百屋	やおや	0	0	0	0		3/3 nguồn khớp
+本屋	ほんや	1	1	1	1		3/3 nguồn khớp
+パン屋	パンや	1	1		1		2/2 nguồn khớp
+薬屋	くすりや	0	0	0	0		3/3 nguồn khớp
+交番	こうばん	0	0	0	0		3/3 nguồn khớp
+大使館	たいしかん	3	3		3		2/2 nguồn khớp
+交差点	こうさてん	0	0,3		0,3		2/2 nguồn khớp
+信号	しんごう	0	0	0	0		3/3 nguồn khớp
+角	かど	1	1		1		2/2 nguồn khớp
+橋	はし	2	2	2	2		3/3 nguồn khớp
+建物	たてもの	2	2,3	2,3	2,3		3/3 nguồn khớp
+プール	プール	1	1	1	1		3/3 nguồn khớp
+ポスト	ポスト	1	1	1	1		3/3 nguồn khớp
+村	むら	2	2	2	2		3/3 nguồn khớp
+門	もん	1	1	1	1		3/3 nguồn khớp
+池	いけ	2	2	2	2		3/3 nguồn khớp
+所	ところ	0	0	1	0		2/3 nguồn khớp
+動物園	どうぶつえん	4	4		4		2/2 nguồn khớp
+東	ひがし	0	0,3	0,3	0,3		3/3 nguồn khớp
+西	にし	0	0	0	0		3/3 nguồn khớp
+南	みなみ	0	0	0	0,1		3/3 nguồn khớp
+北	きた	0	0,2	0,2	0,2		3/3 nguồn khớp
+横	よこ	0	0	0	0		3/3 nguồn khớp
+たて	たて	1	1	1	2,1		3/3 nguồn khớp
+そば	そば	1	1	1	1		3/3 nguồn khớp
+向こう	むこう	2	2,0	2,0	0,2		3/3 nguồn khớp
+先	さき	0	0	0	0		3/3 nguồn khớp
+間	あいだ	0	0		0		2/2 nguồn khớp
+次	つぎ	2	2	2	2		3/3 nguồn khớp
+こちら	こちら	0	0	0	0		3/3 nguồn khớp
+そちら	そちら	0	0	0	0		3/3 nguồn khớp
+あちら	あちら	0	0	0	0		3/3 nguồn khớp
+こっち	こっち	3		3	3		2/2 nguồn khớp
+どっち	どっち	1		1	1		2/2 nguồn khớp
+まっすぐ	まっすぐ	3		3	3		2/2 nguồn khớp
+切手	きって	0	0	0,3	0		3/3 nguồn khớp
+はがき	はがき	0	0	0	0		3/3 nguồn khớp
+封筒	ふうとう	0	0	0	0		3/3 nguồn khớp
+小包	こづつみ	2	2	2	2		3/3 nguồn khớp
+住所	じゅうしょ	1	1	1	1		3/3 nguồn khớp
+電話番号	でんわばんごう		4				mới có một nguồn
+体	からだ	0	0	0	0		3/3 nguồn khớp
+顔	かお	0	0	0	0		3/3 nguồn khớp
+歯	は	1	1	1	1		3/3 nguồn khớp
+鼻	はな	0	0	0	0		3/3 nguồn khớp
+髪	かみ	2	2	2	2		3/3 nguồn khớp
+背	せ	0	0,1	0,1	1,0		3/3 nguồn khớp
+薬	くすり	0	0	0	0		3/3 nguồn khớp
+病気	びょうき	0	0	0	0		3/3 nguồn khớp
+風邪	かぜ	0	0	0	0		3/3 nguồn khớp
+熱	ねつ	2	2	2	2		3/3 nguồn khớp
+晴れ	はれ	2	2	2	2		3/3 nguồn khớp
+曇り	くもり	3	3	3	3		3/3 nguồn khớp
+動物	どうぶつ	0	0	0	0		3/3 nguồn khớp
+鳥	とり	0	0	0	0		3/3 nguồn khớp
+ペット	ペット	1	1	1	1		3/3 nguồn khớp
+ニュース	ニュース	1	1	1	1		3/3 nguồn khớp
+パーティー	パーティー	1	1	1	1		3/3 nguồn khớp
+プレゼント	プレゼント	2	2	2	2		3/3 nguồn khớp
+サッカー	サッカー	1	1	1	1		3/3 nguồn khớp
+テニス	テニス	1	1	1	1		3/3 nguồn khớp
+アニメ	アニメ	1	1,0	1,0	1,0		3/3 nguồn khớp
+歌手	かしゅ	1	1	1	1		3/3 nguồn khớp
+趣味	しゅみ	1	1	1	1		3/3 nguồn khớp
+外国	がいこく	0	0	0	0		3/3 nguồn khớp
+外国語	がいこくご	0	0		0		2/2 nguồn khớp
+言う	いう	0	0		2		2/2 nguồn khớp
+置く	おく	0	0	0	2		3/3 nguồn khớp
+押す	おす	0	0	0	2		3/3 nguồn khớp
+引く	ひく	0	0	0	2		3/3 nguồn khớp
+弾く	ひく	0	0	0	0		3/3 nguồn khớp
+出す	だす	1	1	1	1		3/3 nguồn khớp
+貸す	かす	0	0	0	2		3/3 nguồn khớp
+返す	かえす	1	1	1	1		3/3 nguồn khớp
+消す	けす	0	0	0	2		3/3 nguồn khớp
+無くす	なくす	0	0	0	0		3/3 nguồn khớp
+渡す	わたす	0	0	0	0		3/3 nguồn khớp
+渡る	わたる	0	0	0	0		3/3 nguồn khớp
+着く	つく	1	1,2	1,2	1		3/3 nguồn khớp
+開く	あく	0	0		2		2/2 nguồn khớp
+閉まる	しまる	2	2	2	2		3/3 nguồn khớp
+始まる	はじまる	0	0	0	4		3/3 nguồn khớp
+止まる	とまる	0	0	0	0,3		3/3 nguồn khớp
+泊まる	とまる	0	0	0			2/2 nguồn khớp
+登る	のぼる	0	0	0	0		3/3 nguồn khớp
+並ぶ	ならぶ	0	0	0	3		3/3 nguồn khớp
+飛ぶ	とぶ	0	0	0	2		3/3 nguồn khớp
+咲く	さく	0	0	0	0		3/3 nguồn khớp
+鳴く	なく	0	0	0	0		3/3 nguồn khớp
+死ぬ	しぬ	0	0	0	2		3/3 nguồn khớp
+知る	しる	0	0	0	2		3/3 nguồn khớp
+売る	うる	0	0	0	2		3/3 nguồn khớp
+頼む	たのむ	2	2	2	2		3/3 nguồn khớp
+困る	こまる	2	2	2	2		3/3 nguồn khớp
+違う	ちがう	0	0	0	0		3/3 nguồn khớp
+かかる	かかる	2	2	2	2		3/3 nguồn khớp
+なる	なる	1	1	1	0,1		3/3 nguồn khớp
+やる	やる	0	0	0	0		3/3 nguồn khớp
+脱ぐ	ぬぐ	1	1	1			2/2 nguồn khớp
+はく	はく	0	0	1	0,1,2		2/3 nguồn khớp
+かぶる	かぶる	2	2	2	2		3/3 nguồn khớp
+磨く	みがく	0	0	0	0		3/3 nguồn khớp
+吸う	すう	0	0	0	0		3/3 nguồn khớp
+差す	さす	1	1	1	1		3/3 nguồn khớp
+曇る	くもる	2	2	2	2		3/3 nguồn khớp
+手伝う	てつだう	3	3	3	3		3/3 nguồn khớp
+もらう	もらう	0	0	0			2/2 nguồn khớp
+払う	はらう	2	2	2	2		3/3 nguồn khớp
+直す	なおす	2	2	2	2		3/3 nguồn khớp
+入れる	いれる	0	0	0	0		3/3 nguồn khớp
+あげる	あげる	0	0	0	0		3/3 nguồn khớp
+くれる	くれる	0	0	0			2/2 nguồn khớp
+かける	かける	2	2	0	2,0		2/3 nguồn khớp
+消える	きえる	0	0	0	0		3/3 nguồn khớp
+答える	こたえる	3	3,2	2,3	3		3/3 nguồn khớp
+出かける	でかける	0	0	0	0		3/3 nguồn khớp
+疲れる	つかれる	3	3	3	3		3/3 nguồn khớp
+勤める	つとめる	3	3	3	3		3/3 nguồn khớp
+並べる	ならべる	0	0	0			2/2 nguồn khớp
+できる	できる	2	2	2	2		3/3 nguồn khớp
+生まれる	うまれる	0	0	0	4		3/3 nguồn khớp
+晴れる	はれる	2	2	2	2		3/3 nguồn khớp
+止める	とめる	0	0	0	0		3/3 nguồn khớp
+換える	かえる	0	0	0	0		3/3 nguồn khớp
+乗り換える	のりかえる	4	4,3	3,4	4,3		3/3 nguồn khớp
+見える	みえる	2	2	2	2		3/3 nguồn khớp
+捨てる	すてる	0	0	0	0		3/3 nguồn khớp
+遅れる	おくれる	0	0	0	0		3/3 nguồn khớp
+買い物する	かいものする						chưa có nguồn
+電話する	でんわする						chưa có nguồn
+質問する	しつもんする						chưa có nguồn
+食事する	しょくじする						chưa có nguồn
+仕事する	しごとする						chưa có nguồn
+旅行する	りょこうする						chưa có nguồn
+コピーする	コピーする						chưa có nguồn
+予約する	よやくする						chưa có nguồn
+広い	ひろい	2	2	2	2		3/3 nguồn khớp
+狭い	せまい	2	2	2	2		3/3 nguồn khớp
+明るい	あかるい	0	0,3	0,3	0,3		3/3 nguồn khớp
+暗い	くらい	0	0	0,2	3		3/3 nguồn khớp
+重い	おもい	0	0	0	2		2/3 nguồn khớp
+軽い	かるい	0	0	0	3		3/3 nguồn khớp
+強い	つよい	2	2	2	2		3/3 nguồn khớp
+弱い	よわい	2	2	2	2		3/3 nguồn khớp
+太い	ふとい	2	2	2	2		3/3 nguồn khớp
+細い	ほそい	2	2	2	2		3/3 nguồn khớp
+厚い	あつい	0	0	0,2	2		2/3 nguồn khớp
+薄い	うすい	0	0,2	0,2	0,2		3/3 nguồn khớp
+若い	わかい	2	2	2	2		3/3 nguồn khớp
+丸い	まるい	0	0,2		0,2		2/2 nguồn khớp
+汚い	きたない	3	3	3	3		3/3 nguồn khớp
+可愛い	かわいい	3	3	3	3		3/3 nguồn khớp
+危ない	あぶない	0	0,3	0,3	0,3		3/3 nguồn khớp
+うるさい	うるさい	3	3	3	3		3/3 nguồn khớp
+つまらない	つまらない	3	3		3		2/2 nguồn khớp
+まずい	まずい	2	2	2	2		3/3 nguồn khớp
+ぬるい	ぬるい	2	2	2	2		3/3 nguồn khớp
+眠い	ねむい	0	0,2	0,2	2,0		3/3 nguồn khớp
+同じ	おなじ	0	0	0	0		3/3 nguồn khớp
+大好き	だいすき	1	1	1	1		3/3 nguồn khớp
+嫌	いや	2	2	2	2		3/3 nguồn khớp
+丈夫	じょうぶ	0	0	0	0		3/3 nguồn khớp
+立派	りっぱ	0	0	0	0,3		3/3 nguồn khớp
+いろいろ	いろいろ	0	0	0			2/2 nguồn khớp
+本当	ほんとう	0	0	0	0		3/3 nguồn khớp
+その	その	0	0	0	0		3/3 nguồn khớp
+あの	あの	0	0	0	0		3/3 nguồn khớp
+どの	どの	1	1	1	1		3/3 nguồn khớp
+どんな	どんな	1	1	1			2/2 nguồn khớp
+こんな	こんな	0	0	0	0		3/3 nguồn khớp
+どなた	どなた	1	1	1	1		3/3 nguồn khớp
+何人	なんにん	1	1			1	2/2 nguồn khớp
+何時	なんじ	1	1			1	2/2 nguồn khớp
+何歳	なんさい						chưa có nguồn
+いかが	いかが	2	2	2	2		3/3 nguồn khớp
+なぜ	なぜ	1	1	1	1		3/3 nguồn khớp
+誰か	だれか	1	1		1		2/2 nguồn khớp
+何か	なにか	1	1		1,0		2/2 nguồn khớp
+どこか	どこか						chưa có nguồn
+ちょっと	ちょっと	1	1,0	1,0,3	1,0		3/3 nguồn khớp
+もっと	もっと	1	1	1	1		3/3 nguồn khớp
+全部	ぜんぶ	1	1	1	1		3/3 nguồn khớp
+あまり	あまり	0	3,1,0	0	3,0,1		3/3 nguồn khớp
+たぶん	たぶん	1	0,1	1	1		3/3 nguồn khớp
+ちょうど	ちょうど	0	0	0	0,3		3/3 nguồn khớp
+初めて	はじめて	2	2	2			2/2 nguồn khớp
+後で	あとで	1				1	chỉ OJAD
+すぐに	すぐに				1		mới có một nguồn
+だんだん	だんだん	0	0,1	0,3	1		2/3 nguồn khớp
+大勢	おおぜい	3	3	3,0	3		3/3 nguồn khớp
+特に	とくに	1	1	1	1		3/3 nguồn khớp
+それから	それから				0		mới có một nguồn
+しかし	しかし	2	2	2	2,1		3/3 nguồn khớp
+では	では	1	1		1		2/2 nguồn khớp
+じゃあ	じゃあ			1			mới có một nguồn
+ええ	ええ	1	1,2,0	1	1		3/3 nguồn khớp
+そうです	そうです						chưa có nguồn
+結構です	けっこうです						chưa có nguồn
+もしもし	もしもし	1	1	1	1		3/3 nguồn khớp
+どうも	どうも	1	1		1		2/2 nguồn khớp
+いらっしゃいませ	いらっしゃいませ	6	6		6		2/2 nguồn khớp
+いってきます	いってきます						chưa có nguồn
+いってらっしゃい	いってらっしゃい						chưa có nguồn
+ただいま	ただいま	2		2,4,0	2		2/2 nguồn khớp
+おかえりなさい	おかえりなさい						chưa có nguồn
+失礼します	しつれいします						chưa có nguồn
+空港	くうこう	0	0	0	0		3/3 nguồn khớp
+パスポート	パスポート	3	3	3	3		3/3 nguồn khớp
+ビザ	ビザ	1	1	1	1		3/3 nguồn khớp
+在留カード	ざいりゅうカード						chưa có nguồn
+市役所	しやくしょ	2	2		2		2/2 nguồn khớp
+引っ越し	ひっこし	0	0	0	0		3/3 nguồn khớp
+家賃	やちん	1	1	1	1		3/3 nguồn khớp
+寮	りょう	1	1	1	1		3/3 nguồn khớp
+ゴミ	ゴミ	2	2	2	2		3/3 nguồn khớp
+ゴミ箱	ごみばこ	3		3,0,2	3,0		2/2 nguồn khớp
+工場	こうじょう	3	3	3	3,0		3/3 nguồn khớp
+店長	てんちょう	1	1	1	1		3/3 nguồn khớp
+給料	きゅうりょう	1	1	1	1		3/3 nguồn khớp
+面接	めんせつ	0	0	0	0		3/3 nguồn khớp
+残業	ざんぎょう	0	0	0	0		3/3 nguồn khớp
+約束	やくそく	0	0	0	0		3/3 nguồn khớp
+連絡する	れんらくする						chưa có nguồn
+保険証	ほけんしょう						chưa có nguồn
+口座	こうざ	0	0	0	0		3/3 nguồn khớp
+二月	にがつ		3			1	các nguồn trái nhau
+三月	さんがつ	1	1		1		2/2 nguồn khớp
+三年	さんねん		0				mới có một nguồn
+五月	ごがつ	1	1			1	2/2 nguồn khớp
+五人	ごにん						chưa có nguồn
+六月	ろくがつ	4	4			4	2/2 nguồn khớp
+六時	ろくじ	2	2			2	2/2 nguồn khớp
+八月	はちがつ	4	4			4	2/2 nguồn khớp
+八時	はちじ	2				2	chỉ OJAD
+十月	じゅうがつ	4	4		4		2/2 nguồn khớp
+百円	ひゃくえん	0				0	chỉ OJAD
+千円	せんえん	0	0		0		2/2 nguồn khớp
 百万	ひゃくまん	3	3		3		2/2 nguồn khớp
 一万円	いちまんえん						chưa có nguồn
 円	えん	1	1	1	1		3/3 nguồn khớp
@@ -394,7 +803,6 @@ từ	cách đọc	chọn	Kanjium	UniDic	Wadoku	OJAD	đối chiếu
 富士山	ふじさん	1			1	1	2/2 nguồn khớp
 小川	おがわ	0	0	0	0		3/3 nguồn khớp
 天の川	あまのがわ	3	3	3	3		3/3 nguồn khớp
-電気	でんき	1	1	1	1		3/3 nguồn khớp
 大雨	おおあめ	3	3	3	3		3/3 nguồn khớp
 雨天	うてん	1	1	1	1		3/3 nguồn khớp
 空気	くうき	1	1	1	1		3/3 nguồn khớp
@@ -404,17 +812,13 @@ từ	cách đọc	chọn	Kanjium	UniDic	Wadoku	OJAD	đối chiếu
 金魚	きんぎょ	1	1	1	1		3/3 nguồn khớp
 人魚	にんぎょ	1	1	1			2/2 nguồn khớp
 日本人	にほんじん	4	4		4		2/2 nguồn khớp
-三人	さんにん	3	3		3	3	3/3 nguồn khớp
-女の子	おんなのこ	3	3	3	3		3/3 nguồn khớp
 女子	じょし	1	1	1	1		3/3 nguồn khớp
-男の子	おとこのこ	3	3	3	3		3/3 nguồn khớp
 男子	だんし	1	1	1	1		3/3 nguồn khớp
 父母	ふぼ	1	1	1	1		3/3 nguồn khớp
 友人	ゆうじん	0	0	0	0		3/3 nguồn khớp
 人口	じんこう	0	0	0	0		3/3 nguồn khớp
 目的	もくてき	0	0	0	0		3/3 nguồn khớp
 耳鼻科	じびか	0	0		0		2/2 nguồn khớp
-歌手	かしゅ	1	1	1	1		3/3 nguồn khớp
 足りる	たりる	0	0	0	0,3		3/3 nguồn khớp
 一足	いっそく	4	4	4	4		3/3 nguồn khớp
 上がる	あがる	0	0	0	0		3/3 nguồn khớp
@@ -424,50 +828,28 @@ từ	cách đọc	chọn	Kanjium	UniDic	Wadoku	OJAD	đối chiếu
 右手	みぎて	0	0	0	0		3/3 nguồn khớp
 中国	ちゅうごく	1	0	1	1	1	3/4 nguồn khớp
 中学生	ちゅうがくせい	3	3,4		3,4		2/2 nguồn khớp
-外国	がいこく	0	0	0	0		3/3 nguồn khớp
-名前	なまえ	0	0	0	0		3/3 nguồn khớp
-後で	あとで	1				1	chỉ OJAD
-東	ひがし	0	0,3	0,3	0,3		3/3 nguồn khớp
 東口	ひがしぐち	0		0		0	2/2 nguồn khớp
 東京	とうきょう	0	0	0	0		3/3 nguồn khớp
-西	にし	0	0	0	0		3/3 nguồn khớp
 西口	にしぐち	0		2	0	0	2/3 nguồn khớp
 関西	かんさい	1	1	1	1		3/3 nguồn khớp
-南	みなみ	0	0	0	0,1		3/3 nguồn khớp
 南口	みなみぐち	0		0		0	2/2 nguồn khớp
 東南アジア	とうなんアジア	5	5			5	2/2 nguồn khớp
-北	きた	0	0,2	0,2	0,2		3/3 nguồn khớp
 北口	きたぐち	0		0		0	2/2 nguồn khớp
 東北	とうほく	0	0	0	0		3/3 nguồn khớp
 年	とし	2	2		2		2/2 nguồn khớp
-一年	いちねん	2	2			2	2/2 nguồn khớp
 時	とき	2	2		2		2/2 nguồn khớp
-一時	いちじ	2	2		2		2/2 nguồn khớp
-五分	ごふん		0			1	các nguồn trái nhau
-自分	じぶん	0	0	0	0		3/3 nguồn khớp
-半分	はんぶん	3	3	3	3,0		3/3 nguồn khớp
 一時半	いちじはん						chưa có nguồn
 正午	しょうご	1	1	1	1		3/3 nguồn khớp
-毎週	まいしゅう	0	0	0	0		3/3 nguồn khớp
-一週間	いっしゅうかん	3	3		3		2/2 nguồn khớp
-間	あいだ	0	0		0		2/2 nguồn khớp
 人間	にんげん	0	0	0	0		3/3 nguồn khớp
 高校	こうこう	0	0	0	0		3/3 nguồn khớp
 小学校	しょうがっこう	3	3		3		2/2 nguồn khớp
-生まれる	うまれる	0	0	0	4		3/3 nguồn khớp
-先月	せんげつ	1	1	1	1		3/3 nguồn khớp
-先	さき	0	0	0	0		3/3 nguồn khớp
 山本	やまもと	0		0	0		2/2 nguồn khớp
 語る	かたる	0	0	0	0		3/3 nguồn khớp
 読み方	よみかた	3	3,0		3,4		2/2 nguồn khớp
 読書	どくしょ	1	1	1	1		3/3 nguồn khớp
 会話	かいわ	0	0	0	0		3/3 nguồn khớp
-言う	いう	0	0		2		2/2 nguồn khớp
-言葉	ことば	3	3	3	3		3/3 nguồn khớp
 方言	ほうげん	3	3,0	3,0	3,0		3/3 nguồn khớp
 名人	めいじん	3	3	3	3		3/3 nguồn khớp
-何時	なんじ	1	1			1	2/2 nguồn khớp
-何人	なんにん	1	1			1	2/2 nguồn khớp
 入学	にゅうがく	0	0	0	0		3/3 nguồn khớp
 外出	がいしゅつ	0	0	0	0		3/3 nguồn khớp
 休日	きゅうじつ	0	0	0	0		3/3 nguồn khớp
@@ -478,7 +860,6 @@ từ	cách đọc	chọn	Kanjium	UniDic	Wadoku	OJAD	đối chiếu
 飲食店	いんしょくてん	4	4		4		2/2 nguồn khớp
 買い物	かいもの	0	0	0	0		3/3 nguồn khớp
 売買	ばいばい	1	1	1	1		3/3 nguồn khớp
-大人	おとな	0	0	0	0		3/3 nguồn khớp
 小学生	しょうがくせい	3	3,4		3,4		2/2 nguồn khớp
 最高	さいこう	0	0	0	0		3/3 nguồn khớp
 社長	しゃちょう	0	0	0	0		3/3 nguồn khớp
@@ -491,7 +872,6 @@ từ	cách đọc	chọn	Kanjium	UniDic	Wadoku	OJAD	đối chiếu
 中古	ちゅうこ	1	0,1	0,1	1		3/3 nguồn khớp
 安心	あんしん	0	0	0	0		3/3 nguồn khớp
 安全	あんぜん	0	0	0	0		3/3 nguồn khớp
-白	しろ	1	1	1	1		3/3 nguồn khớp
 白鳥	はくちょう	0	0	0	0		3/3 nguồn khớp
 神社	じんじゃ	1	1	1	1		3/3 nguồn khớp
 店員	てんいん	0	0	0	0		3/3 nguồn khớp

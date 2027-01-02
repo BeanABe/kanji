@@ -1,0 +1,325 @@
+// Câu ví dụ cho từ vựng, mỗi câu dùng vài từ. Cách đọc do tools/build_phrases.cjs thêm. 漢字《かんじ》 khi cần ghi rõ.
+こんばんは。今、お帰りですか。 | Chào buổi tối. Giờ anh mới về ạ?
+ごめんなさい、遅くなりました。 | Xin lỗi, tôi đến muộn.
+ごちそうさまでした。カレー、おいしかったです。 | Cảm ơn vì bữa ăn. Cà ri ngon lắm.
+あの男の人は会社員です。 | Người đàn ông kia là nhân viên công ty.
+あの女の人は医者です。 | Người phụ nữ kia là bác sĩ.
+母は料理が上手です。 | Mẹ tôi nấu ăn giỏi.
+お父さんはお元気ですか。 | Bố bạn khỏe không?
+お母さんの誕生日はいつですか。 | Sinh nhật mẹ bạn là khi nào?
+兄は東京に住んでいます。 | Anh tôi sống ở Tokyo.
+姉は歌が好きです。 | Chị tôi thích hát.
+弟はまだ学生です。 | Em trai tôi vẫn là học sinh.
+妹は犬が大好きです。 | Em gái tôi rất thích chó.
+私は留学生です。 | Tôi là du học sinh.
+この町には外国人が多いです。 | Thị trấn này nhiều người nước ngoài.
+ここに何人いますか。 | Ở đây có mấy người?
+朝から晩まで働きました。 | Tôi làm từ sáng đến tối.
+午前は仕事で、午後は休みです。 | Buổi sáng đi làm, buổi chiều nghỉ.
+今週は忙しいです。 | Tuần này tôi bận.
+先週、母に電話しました。 | Tuần trước tôi gọi điện cho mẹ.
+今月、新しいアパートに引っ越します。 | Tháng này tôi chuyển sang căn hộ mới.
+来月、国へ帰ります。 | Tháng sau tôi về nước.
+来年、日本へ行きます。 | Sang năm tôi đi Nhật.
+去年の春に日本へ来ました。 | Tôi đến Nhật vào mùa xuân năm ngoái.
+郵便局の隣に公園があります。 | Cạnh bưu điện có công viên.
+レストランで晩ご飯を食べました。 | Tôi ăn tối ở nhà hàng.
+スーパーで野菜を買います。 | Tôi mua rau ở siêu thị.
+このホテルは駅から近いです。 | Khách sạn này gần ga.
+教室の外で待っています。 | Tôi đang đợi ngoài lớp học.
+車の後ろに自転車があります。 | Phía sau ô tô có xe đạp.
+飛行機で大阪へ行きます。 | Tôi đi Osaka bằng máy bay.
+地下鉄のほうが速いです。 | Tàu điện ngầm nhanh hơn.
+夏休みに旅行します。 | Nghỉ hè tôi đi du lịch.
+入口はこちらです。 | Lối vào ở phía này.
+出口はあちらです。 | Lối ra ở phía kia.
+辞書で言葉の意味を調べます。 | Tôi tra nghĩa của từ bằng từ điển.
+父は毎朝、新聞を読みます。 | Sáng nào bố tôi cũng đọc báo.
+この雑誌はおもしろいです。 | Tạp chí này thú vị.
+友だちに手紙を書きました。 | Tôi viết thư cho bạn.
+鉛筆で書いてください。 | Hãy viết bằng bút chì.
+雨ですから、傘を差します。 | Trời mưa nên tôi che ô.
+この時計は丈夫です。 | Cái đồng hồ này bền.
+眼鏡をかけています。 | Tôi đang đeo kính.
+帽子をかぶってください。 | Hãy đội mũ vào.
+携帯電話を無くしました。 | Tôi làm mất điện thoại di động.
+テレビでニュースを見ます。 | Tôi xem tin tức trên ti vi.
+塩を少し入れてください。 | Cho một chút muối vào.
+今日は風が強いです。 | Hôm nay gió mạnh.
+空が青くてきれいです。 | Trời xanh và đẹp.
+庭に大きい木があります。 | Trong vườn có cây to.
+春は花が咲きます。 | Mùa xuân hoa nở.
+日本の夏は暑いです。 | Mùa hè Nhật Bản nóng.
+耳が痛いです。 | Tôi đau tai.
+足が疲れました。 | Chân tôi mỏi rồi.
+お腹が痛いので、休みます。 | Tôi đau bụng nên xin nghỉ.
+好きなスポーツは何ですか。 | Bạn thích môn thể thao nào?
+ここに立ってください。 | Hãy đứng ở đây.
+公園を走ります。 | Tôi chạy trong công viên.
+みんなで歌を歌いました。 | Mọi người cùng hát.
+ギターを習っています。 | Tôi đang học đàn ghi-ta.
+机の上に本がある。 | Trên bàn có sách.
+ドアを閉めてください。 | Hãy đóng cửa lại.
+漢字を五つ覚えました。 | Tôi đã nhớ năm chữ Hán.
+朝、シャワーを浴びます。 | Buổi sáng tôi tắm vòi sen.
+妹は国にいる。 | Em gái tôi ở quê nhà.
+日曜日は何をする。 | Chủ nhật bạn làm gì?
+友だちが来る。 | Bạn tôi sẽ đến.
+土曜日に洗濯します。 | Thứ bảy tôi giặt đồ.
+夕方、犬と散歩します。 | Chiều tối tôi đi dạo với chó.
+毎日、三十分運動します。 | Mỗi ngày tôi tập thể dục 30 phút.
+この靴は少し小さいです。 | Đôi giày này hơi nhỏ.
+このテーブルは低いです。 | Cái bàn này thấp.
+天気がいいですね。 | Thời tiết đẹp nhỉ.
+冷たい水をください。 | Cho tôi nước lạnh.
+秋は涼しいです。 | Mùa thu mát mẻ.
+このお菓子は甘いです。 | Bánh này ngọt.
+店長はとても優しいです。 | Cửa hàng trưởng rất hiền.
+パーティーは楽しかったです。 | Bữa tiệc vui lắm.
+この映画は面白いですよ。 | Phim này hay đấy.
+髪が短いです。 | Tóc ngắn.
+この店は人が多いです。 | Quán này đông người.
+京都は有名な町です。 | Kyoto là thành phố nổi tiếng.
+ここは駅から遠くて不便です。 | Chỗ này xa ga nên bất tiện.
+日本の人は親切です。 | Người Nhật tốt bụng.
+明後日は暇ですか。 | Ngày kia bạn rảnh không?
+野菜が嫌いです。 | Tôi ghét rau.
+私は歌が下手です。 | Tôi hát dở.
+家族は大切です。 | Gia đình rất quan trọng.
+駅の前はにぎやかです。 | Trước ga rất nhộn nhịp.
+あれは何の建物ですか。 | Kia là tòa nhà gì vậy?
+いくつ買いますか。 | Bạn mua mấy cái?
+あなたの傘はどれですか。 | Ô của bạn là cái nào?
+本がたくさんあります。 | Có rất nhiều sách.
+時々、映画館へ行きます。 | Thỉnh thoảng tôi đi rạp chiếu phim.
+お金が全然ありません。 | Tôi hoàn toàn không có tiền.
+このクラスで一番背が高いです。 | Tôi cao nhất lớp này.
+ご飯を食べました。そして、寝ました。 | Tôi ăn cơm. Rồi đi ngủ.
+雨です。だから、家にいます。 | Trời mưa. Vì vậy tôi ở nhà.
+外はゼロ度です。 | Ngoài trời không độ.
+電話番号を教えてください。 | Cho tôi xin số điện thoại.
+一、二、三、四、五。 | Một, hai, ba, bốn, năm.
+六、七、八、九、十。 | Sáu, bảy, tám, chín, mười.
+この本は六百円です。 | Quyển sách này 600 yên.
+八百円のお弁当を買いました。 | Tôi mua hộp cơm 800 yên.
+千円でお願いします。 | Tôi trả bằng tờ 1.000 yên.
+切符は三千円です。 | Vé giá 3.000 yên.
+この靴は八千円です。 | Đôi giày này 8.000 yên.
+一万円でおつりがありますか。 | Tôi đưa 10.000 yên, có tiền thối không ạ?
+りんごを半分ください。 | Cho tôi nửa quả táo.
+卵を三つ使います。 | Dùng ba quả trứng.
+いすが四つあります。 | Có bốn cái ghế.
+箱が六つあります。 | Có sáu cái hộp.
+りんごを七つ買いました。 | Tôi mua bảy quả táo.
+パンが八つあります。 | Có tám cái bánh mì.
+コップを九つ並べました。 | Tôi bày ra chín cái cốc.
+みかんを十《とお》ください。 | Cho tôi mười quả quýt.
+兄弟は三人です。 | Nhà tôi có ba anh chị em.
+ビールを一本ください。 | Cho tôi một chai bia.
+ノートを一冊買いました。 | Tôi mua một quyển vở.
+水を一杯ください。 | Cho tôi một cốc nước.
+卵を一個食べました。 | Tôi ăn một quả trứng.
+猫が一匹います。 | Có một con mèo.
+車が一台あります。 | Có một chiếc ô tô.
+一週間に一回、掃除します。 | Một tuần tôi dọn nhà một lần.
+食堂は一階です。 | Nhà ăn ở tầng một.
+お手洗いは二階にあります。 | Nhà vệ sinh ở tầng hai.
+私の部屋は三階です。 | Phòng tôi ở tầng ba.
+一時に会いましょう。 | Gặp nhau lúc một giờ nhé.
+四時半に終わります。 | Bốn giờ rưỡi thì xong.
+あと一分です。 | Còn một phút.
+一時間、勉強しました。 | Tôi học một tiếng.
+日本語を一か月習いました。 | Tôi học tiếng Nhật một tháng.
+日本に一年います。 | Tôi ở Nhật một năm.
+今朝、パンを食べました。 | Sáng nay tôi ăn bánh mì.
+今晩、電話します。 | Tối nay tôi sẽ gọi.
+昨夜《ゆうべ》はよく寝ました。 | Tối qua tôi ngủ ngon.
+一昨日《おととい》は雪でした。 | Hôm kia có tuyết.
+一昨年《おととし》、大学を出ました。 | Năm kia tôi tốt nghiệp đại học.
+再来年まで日本にいます。 | Tôi ở Nhật đến hai năm nữa.
+先月、車を買いました。 | Tháng trước tôi mua ô tô.
+毎晩、日記を書きます。 | Tối nào tôi cũng viết nhật ký.
+毎週、プールへ行きます。 | Tuần nào tôi cũng đi bơi.
+毎月《まいつき》、国にお金を送ります。 | Tháng nào tôi cũng gửi tiền về nhà.
+毎年《まいとし》、海へ行きます。 | Năm nào tôi cũng đi biển.
+一月はとても寒いです。 | Tháng một rất lạnh.
+七月七日は七夕です。 | Ngày 7 tháng 7 là lễ Tanabata.
+九月から学校が始まります。 | Trường bắt đầu từ tháng chín.
+十二月に試験があります。 | Tháng mười hai có kỳ thi.
+一日《ついたち》から働きます。 | Tôi đi làm từ mùng một.
+二日《ふつか》は休みです。 | Mùng hai được nghỉ.
+三日《みっか》に来てください。 | Hãy đến vào mùng ba.
+四日《よっか》は暇です。 | Mùng bốn tôi rảnh.
+五日《いつか》に給料が出ます。 | Mùng năm có lương.
+六日《むいか》に友だちと会います。 | Mùng sáu tôi gặp bạn.
+八日《ようか》は妹の誕生日です。 | Mùng tám là sinh nhật em gái tôi.
+九日《ここのか》に面接があります。 | Mùng chín có buổi phỏng vấn.
+十日《とおか》までに出してください。 | Hãy nộp trước mùng mười.
+二十日《はつか》に引っ越します。 | Ngày hai mươi tôi chuyển nhà.
+誕生日は何月何日ですか。 | Sinh nhật bạn ngày mấy tháng mấy?
+来年、二十歳《はたち》になります。 | Sang năm tôi tròn hai mươi.
+どの色が好きですか。 | Bạn thích màu nào?
+信号が青になりました。 | Đèn đã chuyển xanh.
+緑の上着を着ています。 | Tôi mặc áo khoác màu xanh lá.
+茶色の靴を買いました。 | Tôi mua giày màu nâu.
+お兄さんは何歳ですか。 | Anh trai bạn mấy tuổi?
+お姉さんはどこに勤めていますか。 | Chị bạn làm ở đâu?
+おじさんは八百屋です。 | Chú tôi bán rau.
+おばさんにもらいました。 | Tôi được cô cho.
+両親は国にいます。 | Bố mẹ tôi ở quê nhà.
+奥さんもお元気ですか。 | Vợ anh cũng khỏe chứ ạ?
+男の子が生まれました。 | Một bé trai đã chào đời.
+女の子が泣いています。 | Bé gái đang khóc.
+大人は二人、子どもは一人です。 | Hai người lớn, một trẻ em.
+トイレは右が男、左が女です。 | Nhà vệ sinh bên phải là nam, bên trái là nữ.
+自分で作りました。 | Tôi tự làm.
+生徒は三十人います。 | Có ba mươi học trò.
+お巡りさんに道を聞きました。 | Tôi hỏi đường chú cảnh sát.
+交番に警官がいます。 | Ở bốt có cảnh sát.
+授業は何時からですか。 | Giờ học bắt đầu lúc mấy giờ?
+明日、漢字のテストがあります。 | Ngày mai có bài kiểm tra chữ Hán.
+この言葉は難しいです。 | Từ này khó.
+平仮名で書いてください。 | Hãy viết bằng hiragana.
+片仮名で名前を書きます。 | Tôi viết tên bằng katakana.
+この文章を読んでください。 | Hãy đọc đoạn văn này.
+宿題は作文です。 | Bài tập là viết văn.
+五ページを開けてください。 | Hãy mở trang năm.
+ペンを貸してください。 | Cho tôi mượn cái bút.
+ボールペンで名前を書いてください。 | Hãy viết tên bằng bút bi.
+本棚に辞書があります。 | Trên giá sách có từ điển.
+この絵は私がかきました。 | Bức tranh này tôi vẽ.
+大きい声で言ってください。 | Hãy nói to lên.
+台所で料理をします。 | Tôi nấu ăn trong bếp.
+玄関で靴を脱ぎます。 | Tôi cởi giày ở cửa ra vào.
+戸を開けてください。 | Hãy mở cửa.
+廊下を走らないでください。 | Đừng chạy ngoài hành lang.
+階段で三階へ行きます。 | Tôi đi cầu thang lên tầng ba.
+エレベーターはどこですか。 | Thang máy ở đâu?
+石けんで手を洗います。 | Tôi rửa tay bằng xà phòng.
+牛乳は冷蔵庫に入れてください。 | Cho sữa vào tủ lạnh.
+部屋の電気を消しました。 | Tôi đã tắt đèn trong phòng.
+ラジオを聞きながら働きます。 | Tôi vừa làm vừa nghe đài.
+カレンダーに予定を書きます。 | Tôi ghi kế hoạch vào lịch.
+花瓶に花を入れます。 | Tôi cắm hoa vào lọ.
+このカメラは軽いです。 | Máy ảnh này nhẹ.
+カップにコーヒーを入れます。 | Tôi rót cà phê vào tách.
+ナイフで肉を切ります。 | Tôi cắt thịt bằng dao.
+牛肉は高いです。 | Thịt bò đắt.
+とり肉を買ってください。 | Mua thịt gà giúp tôi.
+しょうゆをつけて食べます。 | Chấm nước tương rồi ăn.
+パンにバターをつけます。 | Tôi phết bơ lên bánh mì.
+紅茶とコーヒー、どちらがいいですか。 | Bạn muốn trà hay cà phê?
+夕飯は六時です。 | Bữa tối lúc sáu giờ.
+お昼におそばを食べました。 | Trưa tôi ăn mì soba.
+すしを食べたことがありますか。 | Bạn đã ăn sushi bao giờ chưa?
+白いシャツを着ます。 | Tôi mặc áo sơ mi trắng.
+ワイシャツとネクタイを買いました。 | Tôi mua áo sơ mi và cà vạt.
+このセーターは暖かいです。 | Áo len này ấm.
+寒いから、コートを着てください。 | Trời lạnh, mặc áo khoác vào.
+面接に背広を着て行きます。 | Tôi mặc com-lê đi phỏng vấn.
+デパートで洋服を買います。 | Tôi mua quần áo ở trung tâm mua sắm.
+黒いズボンをはいています。 | Tôi đang mặc quần đen.
+長いスカートをはきます。 | Tôi mặc váy dài.
+靴下を脱いでください。 | Hãy cởi tất ra.
+ハンカチを持っていますか。 | Bạn có mang khăn tay không?
+ポケットに鍵があります。 | Chìa khóa ở trong túi.
+喫茶店で友だちを待ちます。 | Tôi đợi bạn ở quán cà phê.
+本屋で雑誌を買いました。 | Tôi mua tạp chí ở hiệu sách.
+パン屋は朝早く開きます。 | Tiệm bánh mở cửa từ sáng sớm.
+薬屋で風邪の薬を買いました。 | Tôi mua thuốc cảm ở hiệu thuốc.
+大使館へビザを取りに行きます。 | Tôi đến đại sứ quán xin thị thực.
+交差点を左に曲がってください。 | Rẽ trái ở ngã tư.
+橋を渡ります。 | Tôi đi qua cầu.
+ポストに手紙を入れました。 | Tôi bỏ thư vào hòm thư.
+小さい村に住んでいました。 | Tôi từng sống ở một ngôi làng nhỏ.
+門の前で写真を撮ります。 | Tôi chụp ảnh trước cổng.
+池に魚がいます。 | Trong ao có cá.
+静かな所が好きです。 | Tôi thích nơi yên tĩnh.
+動物園に大きい動物がいます。 | Trong sở thú có con vật to.
+太陽は東から出ます。 | Mặt trời mọc từ phía đông.
+駅の西にデパートがあります。 | Phía tây nhà ga có trung tâm mua sắm.
+南の海は暖かいです。 | Biển phía nam ấm.
+北の国は寒いです。 | Các nước phía bắc lạnh.
+銀行の横にコンビニがあります。 | Bên cạnh ngân hàng có cửa hàng tiện lợi.
+紙をたてに切ってください。 | Hãy cắt giấy theo chiều dọc.
+川の向こうに山があります。 | Bên kia sông có núi.
+そちらは寒いですか。 | Bên đó có lạnh không?
+こっちに来て。 | Lại đây.
+どっちがいい？ | Cái nào được hơn?
+旅行先からはがきを送りました。 | Tôi gửi bưu thiếp từ nơi du lịch.
+封筒に住所を書きます。 | Tôi viết địa chỉ lên phong bì.
+国から小包が届きました。 | Bưu kiện từ nhà đã đến.
+顔を洗います。 | Tôi rửa mặt.
+鼻が赤いですよ。 | Mũi bạn đỏ kìa.
+明日は晴れです。 | Ngày mai trời nắng.
+今日は曇りです。 | Hôm nay trời nhiều mây.
+鳥が鳴いています。 | Chim đang hót.
+アパートでペットは飼えません。 | Không được nuôi thú cưng trong căn hộ.
+母にプレゼントを送ります。 | Tôi gửi quà cho mẹ.
+友だちとテニスをします。 | Tôi chơi quần vợt với bạn.
+日本のアニメが好きです。 | Tôi thích phim hoạt hình Nhật.
+好きな歌手は誰ですか。 | Bạn thích ca sĩ nào?
+趣味は何ですか。 | Sở thích của bạn là gì?
+外国で働きたいです。 | Tôi muốn làm việc ở nước ngoài.
+外国語を二つ話せます。 | Tôi nói được hai ngoại ngữ.
+姉はギターを弾きます。 | Chị tôi chơi đàn ghi-ta.
+安いホテルに泊まりました。 | Tôi trọ ở khách sạn rẻ.
+店の前に並んでいます。 | Người ta đang xếp hàng trước quán.
+鳥が空を飛んでいます。 | Chim đang bay trên trời.
+犬が死んで、悲しいです。 | Con chó chết, tôi buồn lắm.
+道が分からなくて、困りました。 | Tôi không biết đường nên rất khốn đốn.
+日本語が上手になりました。 | Tiếng Nhật của bạn giỏi lên rồi.
+私がやります。 | Để tôi làm.
+ここでたばこを吸わないでください。 | Xin đừng hút thuốc ở đây.
+空が曇ってきました。 | Trời đang nhiều mây dần.
+友だちが本をくれました。 | Bạn tôi cho tôi quyển sách.
+電気が消えました。 | Đèn tắt rồi.
+質問に答えてください。 | Hãy trả lời câu hỏi.
+兄は銀行に勤めています。 | Anh tôi làm ở ngân hàng.
+お皿をテーブルに並べます。 | Tôi bày đĩa ra bàn.
+ベトナムで生まれました。 | Tôi sinh ra ở Việt Nam.
+午後から晴れるでしょう。 | Từ chiều trời sẽ nắng.
+窓から海が見えます。 | Từ cửa sổ nhìn thấy biển.
+駅の前で買い物します。 | Tôi mua sắm ở trước ga.
+家族と食事します。 | Tôi dùng bữa với gia đình.
+部屋は狭いですが、明るいです。 | Phòng chật nhưng sáng.
+夜の道は暗くて危ないです。 | Đường ban đêm tối và nguy hiểm.
+この荷物は重いです。 | Hành lý này nặng.
+兄は力が強いです。 | Anh tôi khỏe.
+私はお酒に弱いです。 | Tôi uống rượu kém.
+このペンは太いです。 | Cây bút này nét to.
+細い道ですね。 | Đường hẹp nhỉ.
+この辞書は厚いです。 | Từ điển này dày.
+薄い紙をください。 | Cho tôi giấy mỏng.
+先生はまだ若いです。 | Thầy giáo còn trẻ.
+丸いテーブルを買いました。 | Tôi mua bàn tròn.
+台所が汚いです。 | Bếp bẩn.
+この猫は可愛いですね。 | Con mèo này dễ thương nhỉ.
+その本はつまらなかったです。 | Quyển sách đó chán.
+このスープはまずいです。 | Món canh này dở.
+お茶がぬるいです。 | Trà nguội rồi.
+兄と同じ学校です。 | Tôi học cùng trường với anh.
+朝早いのは嫌です。 | Tôi không thích dậy sớm.
+立派な建物ですね。 | Tòa nhà đàng hoàng quá nhỉ.
+いろいろな国の人がいます。 | Có người từ nhiều nước.
+こんな本が欲しいです。 | Tôi muốn quyển sách như thế này.
+日本に何人で来ましたか。 | Các bạn đến Nhật mấy người?
+なぜ日本語を勉強しますか。 | Vì sao bạn học tiếng Nhật?
+部屋に誰かいますか。 | Có ai trong phòng không?
+どこかで食べましょう。 | Mình ăn ở đâu đó đi.
+ケーキを全部食べました。 | Tôi ăn hết cái bánh.
+明日はたぶん雨です。 | Ngày mai có lẽ mưa.
+後でもう一度来ます。 | Lát nữa tôi quay lại.
+すぐに行きます。 | Tôi đi ngay.
+だんだん寒くなります。 | Trời lạnh dần.
+公園に人が大勢います。 | Trong công viên có đông người.
+顔を洗って、それから、ご飯を食べます。 | Tôi rửa mặt, sau đó ăn cơm.
+この店は安いです。しかし、遠いです。 | Quán này rẻ. Tuy nhiên xa.
+じゃあ、また明日。 | Vậy nhé, mai gặp.
+はい、そうです。 | Vâng, đúng vậy.
+いってきます。六時に帰ります。 | Con đi đây. Sáu giờ con về.
+いってらっしゃい。気をつけて。 | Đi nhé. Cẩn thận nhé.
+市役所で住所を変えました。 | Tôi đổi địa chỉ ở tòa thị chính.
+会社の寮に住んでいます。 | Tôi sống ở ký túc xá công ty.
+ゴミ箱はどこですか。 | Thùng rác ở đâu?
+今日は二時間残業します。 | Hôm nay tôi làm thêm hai tiếng.

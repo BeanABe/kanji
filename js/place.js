@@ -97,7 +97,7 @@ export function placeScreens({ show, on, esc: _, icon, getDb, save, logToday, sp
         <ol class="route">${REGIONS.map((g, i) => { const l = inRegion(i), n = done(l); return `<li class="stop${n === l.length ? ' full' : ''}${i === now ? ' now' : ''}"><button data-i="${i}">${ring('V', i + 1, Math.round((100 * n) / l.length))}<span><b lang="ja">${g.w}</b> ${i ? esc(g.vi) : 'Hokkaido'}<small lang="ja">${l.map((p) => `<span class="nb">${p.s}</span>`).join(' ')}</small></span><span class="soft">${n}/${l.length}</span></button></li>`; }).join('')}</ol>
         <h2>Tên vùng hay gặp khác</h2><ul class="words plc">${OTHERS.map(rowOf).join('')}</ul>
         <h2>Bốn chữ chỉ đơn vị</h2><p class="soft">Gộp lại là <span lang="ja">都道府県</span>, tức 47 tỉnh.</p>
-        <ul class="words units">${UNITS.map((u) => `<li><span class="w" lang="ja">${u.w}</span><span>${esc(u.vi)}<small><span lang="ja">${kanaHi(u.w, u.r)}</span> <span class="rj">${romajiHi(u.w, u.r)}</span>, Hán Việt: ${u.hv}</small><small>${ja(u.note)}</small></span>${speakBtn(u.r)}</li>`).join('')}</ul></section>`, 'home');
+        <ul class="words units">${UNITS.map((u) => `<li><span class="w" lang="ja">${u.w}</span><span>${esc(u.vi)}<small><span lang="ja">${kanaHi(u.w, u.r)}</span> <span class="rj">${romajiHi(u.w, u.r)}</span>, Hán Việt: ${u.hv}</small><small>${ja(u.note)}</small></span>${speakBtn(`${u.w}|${u.r}`)}</li>`).join('')}</ul></section>`, 'home');
     document.querySelector('.jpcard').onclick = (e) => { const n = e.target.dataset.n; if (n) region(BYN[n].g); };
     document.querySelector('.route').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) region(+b.dataset.i); };
     bindRows(document.querySelector('.plc'), OTHERS, home);
@@ -105,13 +105,13 @@ export function placeScreens({ show, on, esc: _, icon, getDb, save, logToday, sp
     if (q.length) on('go', () => cards(words(q), home, 'p'));
     else if (fresh.length) on('more', () => cards(words(fresh.slice(0, 5)), home, 'p'));
   }
-  const rowOf = (p) => `<li><button class="entry" data-w="${esc(p.w)}"><span class="w" lang="ja">${p.w}</span><span>${esc(p.vi)}<small><span lang="ja">${kanaHi(p.w, p.r)}</span></small><small class="rj">${romajiHi(p.w, p.r)}</small><small>${esc(p.hv)}</small></span></button><span class="acts">${speakBtn(p.r)}${keepBtn([p.w, p.r, p.vi])}</span></li>`;
+  const rowOf = (p) => `<li><button class="entry" data-w="${esc(p.w)}"><span class="w" lang="ja">${p.w}</span><span>${esc(p.vi)}<small><span lang="ja">${kanaHi(p.w, p.r)}</span></small><small class="rj">${romajiHi(p.w, p.r)}</small><small>${esc(p.hv)}</small></span></button><span class="acts">${speakBtn(`${p.w}|${p.r}`)}${keepBtn([p.w, p.r, p.vi])}</span></li>`;
   const bindRows = (ul, list, back) => { ul.onclick = (e) => { const b = e.target.closest('[data-w]'); if (b) open(list.find((p) => p.w === b.dataset.w), back); }; };
 
   function region(i) {
     line('place');
     const g = REGIONS[i], l = inRegion(i), again = () => region(i);
-    show(`<div class="lesson wrap free">${nav(i, REGIONS.length)}<div class="headword"><div><h1 class="ja" lang="ja">${g.w}</h1><p class="yomi" lang="ja">${kanaHi(g.w, g.r)}</p><p><span class="rj">${romajiHi(g.w, g.r)}</span>, ${esc(g.hv)}</p></div>${speakBtn(g.r)}</div>
+    show(`<div class="lesson wrap free">${nav(i, REGIONS.length)}<div class="headword"><div><h1 class="ja" lang="ja">${g.w}</h1><p class="yomi" lang="ja">${kanaHi(g.w, g.r)}</p><p><span class="rj">${romajiHi(g.w, g.r)}</span>, ${esc(g.hv)}</p></div>${speakBtn(`${g.w}|${g.r}`)}</div>
       <p class="para">${ja(g.note)}</p>${regionMap(i)}${LEGEND}<ul class="words plc">${l.map(rowOf).join('')}</ul>
       <div class="foot row sticks">${l.length > 3 ? '<button id="quiz">Đố vui</button>' : ''}<button class="main" id="go">Học bằng thẻ</button></div></div>`);
     bindNav(i, REGIONS.length, region, home);
@@ -136,7 +136,7 @@ export function placeScreens({ show, on, esc: _, icon, getDb, save, logToday, sp
         const right = +b.dataset.o === p.n;
         if (right) good++;
         document.querySelectorAll('[data-o]').forEach((x) => { x.disabled = true; if (+x.dataset.o === p.n) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-        speak(p.r);
+        speak(`${p.w}|${p.r}`);
         verdict(right, `${right ? 'Đúng.' : 'Chưa đúng.'} ${p.w} đọc là ${p.r} (${p.name}).`);
         $('foot').innerHTML = `<button class="main" id="next">${n === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp'}</button>`;
         on('next', () => { n++; step(); });

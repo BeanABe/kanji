@@ -51,7 +51,7 @@ export function readingKey(s) {
 
 const TONES = /[\u0300\u0301\u0303\u0309\u0323]/g;
 // Đưa dấu thanh về cuối mỗi tiếng, để "hỏa" và "hoả" là một.
-const viet = (s) => s.toLowerCase().normalize('NFD').split(/[^\p{L}\p{M}]+/u).filter(Boolean)
+export const viet = (s) => s.toLowerCase().normalize('NFD').split(/[^\p{L}\p{M}]+/u).filter(Boolean)
   .map((w) => w.replace(TONES, '') + (w.match(TONES) || []).join('')).join(' ');
 export const plain = (s) => viet(s).replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 
