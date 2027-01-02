@@ -4,6 +4,7 @@ import { buildIndex, search, toRomaji, plain } from './search.js';
 import { placeNumbers, numberedWidth, numberScale, PAD } from './numbers.js';
 import { bookScreens } from './book.js';
 import * as store from './store.js';
+import { placeScreens, about } from './place.js';
 import { LOGO } from './logo.js';
 import { trackScreens } from './tracks.js';
 import { talkScreens } from './talk.js';
@@ -29,12 +30,12 @@ function clean(raw) {
   const today = dayNumber();
   const card = (c) => ({ ivl: num(c?.ivl, 0), ease: num(c?.ease, 2.3), reps: num(c?.reps, 0), lapses: num(c?.lapses, 0), due: num(c?.due, today) });
   for (const k of ORDER) if (raw.cards[k]) out.cards[k] = { r: card(raw.cards[k].r), w: card(raw.cards[k].w) };
-  for (const [d, l] of Object.entries(raw.log || {})) if (/^\d+$/.test(d)) out.log[d] = { n: num(l?.n, 0), r: num(l?.r, 0), v: num(l?.v, 0) };
+  for (const [d, l] of Object.entries(raw.log || {})) if (/^\d+$/.test(d)) out.log[d] = { n: num(l?.n, 0), r: num(l?.r, 0), v: num(l?.v, 0), p: num(l?.p, 0) };
   for (const [k, c] of Object.entries(raw.vocab || {})) if (/^w-[0-9a-f.-]+$/.test(k)) out.vocab[k] = card(c);
   for (const [k, g] of Object.entries(raw.gram || {})) if (/^[a-z-]+$/.test(k)) out.gram[k] = { best: Math.min(1, Math.max(0, num(g?.best, 0))), n: num(g?.n, 0) };
   for (const [k, g] of Object.entries(raw.talk || {})) if (/^[a-z-]+$/.test(k)) out.talk[k] = { best: Math.min(1, Math.max(0, num(g?.best, 0))), n: num(g?.n, 0) };
   for (const k of Object.keys(raw.fav || {}).slice(0, 500)) if (k.length <= 160) out.fav[k] = 1;
-  if (['kanji', 'vocab', 'grammar', 'talk'].includes(raw.track)) out.track = raw.track;
+  if (['kanji', 'vocab', 'grammar', 'talk', 'place'].includes(raw.track)) out.track = raw.track;
   if (raw.dir === 'vi') out.dir = 'vi';
   if ([3, 5, 8, 10].includes(raw.set?.perDay)) out.set.perDay = raw.set.perDay;
   if (raw.set?.rj === false) out.set.rj = false;
@@ -172,7 +173,7 @@ app.addEventListener('click', (e) => {
 /* ---------- Trang chính ---------- */
 const NAMES = ['chưa học', 'mới học', 'đang nhớ', 'nhớ chắc'];
 
-const TRACKS = [['kanji', 'Kanji'], ['vocab', 'Từ mới'], ['grammar', 'Ngữ pháp'], ['talk', 'Câu nói']];
+const TRACKS = [['kanji', 'Kanji'], ['vocab', 'Từ mới'], ['grammar', 'Ngữ pháp'], ['talk', 'Câu nói'], ['place', 'Tỉnh']];
 // Phần đầu trang chính: chọn đang học phần nào. Phần thân nối tiếp ngay sau.
 const head3 = (t) => { const n = streak(); line(t); return `<section class="cover"><div class="wrap"><div class="row top"><button class="icon buddy" id="start" aria-label="Về trang mở đầu"><img src="img/bear.webp" alt="" width="42" height="42"></button><h1>Hôm nay</h1>${n ? `<span class="streak">${icon('fire')}${n} ngày<span class="more">liền</span></span>` : ''}<button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
     <div class="seg tracks" role="group" aria-label="Phần học">${TRACKS.map(([id, n]) => `<button data-track="${id}" aria-pressed="${id === t}">${n}</button>`).join('')}</div>`; };
@@ -197,14 +198,14 @@ function bindSign(prev, next) {
   s.onclick = (e) => { if (!e.target.closest('.band')) app.querySelector('#resume, #go, #more')?.click(); };
 }
 function home() {
-  ({ kanji: kanjiHome, vocab: W.vocabHome, grammar: W.grammarHome, talk: C.talkHome })[db.track]();
+  ({ kanji: kanjiHome, vocab: W.vocabHome, grammar: W.grammarHome, talk: C.talkHome, place: M.placeHome })[db.track]();
   on('set', settings);
   on('start', start);
   app.querySelectorAll('[data-track]').forEach((b) => { b.onclick = () => { if (b.dataset.track === db.track) return; db.track = b.dataset.track; save(); Y.home = 0; root = false; home(); }; });
   scrollTo(0, Y.home || 0);
 }
 // Trang mở đầu: logo và năm lối vào thẳng từng phần.
-const DOORS = [['kanji', '字', 'Viết kanji'], ['vocab', '語', 'Từ mới'], ['grammar', '文', 'Ngữ pháp'], ['talk', '話', 'Câu nói']];
+const DOORS = [['kanji', '字', 'Viết kanji'], ['vocab', '語', 'Từ mới'], ['grammar', '文', 'Ngữ pháp'], ['talk', '話', 'Câu nói'], ['place', '県', 'Tỉnh và vùng']];
 const LETTERS = ['K', 'a', 'n', 'j', 'i', 'B', 'u', 'd', 'leaf', 'kan', 'ji', 'ba', 'do'];
 const LAYERS = ['base', 'arm', 'head', ...LETTERS.slice(0, 9), 'hand', ...LETTERS.slice(9)];
 // Ngón tay lướt tới chữ nào thì chữ đó rung, từng chữ một. Chạm vào gấu thì gấu vẫy và chào.
@@ -678,8 +679,9 @@ function settings() {
   });
 }
 
-const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line });
+const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about });
 const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
+const M = placeScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : ''), cards: W.cards, card: W.card, keepBtn: W.keepBtn, nav: W.nav, bindNav: W.bindNav, openWord: (w, back) => P.word(w, null, back, 'place') });
 home.find = () => { T.kind = 'talk'; T.q = ''; Y.table = 0; table(); document.getElementById('q').focus(); };
 const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 start();

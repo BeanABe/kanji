@@ -4,13 +4,15 @@ import { PITCH } from './pitchdata.js';
 import { romajiWord } from './text.js';
 import { toRomaji, toHiragana } from './search.js';
 
-const PACKS = 64, extra = new Map(), packs = new Map();
+const PACKS = 64, extra = new Map(), own = new Map(), packs = new Map();
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 
 /** Tách thành từng âm (phách): きょ là một âm; っ, ん, ー mỗi cái một âm. */
 export const morae = (r) => r.match(/[^\s][ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ]?/g) || [];
 /** Số âm trước chỗ hạ giọng (0: không hạ); undefined nếu chưa có nguồn. */
-export const accent = (w, r) => PITCH[`${w}|${r}`] ?? extra.get(`${w}|${toHiragana(r)}`);
+export const accent = (w, r) => PITCH[`${w}|${r}`] ?? own.get(`${w}|${toHiragana(r)}`) ?? extra.get(`${w}|${toHiragana(r)}`);
+/** Thêm số liệu của mục khác (tên tỉnh): [[từ, cách đọc, số âm trước chỗ hạ], ...] */
+export const learn = (list) => list.forEach(([w, r, a]) => own.set(`${w}|${toHiragana(r)}`, a));
 /** Khoảng âm đọc cao [từ, đến), tính theo âm. */
 export const high = (n, a) => (a === 1 ? [0, 1] : n < 2 ? [0, 0] : [1, a || n]);
 

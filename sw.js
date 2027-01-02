@@ -1,9 +1,9 @@
 // Chạy offline: mở từ bộ nhớ đệm trước, đồng thời tải bản mới cho lần mở sau.
 // Đổi VERSION khi thêm hoặc bớt file.
-const VERSION = 'v15';
+const VERSION = 'v16';
 const FONTS = [400, 600, 700].flatMap((w) => ['latin', 'vietnamese'].map((s) => `fonts/signika-${s}-${w}-normal.woff2`));
 const LOGO = ['base', 'arm', 'head', 'hand', 'K', 'a', 'n', 'j', 'i', 'B', 'u', 'd', 'leaf', 'kan', 'ji', 'ba', 'do'].map((k) => `img/logo/${k}.webp`);
-const FILES = ['./', 'css/app.css', 'js/app.js', 'js/data.js', 'js/grader.js', 'js/search.js', 'js/book.js', 'js/logo.js', 'js/tracks.js', 'js/talk.js', 'js/pics.js', 'img/bear.webp', 'js/phrases.js', 'js/text.js', 'js/pitch.js', 'js/pitchdata.js', 'js/vocab.js', 'js/grammar.js', 'js/conj.js', 'js/numbers.js', 'js/store.js', 'js/reading.js', 'js/kanji.js', 'js/srs.js',
+const FILES = ['./', 'css/app.css', 'js/app.js', 'js/data.js', 'js/grader.js', 'js/search.js', 'js/book.js', 'js/place.js', 'js/places.js', 'js/mapdata.js', 'js/logo.js', 'js/tracks.js', 'js/talk.js', 'js/pics.js', 'img/bear.webp', 'js/phrases.js', 'js/text.js', 'js/pitch.js', 'js/pitchdata.js', 'js/vocab.js', 'js/grammar.js', 'js/conj.js', 'js/numbers.js', 'js/store.js', 'js/reading.js', 'js/kanji.js', 'js/srs.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', ...LOGO, ...FONTS];
 
 self.addEventListener('install', (e) => {

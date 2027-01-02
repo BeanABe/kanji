@@ -5,7 +5,7 @@ import { readingKey } from './search.js';
 import { kanaHi, tell, load as loadPitch } from './pitch.js';
 import * as store from './store.js';
 
-export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line }) {
+export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about }) {
   const $ = (id) => document.getElementById(id);
   const day = (t) => new Intl.DateTimeFormat('vi', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(t);
   const thumb = (src, alt = '') => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="${esc(alt)}">` : '');
@@ -40,19 +40,21 @@ export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, rea
     c.p = points(c.d);
     return c;
   }
-  async function word(w, scan, back) {
-    line('vocab');
+  async function word(w, scan, back, track = 'vocab') {
+    line(track);
     const from = stamp();
     if (!w.table) await check([w]);
     if (stamp() !== from) return; // đã sang chỗ khác trong lúc tải
     const kept = store.saved(w), vi = kept?.vi || w.vi;
+    const more = about(w.w, w.r, sayBtn); // tên tỉnh, vùng: có bản đồ và tỉnh lỵ
+    if (more) { w.hv ||= more.hv; w.kanji = [...w.w].filter((k) => more.chars[k]).map((k) => ({ k, hv: more.chars[k][0], vi: more.chars[k][1] })); }
     const cards = [...new Set(w.w)].filter(isKanji).map((ch) => [ch, card(w, ch)]);
     const can = cards.map((x) => x[1]).filter(Boolean);
-    const warn = doubt(w), pic = thumb(scan?.thumb, 'Ảnh lưu cùng từ này');
+    const warn = more ? w.parts === null && 'Tên riêng: các chữ này không đọc theo âm on, kun thông thường, nên nhớ cả tên.' : doubt(w), pic = thumb(scan?.thumb, 'Ảnh lưu cùng từ này');
     show(`<div class="lesson wrap">${topBar('Chi tiết từ')}${pic ? `<div class="wordpic">${pic}</div>` : ''}
       <div class="headword"><div><p class="ja${w.w.length > 5 ? ' long' : ''}" lang="ja">${w.w === w.r ? kanaHi(w.w, w.r) : esc(w.w)}</p>${w.w === w.r ? '' : `<p class="yomi" lang="ja">${kanaHi(w.w, w.r)}</p>`}<p>${rj(w.r, w.w)}</p><p class="tone">${tell(w.w, w.r)}</p></div>${sayBtn([w.w, esc(w.r)])}</div>
       <div id="mean"><p class="mean">${esc(vi)}${kept ? ' <button class="link" id="edit">Sửa</button>' : ''}</p></div>
-      ${w.hv ? `<p class="soft">Hán Việt: ${esc(w.hv)}</p>` : ''}${warn ? `<p class="tip warn">${warn}</p>` : ''}
+      ${w.hv ? `<p class="soft">Hán Việt: ${esc(w.hv)}</p>` : ''}${more ? more.html : ''}${warn ? `<p class="tip warn">${warn}</p>` : ''}
       ${cards.length ? `<h2>Từng chữ</h2><ul class="list chars2">${cards.map(([ch, c]) => {
         const part = w.parts?.find((p) => p.ch.includes(ch));
         return c ? `<li><button class="entry" data-k="${esc(ch)}"><span class="face">${small(c)}</span><span class="what"><b>${esc(c.hv)}</b> <span>${esc(c.mean)}</span>
@@ -63,7 +65,7 @@ export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, rea
       ${kept ? `<p class="soft fine">Lưu ngày ${day(kept.at)}. <button class="link" id="del">Xóa khỏi Sổ từ</button></p>` : ''}
       <p class="say" id="say" aria-live="polite"></p>
       <div class="foot row sticks">${kept ? '' : '<button id="keep">Lưu từ</button>'}${can.length ? '<button class="main" id="write">Tập viết</button>' : ''}</div></div>`);
-    const again = () => word(w, scan, back);
+    const again = () => word(w, scan, back, track);
     on('back', back);
     if (can.length) on('write', () => drill(can, 'trace', again));
     document.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { const c = can.find((x) => x.k === b.dataset.k); detail(c, again, can); }; });
@@ -116,5 +118,5 @@ export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, rea
     const off = store.onChange(() => { if (again()) late(); else off(); });
   }
 
-  return { book, onWords: (f) => { const late = () => tones().then((more) => more && f()); late(); return store.onChange(() => { f(); late(); }); } };
+  return { book, word, onWords: (f) => { const late = () => tones().then((more) => more && f()); late(); return store.onChange(() => { f(); late(); }); } };
 }

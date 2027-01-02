@@ -1,5 +1,5 @@
 /* Ý tưởng: mỗi phần học là một tuyến tàu, mỗi bài là một ga.
-   Kanji: tuyến xanh. Từ mới: tuyến cam. Ngữ pháp: tuyến tím. Câu nói: tuyến xanh ngọc. Cả màn hình lấy màu của tuyến đang học.
+   Kanji: tuyến xanh. Từ mới: tuyến cam. Ngữ pháp: tuyến tím. Câu nói: tuyến xanh ngọc. Tỉnh và vùng: tuyến hồng. Cả màn hình lấy màu của tuyến đang học.
    Đỏ dành cho lỗi sai, hoa điểm mười và âm đọc cao trong từ (luôn kèm gạch trên), xanh lá chỉ dành cho câu đúng, vàng chỉ dành cho âm kun.
    Signika là kiểu chữ vẽ cho biển chỉ đường, đọc rõ ở cỡ nhỏ và có đủ dấu tiếng Việt. */
 @font-face{font-family:Signika;font-weight:400;font-display:swap;src:url(../fonts/signika-latin-400-normal.woff2) format("woff2")}
@@ -31,6 +31,7 @@ body{--go:#1557d0;--deep:#0c3c97;--pen:light-dark(#1557d0,#8fb6ff)}
 body[data-line=vocab]{--go:#c24e00;--deep:#8a3700;--pen:light-dark(#c24e00,#ffb07a)}
 body[data-line=grammar]{--go:#7d3cb5;--deep:#562583;--pen:light-dark(#7d3cb5,#d3abf7)}
 body[data-line=talk]{--go:#00737f;--deep:#004d55;--pen:light-dark(#00737f,#74d3dd)}
+body[data-line=place]{--go:#b3305e;--deep:#7d1c3f;--pen:light-dark(#b3305e,#ff9dbd)}
 body{--tint:color-mix(in srgb,var(--pen) 11%,var(--page));--mid:color-mix(in srgb,var(--pen) 34%,var(--page))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -93,7 +94,7 @@ svg{display:block}
 .cover .main{width:100%;min-height:56px;margin-top:18px;background:#fff;border-color:#fff;color:var(--go);font-size:19px;font-weight:700;box-shadow:0 4px 0 var(--deep)}
 .cta{margin-top:18px}.cover .cta .main{margin:0}
 .cta button{min-height:56px}
-.cta #mix{background:none;border-color:#fff;color:#fff;box-shadow:0 4px 0 var(--deep)}
+.cta #mix,.cover .cta #quiz{background:none;border-color:#fff;color:#fff;box-shadow:0 4px 0 var(--deep)}
 .sign{margin-top:14px;border-radius:10px;overflow:hidden;background:#fff;color:var(--black);box-shadow:0 4px 0 var(--deep)}
 .sign-top{display:flex;align-items:center;gap:12px;padding:12px 14px 0;line-height:1.25}
 .sign-top small{display:block;font-size:15px;color:#566274}
@@ -410,8 +411,8 @@ small .rj,small.rj{display:inline}
 .para b{font-weight:600}
 .opts small{display:block;font-size:14px;font-weight:400;line-height:1.25}
 .norj .opts small.rj,.norj small.rj{display:none}
-.tracks{grid-template-columns:repeat(4,auto)}
-.tracks button{padding:0 4px;font-size:16px}
+.tracks{grid-template-columns:repeat(5,auto)}
+.tracks button{padding:0 2px;font-size:clamp(13.5px,4vw,16px)}
 .kind{width:200px}
 
 /* Câu nói */
@@ -505,8 +506,11 @@ section.start{display:flex;flex-direction:column;justify-content:center;gap:clam
 [data-go=vocab],[data-track=vocab]{--a:#ffd75e;--b:#f6931d;--rim:#a64b06}
 [data-go=grammar],[data-track=grammar]{--a:#c9a1f7;--b:#7f4bcb;--rim:#4a2387}
 [data-go=talk],[data-track=talk]{--a:#a5dd62;--b:#23a667;--rim:#0e6240}
+[data-go=place],[data-track=place]{--a:#ffa9c4;--b:#e2558a;--rim:#8c1f4d}
 .start :focus-visible{outline:4px solid #26317f;outline-offset:4px}
 @media(min-height:800px){.puff{min-height:158px}.puff b{font-size:58px}.doors{gap:24px 16px}}
+/* Nút thứ năm nằm ngang cả hàng */
+.puff:nth-child(5){grid-column:1/-1;flex-direction:row;gap:12px;min-height:0;padding:10px 12px 14px}
 @media(max-height:740px){.doors{gap:16px 14px}.puff{min-height:124px;border-radius:28px;font-size:19px}.puff b{font-size:38px}}
 @media(max-height:600px){.puff{min-height:96px}.puff b{font-size:30px}}
 @media(min-width:800px) and (max-height:740px){.logo{max-width:440px;margin-inline:auto}}
@@ -535,3 +539,31 @@ section.start{display:flex;flex-direction:column;justify-content:center;gap:clam
 img.pic{display:block;width:100%;height:auto;margin:10px 0 18px;border-radius:16px;background:#fffdf8}
 .acts{display:flex;justify-content:flex-end}
 .keep[aria-pressed=true]{color:var(--pen)}.keep[aria-pressed=true] svg{fill:currentColor}
+
+/* ---------- Tỉnh và vùng ---------- */
+.jp{display:block;width:100%;height:auto}
+.jp path{stroke:#fff;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.jp [data-n]{cursor:pointer}
+.jp .g0{fill:#8cc4ee}.jp .g1{fill:#a9b6f2}.jp .g2{fill:#f59c9a}.jp .g3{fill:#f7ca72}.jp .g4{fill:#cba6ec}.jp .g5{fill:#86d2b6}.jp .g6{fill:#f8b07c}.jp .g7{fill:#a5d880}
+.jp .off{fill:#dfe5ec}.jp .hot{fill:#e0322b}
+.jp .cut{fill:none;stroke:#a7b2c1;stroke-width:1.5}
+.jp text{fill:#17212f;stroke:#fff;stroke-width:.16em;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;font-weight:700;font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;pointer-events:none}
+.jpcard,.jpbox{background:#eaf3fb;border-radius:18px;overflow:hidden}
+.jpcard{margin-top:12px;padding:8px;box-shadow:0 4px 0 var(--deep)}
+.jpcard .jp{max-height:62vh}
+.jpbox{position:relative;margin:14px 0;border:1px solid var(--line)}
+.jpbox>.jp{max-height:46vh}
+.jpbox.mini{width:min(100%,260px);margin:14px auto}
+.oki{position:absolute;right:8px;bottom:8px;width:31%;border:1.5px solid #a7b2c1;border-radius:10px;background:#eaf3fb;text-align:center;color:#17212f;font-weight:700;font-size:15px;line-height:1.2}
+.plc li{grid-template-columns:minmax(0,1fr) auto;padding:4px 0}
+.plc .entry{display:grid;grid-template-columns:minmax(4.1em,auto) minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:56px;padding:6px 0;text-align:left;font-weight:400}
+.plc .w{font-weight:600}.plc small{margin-top:1px!important}
+.units .w{min-width:1.6em;font-weight:700;font-size:26px}
+.home.wrap h2+.words,.home.wrap .soft+.words{margin-top:6px}.home.wrap .words+h2,.home.wrap .route+h2{margin-top:30px}
+.facts{margin:10px 0 0}.facts>div{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:0;display:flex;justify-content:space-between;align-items:center}.facts b{font-size:20px}.facts small{display:block;font-size:15px;color:var(--soft)}
+.plq .ques{padding:6px 0 12px}.plq .jpbox{width:100%;margin:10px auto}.plq .jpbox>.jp{max-height:38vh}
+.plq .row.top .bar{flex:1}
+.jp circle{fill:none;stroke:#e0322b;stroke-width:3.5;vector-effect:non-scaling-stroke}
+.jpcard+.cta{margin-top:16px}
+.nb{white-space:nowrap}

@@ -29,14 +29,14 @@ def run(p, w, h, scheme):
     # dữ liệu cũ (bản chưa có hai phần này) vẫn mở được
     old = {"v": 1, "cards": {"一": {"r": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}, "w": {"ivl": 3, "ease": 2.3, "reps": 2, "lapses": 0, "due": 99999}}}, "log": {}, "set": {"perDay": 5, "tol": "easy"}}
     pg.goto(URL); pg.evaluate("s => { localStorage['kanji-tap-viet'] = s; localStorage['kanji-so-tu'] = JSON.stringify({'w-539f.3052': {w: '北口', r: 'きたぐち', vi: 'cửa bắc', kanji: [], at: 5}}); }", json.dumps(old)); pg.reload()
-    # --- trang mở đầu: bốn nút vào đúng phần ---
-    fits(); one_screen(); shot("00-mo-dau"); assert pg.locator("[data-go]").count() == 4
+    # --- trang mở đầu: năm nút vào đúng phần ---
+    fits(); one_screen(); shot("00-mo-dau"); assert pg.locator("[data-go]").count() == 5
     # vuốt ngang qua tên app: từng chữ rung theo thứ tự, không rung cả khối; chạm vào gấu thì gấu vẫy
     pg.wait_for_timeout(1900); pg.evaluate("window.J = []; document.querySelectorAll('[data-l]').forEach((x) => x.addEventListener('animationstart', () => J.push(x.dataset.l)))"); b = pg.locator("#bud").bounding_box()
     for i in range(60): pg.mouse.move(b["x"] + 20 + i * (b["width"] - 30) / 59, b["y"] + b["height"] * .5); pg.wait_for_timeout(12)
     assert pg.evaluate("J") == list("KanjiBud"), pg.evaluate("J")
     pg.mouse.click(b["x"] + b["width"] * .31, b["y"] + b["height"] * .2); assert pg.locator(".logo.hi").count() == 1
-    for k in ("vocab", "grammar", "talk", "kanji"):
+    for k in ("vocab", "grammar", "talk", "place", "kanji"):
         pg.click(f"[data-go={k}]"); assert pg.locator(".tabs").is_visible()
         assert pg.get_attribute(f"[data-track={k}]", "aria-pressed") == "true"
         fits(); pg.click("#start"); assert "KanjiBud" in pg.inner_text("h1")
@@ -48,6 +48,23 @@ def run(p, w, h, scheme):
     pg.click(".word:has-text('người')"); pg.wait_for_selector("#write"); fits(); pg.reload(); pg.click("[data-go=vocab]"); pg.click('[data-i="2"]')
     for n in (1, 2): pg.locator(".keep").nth(n).click()
     pg.wait_for_timeout(150); pg.click("[data-tab=book]"); assert pg.locator(".word").count() == 1; pg.click("[data-tab=home]"); pg.click("#start")
+    # --- tỉnh và vùng ---
+    pg.click("[data-go=place]"); fits(); shot("30-tinh"); assert pg.locator(".jpcard [data-n]").count() == 47
+    pg.evaluate("document.querySelector('.jpcard [data-n=\"13\"]').dispatchEvent(new MouseEvent('click', {bubbles: true}))"); assert "関東地方" in pg.inner_text("h1"); fits(); shot("31-vung")
+    for i in range(5): pg.click("#fwd"); fits()
+    assert pg.locator(".plc li").count() == 8 and "沖縄県" in pg.inner_text(".plc"); pg.click('.plc [data-w="大分県"]'); pg.wait_for_selector(".facts"); fits(); shot("32-chitiet")
+    t = pg.inner_text("#app"); assert all(x in t for x in ("おおいたけん", "Đại Phân", "九州地方", "大分市", "Tên riêng")), t
+    pg.click("#keep"); pg.wait_for_selector("#del"); pg.click("#write"); pg.click("#back"); pg.wait_for_selector(".facts"); pg.click("#del"); pg.click("#yes"); pg.wait_for_selector(".plc")
+    pg.click("#quiz"); k = 0
+    while pg.locator(".opts").count():
+        fits(); pg.locator("[data-o]").nth(k % 4).click(); assert pg.locator("[data-o].right").count() == 1 and "đọc là" in pg.inner_text("#say"); k += 1; pg.click("#next")
+    assert k == 8 and "/8 câu" in pg.inner_text(".done"); pg.click("#out"); pg.click("#back")
+    pg.click("#go"); k = 0
+    while pg.locator("#open").count(): pg.click("#open"); pg.click("#yes"); k += 1
+    d = saved(); assert k == 5 and list(d["log"].values())[0]["p"] == 5 and not list(d["log"].values())[0].get("v"); pg.click("#out"); pg.wait_for_selector("text=Hôm nay xong rồi")
+    pg.reload(); d = saved(); assert d["track"] == "place" and list(d["log"].values())[0]["p"] == 5; pg.click("[data-go=place]"); pg.wait_for_selector("text=Hôm nay xong rồi") # mở lại vẫn nhớ
+    pg.click("[data-tab=table]"); pg.click("[data-kind=word]"); pg.fill("#q", "aomori"); assert "青森県" in pg.inner_text("#list"); fits(); pg.fill("#q", ""); pg.click("[data-kind=kanji]"); pg.click("[data-tab=home]"); pg.click("#start")
+    pg.evaluate("() => { const d = JSON.parse(localStorage['kanji-tap-viet']); d.vocab = {}; d.log = {}; localStorage['kanji-tap-viet'] = JSON.stringify(d); }"); pg.reload()
     pg.click("[data-go=kanji]")
     pg.wait_for_selector("text=1/103"); fits(); shot("0-kanji")
     # --- từ mới ---

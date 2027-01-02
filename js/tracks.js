@@ -7,6 +7,7 @@ import { dayNumber, newCard, review } from './srs.js';
 import { readingKey, plain } from './search.js';
 import { kanaHi, romajiHi, accent, tell, LEGEND } from './pitch.js';
 import * as store from './store.js';
+import { WORDS as PLACES } from './place.js';
 
 const LESSONS = GRAMMAR.flatMap(([, l]) => l);
 const ALL = VOCAB.flatMap(([, ws]) => ws);
@@ -113,7 +114,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   }
 
   // Lật thẻ. Từ quên quay lại cuối lượt; từ nhớ rồi mà chưa đến hạn thì không đổi lịch.
-  function cards(list, back) {
+  function cards(list, back, kind = 'v') { // kind: ô đếm số từ mới trong ngày (v: từ vựng, p: tên tỉnh)
     const st = { q: [...list], total: list.length, done: 0, good: 0, tries: 0 };
     const step = () => {
       const w = st.q[0], db = getDb();
@@ -139,7 +140,7 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
       on('open', open); on('flash', open);
       const answer = (q) => {
         const day = dayNumber(), old = card(w);
-        if (!old) { const l = logToday(); l.v = (l.v || 0) + 1; }
+        if (!old) { const l = logToday(); l[kind] = (l[kind] || 0) + 1; }
         if (!old || q === 0 || old.due <= day) db.vocab[id(w)] = review(old || newCard(day), q, day);
         logToday().r++;
         save();
@@ -263,8 +264,8 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   /** Dòng kết quả cho mục Tra cứu, phần Từ. */
   function findWords(q) {
     const seen = new Set(), out = [];
-    for (const w of [...mine(), ...ALL]) if (!seen.has(id(w)) && wordMatch(w, q)) { seen.add(id(w)); out.push(w); }
+    for (const w of [...mine(), ...ALL, ...PLACES]) if (!seen.has(id(w)) && wordMatch(w, q)) { seen.add(id(w)); out.push(w); }
     return out;
   }
-  return { vocabHome, grammarHome, findWords, wordRow };
+  return { vocabHome, grammarHome, findWords, wordRow, cards, card, keepBtn, nav, bindNav };
 }

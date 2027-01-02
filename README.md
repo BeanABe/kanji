@@ -11,8 +11,9 @@ Bản 0.9 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công b�
 - **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
 - **Từ mới:** 344 từ N5 theo 15 chủ đề, học bằng thẻ hai chiều Nhật → Việt và Việt → Nhật, có lịch ôn. Từ bạn lưu vào Sổ từ được học trước.
 - **Ngữ pháp N5:** 28 bài ngắn: chia thể danh từ, tính từ い, tính từ な, động từ; trợ từ; mẫu câu. Mỗi bài có ví dụ và phần luyện tập, câu chia thể được sinh tự động.
-- **Trang mở đầu:** logo KanjiBud với chú gấu; vuốt tay qua thì từng chữ rung, chạm vào gấu thì gấu vẫy tay và chào. Bốn nút vào thẳng từng phần.
+- **Trang mở đầu:** logo KanjiBud với chú gấu; vuốt tay qua thì từng chữ rung, chạm vào gấu thì gấu vẫy tay và chào. Năm nút vào thẳng từng phần.
 - **Câu nói hằng ngày:** 32 tình huống (siêu thị, công ty và lab, Kodomoen và tiểu học, nhà hàng, tàu xe, bệnh viện, ủy ban, lễ tết...). Mỗi tình huống có câu sẽ nghe kèm cách đáp, câu muốn nói theo ba cách (ngắn gọn, lịch sự, thân mật), phần luyện tập và lật thẻ.
+- **Tỉnh và vùng:** tên chữ Hán của 47 tỉnh, 8 vùng và vài tên vùng hay gặp (関西, 東海...), có bản đồ chạm được, cách đọc kèm giọng, Hán Việt, tỉnh lỵ, tập viết từng chữ, thẻ nhớ và đố vui.
 - **Romaji và từ khóa:** câu và từ đều có kana, romaji (tắt được ở Cài đặt); từ khóa được tô đậm.
 - **Bảng chữ:** xem tất cả chữ cùng âm on, âm kun và romaji; tick chọn nhiều chữ rồi tập viết lần lượt.
 - **Tìm chữ** bằng romaji (`gaku`, `juu`/`jū`/`ju`), hiragana, katakana, kanji, Hán Việt hoặc nghĩa, có dấu hay không dấu đều được.
@@ -27,6 +28,7 @@ Mỗi phần học là một tuyến tàu, mỗi bài là một ga có số (K 0
 |---|---|
 | Xanh `#1557d0` | Tuyến Kanji, mọi màn hình viết |
 | Cam `#c24e00` | Tuyến Từ mới, Sổ từ |
+| Hồng `#b3305e` | Tuyến Tỉnh và vùng |
 | Tím `#7d3cb5` | Tuyến Ngữ pháp |
 | Xanh ngọc `#00737f` | Tuyến Câu nói |
 | Xanh lá, đỏ | Báo đúng, sai (và hoa điểm mười) |
@@ -70,6 +72,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/pics.js`, `img/s/` | Tranh minh họa cho cả 32 tình huống; vẽ bằng mã trong `tools/art/`, tạo lại bằng `npm run art`. Tay người dựng theo xương: bắp tay, cẳng tay, bàn tay theo tỷ lệ 5 : 4 : 3 ([Clip Studio](https://www.clipstudio.net/oekaki/archives/164836)), `tests/art.test.js` báo lỗi nếu tay bị kéo dài |
 | `img/logo/`, `js/logo.js`, `img/bear.webp`, `icons/` | Logo tách thành từng chữ và biểu tượng chú gấu, tạo bằng `tools/build_logo.py` từ hình của chủ app |
 | `js/talk.js` | Màn hình Câu nói |
+| `js/place.js`, `js/places.js`, `js/mapdata.js` | Mục Tỉnh và vùng: màn hình, tên, bản đồ. Sửa tên ở `tools/places.txt` rồi chạy `python3 tools/build_places.py` |
 | `js/phrases.js` | Câu nói, tạo từ `tools/phrases.txt` bằng `node tools/build_phrases.cjs` (cần kuromoji) |
 | `js/text.js` | Romaji cho cả câu, tô đậm từ khóa |
 | `js/conj.js` | Chia thể và sinh câu hỏi chia thể |
@@ -94,6 +97,7 @@ Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong hàm
 
 ## Nguồn
 
+- Tên tỉnh và vùng: danh sách của [Bộ Nội vụ Nhật](https://www.soumu.go.jp/main_content/000323620.pdf); giọng đọc theo [từ điển trọng âm địa danh U-biq](https://accent.u-biq.org/nihon.html), đối chiếu UniDic và Wadoku; bản đồ từ [Natural Earth](https://www.naturalearthdata.com/) (phạm vi công cộng), đã lược đảo nhỏ. Cách chia vùng không có định nghĩa trong luật. Danh sách đủ ở đầu `tools/build_places.py`.
 - Nét viết: [KanjiVG](https://kanjivg.tagaini.net), © Ulrich Apel, giấy phép [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `js/data.js`, `tools/kanjivg/` và các icon dùng dữ liệu này nên theo cùng giấy phép.
 - Cách đọc: KANJIDIC2 của [EDRDG](https://www.edrdg.org/), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), lấy qua [kanji-data](https://github.com/davidluzgouveia/kanji-data). `data/k/` gộp dữ liệu này với nét của KanjiVG.
 - Giọng cao thấp (trọng âm Tokyo): chỉ tô khi có ít nhất hai nguồn khớp nhau, hoặc có trong OJAD mà không nguồn nào trái. Từ chưa đủ nguồn thì để trống. Nguồn của từng từ trong app ghi ở `tools/pitch_sources.tsv`.
