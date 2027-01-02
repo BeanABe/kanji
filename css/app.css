@@ -534,36 +534,46 @@ section.start{display:flex;flex-direction:column;min-height:100vh;min-height:100
 .cover .tracks [aria-pressed=true]{border-color:var(--rim);background:linear-gradient(var(--a),var(--b));color:#fff;text-shadow:0 1.5px 0 var(--rim),1px 0 0 var(--rim),-1px 0 0 var(--rim),0 -1px 0 var(--rim);box-shadow:0 4px 0 var(--rim),0 0 0 2px #fff,0 4px 0 2px #fff,inset 0 3px 3px #ffffff80}
 @media(prefers-reduced-motion:reduce){.start *,.start *::after{animation:none!important}}
 
-/* ---------- Màn hình chờ: mèo đi bộ về bên trái, như đọc tranh cuộn Nhật; cảnh trôi qua sau lưng ---------- */
-.boot{position:fixed;inset:0;z-index:50;overflow:hidden;--floor:38vh;background:linear-gradient(#fff8e8 0,#ffeecb 38%,#ffd9a3 70%);color:#4a2410;cursor:pointer;transition:opacity .35s}
+/* ---------- Màn hình chào: tên app, mèo thong thả đi ngang về bên trái như đọc tranh cuộn Nhật, nút Bắt đầu ----------
+   Mỗi giây mèo bước 39px; màn hình thấy mèo đi 26px, đường trôi ngược 13px, nên bàn chân không trượt. */
+.boot{position:fixed;inset:0;z-index:50;overflow:hidden;--floor:38vh;background:linear-gradient(#fff8e8 0,#ffeecb 38%,#ffd9a3 70%);color:#4a2410;transition:opacity .6s}
 .boot.bye{opacity:0;pointer-events:none}
 .boot>div{position:absolute;right:0;background-repeat:repeat-x;animation:roll linear infinite}
-.boot .b-far{--t:1000px;left:-1000px;height:220px;bottom:calc(var(--floor) + 52px);background-image:url(../img/road/far.svg);animation-duration:120s;background-position-x:600px}
-.boot .b-hills{--t:1000px;left:-1000px;height:160px;bottom:calc(var(--floor) - 4px);background-image:url(../img/road/hills.svg);animation-duration:41s}
-.boot .b-near{--t:1400px;left:-1400px;height:250px;bottom:calc(var(--floor) - 12px);background-image:url(../img/road/near.svg);animation-duration:29s;background-position-x:200px}
-.boot .b-road{--t:600px;left:-600px;height:calc(var(--floor) - 10px);bottom:0;background:#7fbb82 url(../img/road/road.svg) top left repeat-x;animation-duration:11.5s}
+.boot .b-far{--t:1000px;left:-1000px;height:220px;bottom:calc(var(--floor) + 52px);background-image:url(../img/road/far.svg);animation-duration:400s;background-position-x:600px}
+.boot .b-hills{--t:1000px;left:-1000px;height:160px;bottom:calc(var(--floor) - 4px);background-image:url(../img/road/hills.svg);animation-duration:165s}
+.boot .b-near{--t:1400px;left:-1400px;height:250px;bottom:calc(var(--floor) - 12px);background-image:url(../img/road/near.svg);animation-duration:115s;background-position-x:200px}
+.boot .b-road{--t:600px;left:-600px;height:calc(var(--floor) - 10px);bottom:0;background:#7fbb82 url(../img/road/road.svg) top left repeat-x;animation-duration:46s}
 @keyframes roll{from{transform:none}to{transform:translateX(var(--t))}}
-.boot .walker{position:absolute;left:50%;bottom:calc(var(--floor) - 62px);width:124px;margin-left:-62px;animation:arrive .8s cubic-bezier(.2,.7,.3,1) backwards}
-@keyframes arrive{from{transform:translateX(70vw)}}
+.boot .walker{position:absolute;left:0;bottom:calc(var(--floor) - 62px);width:124px;animation:cross var(--cross,20s) linear -5s infinite}
+@keyframes cross{from{transform:translateX(100vw)}to{transform:translateX(-132px)}}
+.boot .logo{position:absolute;left:0;right:0;top:calc(6px + env(safe-area-inset-top))}
+.boot .logo img{animation:pop .5s var(--p,0ms) cubic-bezier(.3,1.5,.5,1) backwards}
+.boot .logo .jig{animation:jig .72s var(--d,0ms) linear}
+@keyframes pop{from{opacity:0;transform:translateY(-14px) scale(.7)}}
+.boot .go{position:absolute;left:50%;bottom:calc(max(7vh,34px) + env(safe-area-inset-bottom));width:min(260px,70vw);min-height:72px;margin-left:calc(min(260px,70vw) / -2);--a:#ffd75e;--b:#f6931d;--rim:#a64b06;padding-top:13px;font-size:26px;animation:pop .5s .5s cubic-bezier(.3,1.5,.5,1) backwards}
+/* Nút nhạc ở góc trên bên phải, có ở màn hình chào và trang mở đầu */
+.tune{position:absolute;z-index:2;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;height:44px;padding:0;border:2px solid #4a241026;border-radius:50%;background:#fffaf0e0;color:#8a5a3c;box-shadow:none}
+.tune .off{display:none}.tune[aria-pressed=false] .off{display:inline}
+section.start{position:relative}
 .boot p{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:19px;font-weight:700;color:#173f28}
 .walker{overflow:visible}
 .walker *{transform-box:view-box}
-.w-bob{animation:bob .48s infinite}
+.w-bob{animation:bob .65s infinite}
 @keyframes bob{0%,100%{transform:translateY(7px);animation-timing-function:ease-out}50%{transform:translateY(0);animation-timing-function:ease-in}}
-.w-leg{transform-origin:155px 498px;animation:leg .96s infinite linear}
-.w-far .w-leg{animation-delay:-.48s}
+.w-leg{transform-origin:155px 498px;animation:leg 1.3s infinite linear}
+.w-far .w-leg{animation-delay:-.65s}
 @keyframes leg{0%{transform:rotate(17deg)}40%{transform:rotate(-10.2deg)}50%{transform:translateY(-13px) rotate(-17deg);animation-timing-function:ease-in-out}72%{transform:translateY(-17px) rotate(4deg);animation-timing-function:ease-in-out}100%{transform:rotate(17deg)}}
-.w-foot{transform-origin:155px 606px;animation:foot .96s infinite linear}
-.w-far .w-foot{animation-delay:-.48s}
+.w-foot{transform-origin:155px 606px;animation:foot 1.3s infinite linear}
+.w-far .w-foot{animation-delay:-.65s}
 @keyframes foot{0%{transform:rotate(-5deg)}8%{transform:rotate(-11.5deg)}40%{transform:rotate(10deg)}50%{transform:rotate(-2deg)}62%{transform:rotate(-20deg)}82%{transform:rotate(-8deg)}100%{transform:rotate(-5deg)}}
-.w-tail{transform-origin:256px 522px;animation:tail 1.92s infinite ease-in-out alternate}
+.w-tail{transform-origin:256px 522px;animation:tail 2.6s infinite ease-in-out alternate}
 @keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
-.w-bag{transform-origin:285px 300px;animation:bag .48s infinite ease-in-out alternate}
+.w-bag{transform-origin:285px 300px;animation:bag .65s infinite ease-in-out alternate}
 @keyframes bag{from{transform:rotate(-1.2deg)}to{transform:rotate(1.4deg)}}
 .empty .walker{display:block;width:96px;margin:0 auto 10px}
 /* Học xong: mèo vẫy chúc mừng cạnh hoa điểm mười */
 .cheer{position:relative;display:block;width:190px;margin:0 auto 6px}.cheer img{display:block;width:100%;height:auto;animation:hop .56s ease-out 2}.cheer .flower{position:absolute;right:-22px;bottom:-4px;width:78px;height:78px;margin:0}
-@media(prefers-reduced-motion:reduce){.boot *,.cheer img,.empty .walker *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.boot .walker{left:50%;margin-left:-62px}.boot *,.cheer img,.empty .walker *{animation:none!important}}
 
 /* Âm đọc cao: chữ đỏ, gạch trên; gạch đứng là chỗ hạ giọng */
 .up{font-style:normal;color:var(--red)}

@@ -6,6 +6,7 @@ import { bookScreens } from './book.js';
 import * as store from './store.js';
 import { placeScreens, about } from './place.js';
 import { LOGO } from './logo.js';
+import { player } from './music.js';
 import { trackScreens } from './tracks.js';
 import { talkScreens } from './talk.js';
 import { boldJa, romajiWord } from './text.js';
@@ -20,7 +21,7 @@ const app = document.getElementById('app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 
 /* ---------- Lưu tiến độ ---------- */
-const fresh = () => ({ v: 1, cards: {}, vocab: {}, gram: {}, talk: {}, fav: {}, log: {}, track: 'kanji', dir: 'jp', set: { perDay: 5, tol: 'normal', rj: true } });
+const fresh = () => ({ v: 1, cards: {}, vocab: {}, gram: {}, talk: {}, fav: {}, log: {}, track: 'kanji', dir: 'jp', set: { perDay: 5, tol: 'normal', rj: true, music: true } });
 
 // Đọc dữ liệu đã lưu hoặc dán vào; bỏ qua mọi thứ không đúng dạng.
 function clean(raw) {
@@ -39,6 +40,7 @@ function clean(raw) {
   if (raw.dir === 'vi') out.dir = 'vi';
   if ([3, 5, 8, 10].includes(raw.set?.perDay)) out.set.perDay = raw.set.perDay;
   if (raw.set?.rj === false) out.set.rj = false;
+  if (raw.set?.music === false) out.set.music = false;
   if (Object.hasOwn(LEVELS, raw.set?.tol ?? '')) out.set.tol = raw.set.tol;
   return out;
 }
@@ -59,6 +61,7 @@ const I = {
   close: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6',
   star: 'M12 3.5l2.6 5.4 5.9.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z', big: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   ok: 'M5 12.5l4.5 4.5L19 7.5', fire: 'M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 2.500-7 1.500 1 2 2 2 3.500C12 8 12.500 5 12 2z',
+  note: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM19 16a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z',
   sound: 'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11',
 };
 const icon = (n) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
@@ -137,6 +140,7 @@ function show(html, tab) {
   app.innerHTML = `${html}<nav class="tabs" aria-label="Các mục">${TABS.map(([id, t, i]) => `<button data-tab="${id}"${id === cur ? ' aria-current="page"' : ''}>${icon(i)}<span>${t}</span></button>`).join('')}</nav>`;
   document.body.classList.toggle('sub', !root);
   document.body.classList.toggle('starting', tab === 'start');
+  if (tab === 'start') tune.play(); else tune.stop(); // vào học thì tắt nhạc để nghe rõ giọng đọc
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(app.querySelector('.cover, section.start') || document.body).backgroundColor;
   scrollTo(0, 0);
 }
@@ -209,7 +213,7 @@ const DOORS = [['kanji', '字', 'Viết kanji'], ['vocab', '語', 'Từ mới'],
 const LETTERS = ['K', 'a', 'n', 'j', 'i', 'B', 'u', 'd', 'leaf', 'kan', 'ji', 'ba', 'do'];
 const LAYERS = ['base', ...LETTERS];
 // Ngón tay lướt tới chữ nào thì chữ đó rung, từng chữ một.
-function wobble(logo) {
+function wobble(logo, wait = 0) {
   const el = Object.fromEntries([...logo.querySelectorAll('[data-l]')].map((x) => [x.dataset.l, x]));
   const shake = (k, wait = 0) => { const x = el[k]; x.getAnimations().forEach((a) => a.cancel()); x.style.setProperty('--d', wait + 'ms'); x.classList.remove('jig'); void x.offsetWidth; x.classList.add('jig'); };
   const hit = (e) => { // ô chứa ngón tay; chữ nằm sát nhau thì lấy chữ có tâm gần hơn
@@ -225,21 +229,41 @@ function wobble(logo) {
   logo.onpointerleave = logo.onpointercancel = () => { last = null; };
   const ripple = (from) => LETTERS.forEach((k, i) => shake(k, from + i * 55)); // gợn một lượt từ trái sang phải
   logo.onclick = (e) => { if (!e.detail) ripple(0); }; // bấm bằng bàn phím
-  booted.then(() => { if (logo.isConnected) ripple(150); });
+  if (wait) setTimeout(() => ripple(0), wait); // màn hình chào: đợi các chữ hiện ra hết
+  else booted.then(() => { if (logo.isConnected) ripple(150); });
 }
-// Màn hình chờ: mèo đi bộ. Giữ lại đủ lâu để nhìn thấy mèo bước vài bước, chạm vào thì qua luôn.
+const logoHTML = (id) => `<button class="logo" id="${id}" aria-label="KanjiBud, 漢字バド">${LAYERS.map((k, i) => { const [l, t, w, h] = LOGO[k]; return `<img${LETTERS.includes(k) ? ` data-l="${k}"` : ''} src="img/logo/${k}.webp" alt="" draggable="false" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;--p:${i * 45}ms">`; }).join('')}</button>`;
+
+/* ---------- Nhạc nền ---------- */
+const tune = player(() => db.set.music);
+const tuneBtn = () => `<button class="tune" aria-label="Nhạc nền" aria-pressed="${db.set.music}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I.note}"/><path class="off" d="M4 4l16 16"/></svg></button>`;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.tune');
+  if (!b) { // trình duyệt chỉ cho phát tiếng từ lần chạm đầu tiên
+    if (!tune.touched) { tune.touched = true; if (document.body.classList.contains('starting')) tune.play(); }
+    return;
+  }
+  tune.touched = true;
+  db.set.music = !tune.playing; save();
+  if (db.set.music) tune.play(); else tune.stop(0.3);
+  document.querySelectorAll('.tune').forEach((x) => x.setAttribute('aria-pressed', db.set.music));
+}, true);
+
+// Màn hình chào: mèo đi bộ đến khi người học bấm Bắt đầu.
 const BOOT = document.getElementById('boot'), WALKER = BOOT?.querySelector('svg').outerHTML || '';
 const booted = new Promise((done) => {
   if (!BOOT) return done();
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const bye = () => { if (BOOT.classList.contains('bye')) return; BOOT.classList.add('bye'); setTimeout(() => BOOT.remove(), 400); done(); };
-  BOOT.onclick = bye;
-  setTimeout(bye, still ? 0 : Math.max(0, 2200 - performance.now()));
+  BOOT.style.setProperty('--cross', (innerWidth + 132) / 26 + 's');
+  BOOT.querySelector('p').remove();
+  BOOT.insertAdjacentHTML('beforeend', `${logoHTML('hello')}${tuneBtn()}<button class="puff go" id="enter">Bắt đầu</button>`);
+  wobble(document.getElementById('hello'), 1100);
+  app.inert = true;
+  document.getElementById('enter').onclick = () => { app.inert = false; BOOT.classList.add('bye'); setTimeout(() => BOOT.remove(), 650); done(); };
 });
 function start() {
   line('kanji');
   show(`<section class="start"><h1 class="sr">KanjiBud</h1>
-    <button class="logo" id="bud" aria-label="KanjiBud, 漢字バド">${LAYERS.map((k) => { const [l, t, w, h] = LOGO[k]; return `<img${LETTERS.includes(k) ? ` data-l="${k}"` : ''} src="img/logo/${k}.webp" alt="" draggable="false" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">`; }).join('')}</button>
+    ${tuneBtn()}${logoHTML('bud')}
     <div class="stage"><button class="cat" id="cat" aria-label="Chào mèo lữ hành"><img src="img/cat/hi.webp" alt="" draggable="false"><img class="wave" src="img/cat/wave.webp" alt="" draggable="false"></button></div>
     <div class="doors">${DOORS.map(([k, g, n]) => `<button class="puff" data-go="${k}"><b lang="ja" aria-hidden="true">${g}</b><span>${n}</span></button>`).join('')}</div></section>`, 'start');
   app.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => {
