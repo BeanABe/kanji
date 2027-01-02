@@ -688,7 +688,7 @@ function settings() {
     <div class="field"><div class="lab">Học lại từ đầu</div><div class="row" id="wipe-row"><button id="wipe">Xóa tiến độ</button></div></div>
     <h2>Nguồn và giấy phép</h2>
     <p class="credit">Nét viết: KanjiVG, © Ulrich Apel, CC BY-SA 3.0. Cách đọc: KANJIDIC2, EDRDG, CC BY-SA 4.0.</p>
-    <p class="credit">Giọng đọc: ${V.counts().human} từ do người Nhật nói giọng Tokyo thu, của Tofugu và WaniKani, CC BY-SA 4.0. Phần còn lại là giọng tổng hợp Supertonic 3 (Supertone Inc.), được nắn cao độ theo trọng âm trong từ điển bằng OpenJTalk.</p>
+    <p class="credit">Giọng đọc: ${V.counts().tofugu + V.counts().alive} từ do người Nhật nói giọng Tokyo thu, gồm ${V.counts().alive} từ của <a href="https://kanjialive.com" target="_blank" rel="noopener">Kanji alive</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) và ${V.counts().tofugu} từ của Tofugu và WaniKani (CC BY-SA 4.0); đã cắt khoảng lặng và cân độ to. Phần còn lại là giọng tổng hợp Supertonic 3 (Supertone Inc.), được nắn cao độ theo trọng âm trong từ điển bằng OpenJTalk.</p>
     <p class="credit">Giọng cao thấp (chữ đỏ) là giọng Tokyo. Chỉ tô từ có ít nhất hai nguồn khớp nhau, hoặc có trong OJAD; từ chưa đủ nguồn thì để trống. Nguồn: Kanjium của Uros O. (CC BY-SA 4.0), UniDic, Wadoku, và OJAD của Đại học Tokyo.</p>
     <p class="credit">Danh sách từ N5 đối chiếu với Open Anki JLPT Decks (MIT). JLPT không công bố danh sách chính thức. Tranh và nhạc do app tự làm.</p></div>`);
   const say = sayer(), set = (id, f) => { document.getElementById(id).onchange = (e) => { f(e.target); save(); }; };

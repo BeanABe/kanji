@@ -25,7 +25,9 @@ function find(t) {
 export const has = (t) => !!find(t);
 /** Người Nhật đọc (true) hay giọng tổng hợp (false). */
 export const human = (t) => !!find(t)?.[3];
-export const counts = () => ({ human: index ? Object.values(index.c).filter((e) => e[3]).length : 0, all: index ? Object.keys(index.c).length : 0 });
+const from = (name) => index ? Object.values(index.c).filter((e) => index.p[e[0]].startsWith(name)).length : 0;
+/** Số đoạn theo nguồn: human*.mp3 của Tofugu, alive*.mp3 của Kanji alive. */
+export const counts = () => ({ tofugu: from('human'), alive: from('alive'), all: index ? Object.keys(index.c).length : 0 });
 export const canSpeak = (t) => has(t) || !!device;
 
 function pack(i) {

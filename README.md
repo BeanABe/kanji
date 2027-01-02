@@ -17,7 +17,7 @@ Mỗi ngày mở app, trang **Hôm nay** chỉ có một nút lớn: học tiế
 - **Tập nói:** nghe câu mẫu, nói theo, ghi âm rồi so đường lên xuống giọng với mẫu. Đoạn ghi chỉ nằm trong máy.
 - **Luyện thi:** hai đề thử 67 câu theo cấu trúc trên [jlpt.jp](https://www.jlpt.jp/guideline/pdf/n5.pdf), 38 câu luyện nghe, 10 bài đọc. Điểm là ước tính: đề thật quy đổi điểm theo độ khó.
 - **Tra cứu và Sổ từ:** tìm bằng romaji, kana, kanji, Hán Việt, nghĩa có dấu hay không dấu; lưu từ, xem nét của hơn 6.600 kanji.
-- **Giọng đọc đi kèm app:** hơn 3.000 đoạn, không dùng giọng máy của điện thoại. 392 từ do người Nhật đọc, còn lại là giọng tổng hợp đã nắn cao độ.
+- **Giọng đọc đi kèm app:** hơn 3.000 đoạn, không dùng giọng máy của điện thoại. 624 từ do người Nhật đọc, còn lại là giọng tổng hợp đã nắn cao độ.
 - **Tiến độ** lưu trong máy, trong Claude thì lưu thêm vào tài khoản và gộp giữa các máy. Có tệp sao lưu. Chạy được khi mất mạng; giọng đọc nghe tới đâu lưu tới đó.
 
 ## Giao diện
@@ -102,7 +102,7 @@ Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong `js/
   - [UniDic](https://clrd.ninjal.ac.jp/unidic/) qua gói [unidic-lite](https://pypi.org/project/unidic-lite/): đối chiếu.
   - [Wadoku](https://www.wadoku.de/) qua [anki_add_pitch](https://github.com/IllDepence/anki_add_pitch): đối chiếu.
   - [OJAD](https://www.gavo.t.u-tokyo.ac.jp/ojad/), Đại học Tokyo: tra từng từ ngày 2027-01-02.
-- Giọng đọc: 392 từ từ [bộ ghi âm của Tofugu và WaniKani](https://github.com/tofugu/japanese-vocabulary-pronunciation-audio), giấy phép CC BY-SA 4.0 (các tệp `data/v/human*.mp3` theo cùng giấy phép). Phần còn lại: Supertonic 3 của Supertone Inc. (mô hình giấy phép OpenRAIL-M), nắn cao độ theo OpenJTalk. Máy nghe lại từng đoạn bằng Whisper, chưa có người Nhật nghe kiểm.
+- Giọng đọc: 624 từ do người Nhật đọc. 242 từ của [Kanji alive](https://github.com/kanjialive/kanji-data-media), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (các tệp `data/v/alive*.mp3`, đã cắt khoảng lặng, cân độ to và nối thành gói). 382 từ từ [bộ ghi âm của Tofugu và WaniKani](https://github.com/tofugu/japanese-vocabulary-pronunciation-audio), giấy phép CC BY-SA 4.0 (các tệp `data/v/human*.mp3` theo cùng giấy phép). Phần còn lại: Supertonic 3 của Supertone Inc. (mô hình giấy phép OpenRAIL-M), nắn cao độ theo OpenJTalk. Máy nghe lại từng đoạn bằng Whisper, chưa có người Nhật nghe kiểm.
 - Danh sách từ N5: đối chiếu với [Open Anki JLPT Decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT).
 - Chuyện 47 tỉnh: món ăn theo 農山漁村の郷土料理百選 (Bộ Nông nghiệp Nhật), nghề thủ công theo danh mục 伝統的工芸品 (Bộ Kinh tế Nhật), di sản thế giới theo Bộ Ngoại giao Nhật. Liên kết ghi dưới từng chuyện. Chuyện nào có phần kể thêm theo kiến thức phổ thông thì app ghi rõ.
 - Đề thi thử do app tự soạn, không lấy từ đề thật.

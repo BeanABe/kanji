@@ -1,4 +1,7 @@
 human*.mp3: ghi âm của Tofugu và WaniKani, https://github.com/tofugu/japanese-vocabulary-pronunciation-audio
 Giấy phép CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Đã cắt khoảng lặng, chỉnh âm lượng, nối thành gói.
 
+alive*.mp3: ghi âm của Kanji alive, https://kanjialive.com , https://github.com/kanjialive/kanji-data-media
+Giấy phép CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Đã cắt khoảng lặng, chỉnh âm lượng, nối thành gói.
+
 Các tệp khác: giọng tổng hợp Supertonic 3 (Supertone Inc.), nắn cao độ bằng OpenJTalk.
