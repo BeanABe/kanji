@@ -106,8 +106,8 @@ def run(p, w, h, scheme):
     # --- câu nói ---
     pg.click("[data-tab=home]"); pg.click("[data-track=grammar]")
     if pg.locator("#mix").count(): pg.click("#mix"); assert pg.locator("[data-o]").count() > 0; pg.click("[data-tab=home]")
-    pg.click("[data-tab=home]"); pg.click("[data-track=talk]"); fits(); assert "ポイントカード" in pg.inner_text(".sign"); pg.click("#go")
-    assert pg.locator("#say-2 mark").count() > 0 and "pointo kaado" in pg.inner_text("#hear-0"); pg.click("#say-2 [data-way=t]"); assert "忘れちゃった" in pg.inner_text("#say-2") and "bạn bè" in pg.inner_text("#say-2")
+    pg.click("[data-tab=home]"); pg.click("[data-track=talk]"); fits(); assert "Thu ngân: thẻ và điểm" in pg.inner_text(".nextcard") and pg.locator(".grp").count() == 6 and pg.locator(".grp[open]").count() == 1; pg.click("#go")
+    assert pg.locator("#say-2 mark").count() > 0 and "pointo kaado" in pg.inner_text("#hear-0"); vi, ja = [pg.locator("#say-2 .line ." + c).bounding_box()["y"] for c in ("vi", "ja")]; assert vi < ja and not pg.locator("#say-2 .more").is_visible(); pg.click("#say-2 .line"); assert "忘れちゃった" in pg.inner_text("#say-2") and "bạn bè" in pg.inner_text("#say-2")
     pg.click("#say-2 .fav"); pg.click("#say-2 [data-big]"); assert pg.locator("dialog[open]").count() == 1; pg.click("dialog button"); pg.wait_for_selector("dialog", state="detached")
     pg.click("[data-mode=card]"); fits(); pg.click("#open"); pg.click("#no"); pg.click("#open"); pg.click("#yes")
     pg.click("[data-mode=quiz]"); pg.click("#fwd"); assert pg.inner_text(".pos") == "2/32" and pg.get_attribute("[data-mode=quiz]", "aria-pressed") == "true"; pg.click("#prev"); c = 0
@@ -116,9 +116,10 @@ def run(p, w, h, scheme):
         b = pg.locator("#next").bounding_box(); assert b["y"] + b["height"] <= pg.locator(".tabs").bounding_box()["y"] + 1, "nút Câu tiếp nằm khuất"; c += 1; pg.click("#next")
     assert c == 8 and "sm-point" in saved()["talk"]
     pg.click("[data-tab=home]"); pg.click("#favs"); assert pg.locator(".ph").count() == 1; pg.click("#back")
-    for k in pg.eval_on_selector_all(".route [data-k]", "b => b.map(x => x.dataset.k)"):
+    pg.evaluate("document.querySelectorAll('.grp').forEach((d) => { d.open = true; })")
+    for k in pg.eval_on_selector_all(".grp [data-k]", "b => b.map(x => x.dataset.k)"):
         pg.click(f'[data-k="{k}"]'); fits(); pg.click("[data-tab=home]")
-    pg.click("#find"); pg.fill("#q", "tra tien"); assert pg.locator(".prow").count() > 0; fits(); pg.fill("#q", "douzo"); pg.click(".prow .entry >> nth=0"); assert pg.locator(".ph.hit").count() == 1; pg.click("#back"); assert pg.input_value("#q") == "douzo"
+    pg.click("#find"); pg.fill("#q", "tra tien"); assert pg.locator(".prow").count() > 0; fits(); pg.fill("#q", "douzo"); pg.click(".prow .entry >> nth=0"); assert pg.locator(".ph.hit .more").is_visible(); pg.click("#back"); assert pg.input_value("#q") == "douzo"
     pg.fill("#q", ""); pg.click("[data-kind=kanji]")
     # tắt romaji
     pg.click("[data-tab=home]"); pg.click("#set"); pg.select_option("#rj", "false"); pg.click("#back"); assert not pg.locator(".sign .rj").is_visible(); pg.click("#set"); pg.select_option("#rj", "true"); pg.click("#back"); pg.click("[data-track=grammar]")

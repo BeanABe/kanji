@@ -92,5 +92,5 @@ export function player(want) {
     vol.gain.cancelScheduledValues(t); vol.gain.setValueAtTime(vol.gain.value, t); vol.gain.linearRampToValueAtTime(0, t + fade); old.stop(t + fade);
   }
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume().catch(() => {}); });
-  return { play, stop, get playing() { return !!src && on && ctx.state === 'running'; } };
+  return { play, stop, get blocked() { return on && !!ctx && ctx.state !== 'running'; }, get playing() { return !!src && on && ctx.state === 'running'; } };
 }

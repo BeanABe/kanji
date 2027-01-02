@@ -237,27 +237,30 @@ const logoHTML = (id) => `<button class="logo" id="${id}" aria-label="KanjiBud, 
 /* ---------- Nhạc nền ---------- */
 const tune = player(() => db.set.music);
 const tuneBtn = () => `<button class="tune" aria-label="Nhạc nền" aria-pressed="${db.set.music}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I.note}"/><path class="off" d="M4 4l16 16"/></svg></button>`;
+// Nhạc tự phát ngay khi mở app nếu trình duyệt cho phép. Nếu chưa cho, lần chạm đầu tiên ở bất cứ đâu sẽ bật nhạc.
+const unhint = () => document.querySelector('.hint')?.remove();
+const wake = (e) => { if (!tune.blocked || e.target.closest?.('.tune')) return; tune.play(); unhint(); };
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) document.addEventListener(type, wake, true);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.tune');
-  if (!b) { // trình duyệt chỉ cho phát tiếng từ lần chạm đầu tiên
-    if (!tune.touched) { tune.touched = true; if (document.body.classList.contains('starting')) tune.play(); }
-    return;
-  }
-  tune.touched = true;
+  if (!b) return;
+  unhint();
   db.set.music = !tune.playing; save();
   if (db.set.music) tune.play(); else tune.stop(0.3);
   document.querySelectorAll('.tune').forEach((x) => x.setAttribute('aria-pressed', db.set.music));
 }, true);
 
 // Màn hình chào: mèo đi bộ đến khi người học bấm Bắt đầu.
-const BOOT = document.getElementById('boot'), WALKER = BOOT?.querySelector('svg').outerHTML || '';
+const BOOT = document.getElementById('boot'), WALKER = BOOT?.querySelector('svg').outerHTML || ''; // dùng lại mèo đi bộ ở chỗ khác
 const booted = new Promise((done) => {
   if (!BOOT) return done();
-  BOOT.style.setProperty('--cross', (innerWidth + 132) / 26 + 's');
+  const leg = Math.max(5, (innerWidth - 140) / 26);
+  BOOT.style.setProperty('--leg', leg + 's'); BOOT.style.setProperty('--k', leg);
   BOOT.querySelector('p').remove();
   BOOT.insertAdjacentHTML('beforeend', `${logoHTML('hello')}${tuneBtn()}<button class="puff go" id="enter">Bắt đầu</button>`);
   wobble(document.getElementById('hello'), 1100);
   app.inert = true;
+  setTimeout(() => { if (tune.blocked && BOOT.isConnected && !BOOT.classList.contains('bye')) BOOT.insertAdjacentHTML('beforeend', '<span class="hint">Chạm màn hình để bật nhạc</span>'); }, 1500);
   document.getElementById('enter').onclick = () => { app.inert = false; BOOT.classList.add('bye'); setTimeout(() => BOOT.remove(), 650); done(); };
 });
 function start() {
@@ -718,7 +721,7 @@ const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings,
 const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: CHEER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 const M = placeScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: CHEER, head: head3, line, ring, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : ''), cards: W.cards, card: W.card, keepBtn: W.keepBtn, nav: W.nav, bindNav: W.bindNav, openWord: (w, back) => P.word(w, null, back, 'place') });
 home.find = () => { T.kind = 'talk'; T.q = ''; Y.table = 0; table(); document.getElementById('q').focus(); };
-const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: CHEER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
+const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: CHEER, head: head3, line, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 start();
 const newWords = () => { if (root && cur === 'home' && db.track === 'vocab') home(); }; // Sổ từ vừa mở xong: thêm từ đã lưu vào danh sách
 P.onWords(newWords);

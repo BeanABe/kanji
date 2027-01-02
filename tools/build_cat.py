@@ -36,9 +36,13 @@ below = poly(*hem, (430, 500), (430, 685), (0, 685))
 tail = poly((281, 499), (262, 511), (247, 526), (248, 685), (430, 685), (430, 474), (350, 476), (325, 500))
 rest = ~bag & ~below & ~tail; parts, _ = ndimage.label(rest & (side[..., 3] > 60)); body = rest & ndimage.binary_dilation(parts == np.bincount(parts.ravel())[1:].argmax() + 1, iterations=2)
 bag |= rest & ~body & (np.mgrid[0:H, 0:W][1] > 275)  # viền mảnh của bút và cuộn giấy
-def cut(a, name, pad=3):
-    im = Image.fromarray(a); b = im.getbbox(); im.crop(b).save(OUT / f"{name}.webp", quality=90, method=6); print(name, b[0], b[1], b[2] - b[0], b[3] - b[1])
-cut(grow(body, 9, bag), "body"); cut(grow(bag, 1, body), "bag"); cut(grow(tail, 9, body & (np.mgrid[0:H, 0:W][0] > 500)), "tail")
+def cut(a, name, box=None):
+    im = Image.fromarray(a); b = box or im.getbbox(); im.crop(b).save(OUT / f"{name}.webp", quality=90, method=6); print(name, b[0], b[1], b[2] - b[0], b[3] - b[1])
+shirt = grow(body, 9, bag); cut(shirt, "body")
+# lúc mèo quay sang phải, cả hình bị lật gương: lật sẵn chữ 漢 trên áo để lật xong vẫn đọc xuôi
+yy, xx = np.mgrid[0:H, 0:W]; mid = 102.5 + (381 - yy) * .06; inside = ((xx - mid) / 16.6) ** 2 + ((yy - 381) / 21.6) ** 2 < 1
+turned = shirt.copy(); src_x = np.clip(np.round(2 * mid - xx).astype(int), 0, W - 1); turned[inside] = shirt[yy[inside], src_x[inside]]; cut(turned, "body2", Image.fromarray(shirt).getbbox())
+cut(grow(bag, 1, body), "bag"); cut(grow(tail, 9, body & (np.mgrid[0:H, 0:W][0] > 500)), "tail")
 # bàn chân gần: từ mép ống quần xuống; cổ chân kéo dài lên để giấu trong ống quần
 ft = poly((137, 598), (160, 601), (186, 599), (213, 590), (222, 660), (100, 664), (101, 640), (104, 630), (109, 621), (117, 613), (128, 609), (137, 610)) & (side[..., 3] > 0)
 f = side.copy(); f[..., 3] = np.minimum(side[..., 3], cv2.GaussianBlur(ft.astype(np.float32), (0, 0), .7) * 255); K = 4
