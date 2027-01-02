@@ -14,25 +14,55 @@ export const G = (x, y, inner, s = 1, rot = 0) => `<g transform="translate(${x} 
 // loang màu nước phía sau
 export const wash = (d, f) => `<path d="${d}" fill="${f}" filter="url(#wash)"/>`;
 
-/* tay thuôn: p = 4 điểm bezier vai → cổ tay */
-export function limb(p, w0, w1, f, { cuff = null, hand = '', ha = 0, hs = 1, long = 1 } = {}) {
-  const B = (t) => [0, 1].map((i) => (1 - t) ** 3 * p[0][i] + 3 * (1 - t) ** 2 * t * p[1][i] + 3 * (1 - t) * t * t * p[2][i] + t ** 3 * p[3][i]);
-  const D = (t) => [0, 1].map((i) => 3 * (1 - t) ** 2 * (p[1][i] - p[0][i]) + 6 * (1 - t) * t * (p[2][i] - p[1][i]) + 3 * t * t * (p[3][i] - p[2][i]));
-  const a = [], b = [], N = 22;
-  for (let i = 0; i <= N; i++) { const t = i / N, q = B(t), d = D(t), n = Math.hypot(...d) || 1, w = (w0 + (w1 - w0) * t) / 2; a.push([q[0] - d[1] / n * w, q[1] + d[0] / n * w]); b.push([q[0] + d[1] / n * w, q[1] - d[0] / n * w]); }
-  const s = (x) => x.map((v) => v.toFixed(1)).join(' '), c = dark(f), r = (w0 / 2).toFixed(1);
-  const side = (q) => 'M' + q.map(s).join('L');
-  const e = p[3], d = D(1), ang = Math.atan2(d[1], d[0]) * 180 / Math.PI;
-  return `${G(e[0], e[1], hand, hs, ang + ha)}<path d="M${s(a[0])}L${a.slice(1).map(s).join('L')}L${b.reverse().map(s).join('L')}A${r} ${r} 0 0 0 ${s(a[0])}Z" fill="${f}"/>
-  ${L(side(a.slice(5)), c, 2)}${L(side(b.slice(0, -5)), c, 2)}${cuff ? L(`M${s(a[N])}L${s(b[0])}`, cuff, 5) : L(`M${s(a[N])}L${s(b[0])}`, c, 2)}`;
+/* ---------- Cánh tay có xương ----------
+   Số đo theo cơ thể (đơn vị của nhân vật cỡ 1, đầu cao 108):
+   bắp tay : cẳng tay : bàn tay = 5 : 4 : 3 (clipstudio.net/oekaki/archives/164836).
+   Buông thẳng: cổ tay ngang khớp hông, đầu ngón tay tới giữa đùi. Hình chiếu có thể ngắn hơn (tay đưa về phía người xem), không bao giờ dài hơn. */
+export const BODY = { shoulder: [35, 76], upper: 66, fore: 53, hand: 40, palm: 13 };
+export const LOG = []; // mỗi cánh tay đã vẽ, để kiểm tra tự động
+/** rig = [x, y, cỡ, k]: gốc ở giữa mặt; k < 1 là thân trẻ em (đầu to hơn so với thân). to = tâm lòng bàn tay. */
+export function reach([x, y, s = 1, k = 1], side, to, f, hand = 'grip', { f1, f2, e = 0, ha = 0, cuff = null, hs = 1, thumb = 0, part = '' } = {}) {
+  const q = s * k, S = [x + side * BODY.shoulder[0] * q, y + s * 42 + (BODY.shoulder[1] - 42) * q];
+  let dx = to[0] - S[0], dy = to[1] - S[1], D = Math.hypot(dx, dy) || 1;
+  const near = Math.max(.6, Math.min(1, .6 + (D / q - 36) / 62 * .4)); // tay gập trước người: rút ngắn theo phối cảnh
+  const A = BODY.upper * q * (f1 || near), B = (BODY.fore + BODY.palm) * q * (f2 || near), max = (A + B) * .985;
+  LOG.push({ need: D / ((BODY.upper + BODY.fore + BODY.palm) * q), ha });
+  if (D > max) { dx *= max / D; dy *= max / D; D = max; }
+  const u = [dx / D, dy / D], a = (A * A - B * B + D * D) / (2 * D), h = Math.sqrt(Math.max(0, A * A - a * a));
+  const opt = [1, -1].map((g) => [S[0] + u[0] * a - u[1] * h * g, S[1] + u[1] * a + u[0] * h * g]);
+  const score = (p) => p[1] + side * p[0] * .5; // khuỷu rơi xuống dưới và ra ngoài
+  opt.sort((m, n) => score(n) - score(m));
+  const K = opt[e ? 1 : 0], t = B ? (BODY.fore / (BODY.fore + BODY.palm)) : 0, W = [K[0] + (S[0] + dx - K[0]) * t, K[1] + (S[1] + dy - K[1]) * t];
+  return sleeve(S, K, W, q, f, { cuff, hand, ha, hs, side, thumb, part });
 }
-/* bàn tay, cổ tay ở gốc, ngón hướng +x */
-const sk = (d) => P(d, SKIN, SKL, 2);
+// part: 'arm' chỉ vẽ tay áo, 'hand' chỉ vẽ bàn tay (để kẹp đồ vật vào giữa)
+function sleeve(S, K, W, q, f, { cuff, hand, ha, hs, side, thumb, part }) {
+  const mixp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], pts = [], c = dark(f);
+  const a = mixp(S, K, .7), b = mixp(K, W, .3);
+  for (let i = 0; i < 14; i++) pts.push(mixp(S, a, i / 14));
+  for (let i = 0; i < 14; i++) { const t = i / 14; pts.push(mixp(mixp(a, K, t), mixp(K, b, t), t)); }
+  for (let i = 0; i <= 14; i++) pts.push(mixp(b, W, i / 14));
+  const N = pts.length - 1, rad = (i) => (15.5 - 4.7 * (i / N) ** .85) * q;
+  const disc = (i, r, col) => `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${r.toFixed(2)}" fill="${col}"/>`;
+  const line = pts.map((_, i) => { const g = Math.max(0, Math.min(1, (i / N - .07) / .1)); return g ? disc(i, rad(i) + 2.1 * g - 1, c) : ''; }).join('');
+  const ang = Math.atan2(W[1] - K[1], W[0] - K[0]), g = ang * 180 / Math.PI + ha, rd = g * Math.PI / 180;
+  const up = [Math.sin(rd), -Math.cos(rd)]; // hướng ngón cái khi không lật
+  const flip = thumb ? thumb < 0 : up[0] * -side * .8 + up[1] * -.7 < 0; // ngón cái hướng lên và về phía thân
+  const n = [Math.cos(ang), Math.sin(ang)], r = rad(N), ends = `M${W[0] - n[1] * r} ${W[1] + n[0] * r}L${W[0] + n[1] * r} ${W[1] - n[0] * r}`;
+  const clip = 'a' + uid++, far = 400; // cắt phẳng ở cổ tay
+  const cut = `<clipPath id="${clip}"><path d="M${W[0] + n[0] * 1.2 - n[1] * far} ${W[1] + n[1] * 1.2 + n[0] * far}L${W[0] + n[0] * 1.2 + n[1] * far} ${W[1] + n[1] * 1.2 - n[0] * far}L${W[0] - n[0] * far + n[1] * far} ${W[1] - n[1] * far - n[0] * far}L${W[0] - n[0] * far - n[1] * far} ${W[1] - n[1] * far + n[0] * far}Z"/></clipPath>`;
+  const palm = HAND[hand] ? `<g transform="translate(${W[0].toFixed(1)} ${W[1].toFixed(1)}) rotate(${g.toFixed(1)}) scale(${(q * hs).toFixed(3)} ${(flip ? -q * hs : q * hs).toFixed(3)})">${HAND[hand]}</g>` : '';
+  if (part === 'hand') return palm;
+  return `${part === 'arm' ? '' : palm}${cut}<g clip-path="url(#${clip})">${line}${pts.map((_, i) => disc(i, rad(i) - 1, f)).join('')}</g>${L(ends, cuff || c, cuff ? 5 : 2)}`;
+}
+/* bàn tay: cổ tay ở gốc, ngón hướng +x, ngón cái phía -y; dài 40 khi xòe, 29 khi nắm */
+const sk = (d) => P(d, SKIN, SKL, 2), fl = (d, w = 1.7) => L(d, SKL, w);
 export const HAND = {
-  point: sk('M-6 -9C4 -13 14 -13 20 -8C22 -2 18 9 6 11L-6 9Z') + sk('M10 -12C22 -14 34 -15 38 -12C40 -9 38 -6 34 -6L14 -4') + L('M18 0C15 0 12 1 10 1M17 5C14 5 12 6 10 6', SKL, 1.600),
-  grip: sk('M-6 -9C4 -13 18 -13 21 -4C23 5 17 12 6 12L-6 9Z') + sk('M4 -8C6 -17 16 -19 18 -13C19 -8 13 -5 8 -4') + L('M20 -2C16 -1 13 0 11 0M20 4C16 4 13 5 11 5', SKL, 1.600),
-  flat: sk('M-6 -8C6 -12 22 -10 34 -5C39 -3 38 2 33 2C28 2 24 2 21 3C17 9 6 11 -6 9Z') + L('M8 -5C13 -10 20 -14 24 -12C27 -10 22 -6 17 -4', SKL, 2) + L('M33 -1C28 -2 24 -2 21 -2', SKL, 1.500),
-  wave: (() => { const f = ['M10 -9L23 -20', 'M13 -4L32 -10', 'M14 2L34 2', 'M12 7L29 13'], th = 'M2 -8L6 -24'; return [...f, th].map((d) => L(d, SKL, 11.500)).join('') + E(5, 0, 13, 13, SKIN, SKL) + [...f, th].map((d) => L(d, SKIN, 8)).join('') + E(5, 0, 11.500, 11.500, SKIN); })(),
+  rest: sk('M-7 -9C2 -11 12 -12 20 -10C30 -8 38 -3 39 2C40 7 35 9 30 9C22 12 8 12 -7 9Z') + fl('M24 3C29 3 33 4 37 5M22 -3C28 -3 33 -2 38 0') + sk('M1 -9C7 -16 17 -17 23 -12C26 -9 24 -5 20 -5C15 -6 10 -5 6 -2'),
+  grip: sk('M-7 -9C-1 -14 10 -15 18 -13C26 -12 30 -6 29 1C29 9 24 14 15 14C7 14 -1 13 -7 9Z') + fl('M28 -4C23 -5 19 -4 16 -3M29 3C24 2 20 3 17 4M26 9C22 8 19 9 17 10') + sk('M1 -10C5 -17 15 -18 20 -13C23 -9 20 -5 15 -5C11 -6 8 -5 5 -3'),
+  flat: sk('M-7 -9C4 -12 14 -11 24 -8L38 -4C43 -2 42 4 37 4L24 5C17 10 4 12 -7 9Z') + fl('M38 0C32 -2 27 -2 23 -1') + sk('M3 -9C8 -16 15 -21 21 -21C26 -20 25 -14 21 -12C17 -10 14 -7 12 -3'),
+  point: sk('M10 -10L36 -11C42 -11 42 -3 36 -3L18 -1Z') + sk('M-7 -9C0 -13 12 -14 18 -8C22 -4 24 2 22 8C19 14 4 13 -7 9Z') + fl('M22 0C18 -1 14 0 12 1M22 6C18 5 15 6 13 7') + sk('M1 -9C6 -14 14 -14 17 -9C19 -5 15 -3 11 -3'),
+  wave: (() => { const fg = ['M10 -7L28 -17', 'M14 -3L36 -7', 'M14 3L36 4', 'M11 8L30 14'], th = 'M3 -7L9 -23'; return [...fg, th].map((d) => L(d, SKL, 11.6)).join('') + P('M-7 -9C0 -14 14 -14 19 -6C22 2 18 13 8 13C2 13 -3 11 -7 9Z', SKIN, SKL, 2) + [...fg, th].map((d) => L(d, SKIN, 8.2)).join('') + P('M-5 -8C1 -12 13 -12 17 -5C20 2 16 11 8 11C2 11 -2 10 -5 8Z', SKIN) + fl('M4 4C8 6 13 5 15 1', 1.4); })(),
 };
 
 /* đầu: mặt bè rộng 96, gốc ở giữa mặt */
@@ -58,7 +88,7 @@ export function head({ hair = 'spiky', c = 'black', look = 0, eyes = 'dot', mout
   const face = 'M-49 -6C-49 -48 49 -48 49 -6C50 8 47 20 38 29C28 39 14 42 0 42C-14 42 -28 39 -38 29C-47 20 -50 8 -49 -6Z';
   return `${back}${bk ? strands(bk, K) : ''}${look < .5 ? ear(1) : ''}${look > -.5 ? ear(-1) : ''}<clipPath id="${id}"><path d="${face}"/></clipPath>${P(face, SKIN, SKL, 1.800)}
   <g clip-path="url(#${id})"><ellipse cx="${d * 1.1 - 31}" cy="16" rx="21" ry="16" fill="url(#blush)"/><ellipse cx="${d * 1.1 + 31}" cy="16" rx="21" ry="16" fill="url(#blush)"/></g>
-  ${ey}${worry ? L(`M${d - 27} -8C${d - 22} -13 ${d - 17} -16 ${d - 11} -17M${d + 11} -17C${d + 17} -16 ${d + 22} -13 ${d + 27} -8`, K[0], 2.600) : L(`M${d - 25} ${-12 - brow}C${d - 21} ${-15 - brow} ${d - 16} ${-15 - brow} ${d - 12} ${-13}M${d + 12} -13C${d + 16} ${-15 - brow} ${d + 21} ${-15 - brow} ${d + 25} ${-12 - brow}`, K[0], 2.600)}${L(`M${d + look * 3 - 3} 11C${d + look * 3 - 1} 13 ${d + look * 3 + 2} 13 ${d + look * 3 + 3} 11`, SKL, 2)}${mask ? L(`M${d - 36} 12L-48 4M${d + 36} 12L48 4`, '#d5dbe0', 2.400) + P(`M${d - 36} 10C${d - 18} 5 ${d + 18} 5 ${d + 36} 10C${d + 36} 30 ${d + 20} 42 ${d} 43C${d - 20} 42 ${d - 36} 30 ${d - 36} 10Z`, '#fdfefe', '#b9c6ce') + L(`M${d - 28} 19C${d - 10} 16 ${d + 10} 16 ${d + 28} 19M${d - 24} 28C${d - 10} 26 ${d + 10} 26 ${d + 24} 28`, '#cfd9df', 1.800) : mo}${glasses ? `<g fill="#ffffff" fill-opacity=".25" stroke="#5a5350" stroke-width="2.600"><rect x="${d - 31}" y="-9" width="25" height="21" rx="9"/><rect x="${d + 6}" y="-9" width="25" height="21" rx="9"/><path d="M${d - 6} 0C${d - 3} -3 ${d + 3} -3 ${d + 6} 0" fill="none"/></g>` : ''}${strands(fr, K)}${hat}`;
+  ${ey}${worry ? L(`M${d - 27} -8C${d - 22} -13 ${d - 17} -16 ${d - 11} -17M${d + 11} -17C${d + 17} -16 ${d + 22} -13 ${d + 27} -8`, K[0], 2.600) : L(`M${d - 25} ${-12 - brow * .4}C${d - 21} ${-15.5 - brow} ${d - 16} ${-16 - brow} ${d - 12} ${-14 - brow}M${d + 12} ${-14 - brow}C${d + 16} ${-16 - brow} ${d + 21} ${-15.5 - brow} ${d + 25} ${-12 - brow * .4}`, K[0], 2.600)}${L(`M${d + look * 3 - 3} 11C${d + look * 3 - 1} 13 ${d + look * 3 + 2} 13 ${d + look * 3 + 3} 11`, SKL, 2)}${mask ? L(`M${d - 36} 12L-48 4M${d + 36} 12L48 4`, '#d5dbe0', 2.400) + P(`M${d - 36} 10C${d - 18} 5 ${d + 18} 5 ${d + 36} 10C${d + 36} 30 ${d + 20} 42 ${d} 43C${d - 20} 42 ${d - 36} 30 ${d - 36} 10Z`, '#fdfefe', '#b9c6ce') + L(`M${d - 28} 19C${d - 10} 16 ${d + 10} 16 ${d + 28} 19M${d - 24} 28C${d - 10} 26 ${d + 10} 26 ${d + 24} 28`, '#cfd9df', 1.800) : mo}${glasses ? `<g fill="#ffffff" fill-opacity=".25" stroke="#5a5350" stroke-width="2.600"><rect x="${d - 31}" y="-9" width="25" height="21" rx="9"/><rect x="${d + 6}" y="-9" width="25" height="21" rx="9"/><path d="M${d - 6} 0C${d - 3} -3 ${d + 3} -3 ${d + 6} 0" fill="none"/></g>` : ''}${strands(fr, K)}${hat}`;
 }
 export const neck = P('M-13 -14V10C-13 16 13 16 13 10V-14Z', mix(SKIN, '#d98a5c', .25));
 /* thân: gốc ở cổ áo; w nửa rộng vai, h dài, b nửa rộng gấu */

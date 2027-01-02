@@ -1,0 +1,22 @@
+// Mọi cánh tay trong tranh phải nằm trong tầm với thật và cổ tay không gập quá mức.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LOG, BODY } from '../tools/art/kit.mjs';
+import { SCENES } from '../tools/art/scenes.mjs';
+import { MORE } from '../tools/art/scenes2.mjs';
+import { REST } from '../tools/art/scenes3.mjs';
+const ALL = Object.entries({ ...SCENES, ...MORE, ...REST });
+
+test('tỷ lệ bắp tay : cẳng tay : bàn tay xấp xỉ 5 : 4 : 3', () => {
+  const sum = BODY.upper + BODY.fore + BODY.hand;
+  [[BODY.upper, 5], [BODY.fore, 4], [BODY.hand, 3]].forEach(([v, n]) => assert.ok(Math.abs(v / sum - n / 12) < .01));
+});
+test('32 tranh: tay không dài quá, cổ tay gập dưới 45 độ', () => {
+  assert.equal(ALL.length, 32);
+  for (const [k, draw] of ALL) {
+    LOG.length = 0; const svg = draw();
+    assert.ok(LOG.length >= 2, k + ': thiếu tay');
+    for (const a of LOG) { assert.ok(a.need <= .985, `${k}: tay phải với ${a.need.toFixed(2)} lần chiều dài`); assert.ok(Math.abs(a.ha) <= 45, k + ': cổ tay gập quá'); }
+    assert.ok(!/NaN|undefined/.test(svg), k + ': số liệu vẽ bị lỗi');
+  }
+});

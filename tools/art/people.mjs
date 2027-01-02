@@ -1,5 +1,5 @@
 // Dựng người từ bộ nét: tọa độ riêng, gốc ở giữa mặt; vai (±40, 84), gấu áo y = 52 + h, chân chạm đất y = 338
-import { INK, SKIN, SKL, P, L, R, E, T, G, limb, HAND, head, neck, torso, shade, dark, pale } from './kit.mjs';
+import { INK, SKIN, SKL, P, L, R, E, T, G, reach, BODY, head, neck, torso, shade, dark, pale } from './kit.mjs';
 export const shoes = (f) => P('M-38 6C-40 -9 -24 -13 -5 -9V6ZM5 6V-9C24 -13 40 -9 38 6Z', f, 1);
 export const legs = (c, top, shoe = '#6b5146') => G(0, 334, shoes(shoe)) + P(`M-37 ${top}L-35 328H-6L0 ${top + 24}L6 328H35L37 ${top}Z`, c, 1);
 const hem = (h, c) => L(`M-40 ${h - 10}C-16 ${h - 4} 16 ${h - 4} 40 ${h - 10}`, dark(c), 2);
@@ -13,12 +13,27 @@ export const vest = (c, h = 156) => P(`M-15 2C-26 4 -36 8 -40 16C-34 40 -40 60 -
 export const apron = (c, h = 156) => P(`M-27 20C-25 40 -28 48 -40 60L-46 ${h}C-16 ${h + 6} 16 ${h + 6} 46 ${h}L40 60C28 48 25 40 27 20L17 16L13 44H-13L-17 16Z`, c, 1) + P(`M-22 98H22V118C14 130 -14 130 -22 118Z`, dark(c, .1), 1);
 export const cap = (c, b = dark(c, .3), badge = '') => P('M-50 -24C-60 -50 -50 -70 -28 -74C-10 -78 10 -78 28 -74C50 -70 60 -50 50 -24C28 -36 -28 -36 -50 -24Z', c, 1) + P('M-50 -22C-28 -35 28 -35 50 -22L50 -34C28 -46 -28 -46 -50 -34Z', b) + P('M-50 -22C-40 -12 40 -12 50 -22C28 -35 -28 -35 -50 -22Z', dark(c, .55), 1) + (badge ? E(0, -54, 8, 8, badge, 1) : '');
 export const softCap = (c) => P('M-52 -18C-60 -80 60 -80 52 -18C26 -33 -26 -33 -52 -18Z', c, 1) + P('M-54 -15C-34 -35 34 -35 54 -15C38 -5 20 -13 0 -13C-20 -13 -38 -5 -54 -15Z', dark(c, .16), 1);
-/** o: {top, over, h, legs, shoe, arms, back, rot, ...đầu} */
-export const person = (x, y, s, o) => G(x, y, (o.legs ? shade(0, 342, 62) + legs(o.legs, 52 + (o.h || 160) - 14, o.shoe) : '') + (o.behind || '') + G(0, 52, neck + o.top + (o.over || '')) + (o.tilt ? G(0, 40, G(0, -40, head(o)), 1, o.tilt) : head(o)) + (o.arms || ''), s, o.rot || 0);
-// tay trong tọa độ của người; side -1 trái màn hình, 1 phải
-export const arm = (side, c1, c2, end, col, hand = 'grip', o = {}) => limb([[side * 38, 84], c1, c2, end], 33, 23, col, { hand: HAND[hand] || hand, ...o });
-// điện thoại áp tai: vẽ sau đầu
-export const phoneArm = (side, col, kind = 'smart') => G(side * 50, 12, kind === 'smart' ? R(-8, -26, 16, 50, 4, '#4b5563', 1) : P('M-6 -28C6 -32 14 -24 12 -14L6 -12C8 -2 8 6 6 14L12 18C12 28 4 34 -6 30C-14 20 -14 -18 -6 -28Z', '#59636f', 1), 1, side * 12) + limb([[side * 40, 86], [side * 84, 104], [side * 88, 66], [side * 62, 36]], 32, 23, col, { hand: HAND.grip, hs: 1, ha: side * 24 });
+/** Người. o: {top, over, h, legs, shoe, arms, rest, col, kid, back, rot, ...đầu}
+    Thân ngắn lại và hẹp hơn áo gốc để thân : chân xấp xỉ 1 : 1 và vai rộng bằng đầu. kid: tỷ lệ thân so với đầu (trẻ nhỏ .64, tiểu học .74). */
+export const person = (x, y, s, o) => {
+  const k = o.kid || 1, h = (o.h || 160) * .87, body = (t) => `<g transform="translate(0 ${42 * (1 - k)}) scale(${k})">${t}</g>`, wear = (t) => `<g transform="scale(.9 .87)">${t}</g>`;
+  return G(x, y, body((o.legs ? shade(0, 342, 58) + `<g transform="scale(.92 1)">${legs(o.legs, 52 + h - 12, o.shoe)}</g>` : '') + (o.behind || '') + G(0, 52, neck + wear(o.top + (o.over || ''))))
+    + [...(o.rest || '')].map((c) => (c === 'L' ? restArm(-1, o.col, o) : restArm(1, o.col, o))).join('') + head(o) + (o.arms || ''), s, o.rot || 0);
+};
+// tay trong tọa độ của người; side -1 trái màn hình, 1 phải; to = lòng bàn tay
+export const arm = (side, to, col, hand = 'grip', o = {}) => reach([0, 0, 1, o.k || 1], side, to, col, hand, o);
+const local = (side, dx, dy, k = 1) => [side * (35 + dx) * k, 42 + (34 + dy) * k];
+export const restArm = (side, col, { kid: k = 1, hold = 'rest', out = 0 } = {}) => reach([0, 0, 1, k], side, local(side, 12 + out, 129, k), col, hold, { ha: side * 4 });
+export const waveArm = (side, col, k = 1) => reach([0, 0, 1, k], side, local(side, 62, -34, k), col, 'wave', { f1: 1, f2: 1 });
+/** vị trí bàn tay buông, theo tọa độ cảnh, để treo túi hay giỏ vào đúng chỗ */
+export const restAt = ([x, y, s], side, out = 0) => [x + side * (47 + out) * s, y + 205 * s];
+// điện thoại áp tai: vẽ sau đầu; khuỷu hơi đưa về phía trước
+export const phoneArm = (side, col, kind = 'smart') => G(side * 50, 14, kind === 'smart' ? R(-8, -28, 16, 52, 4, '#4b5563', 1) : P('M-6 -28C6 -32 14 -24 12 -14L6 -12C8 -2 8 6 6 14L12 18C12 28 4 34 -6 30C-14 20 -14 -18 -6 -28Z', '#59636f', 1), 1, side * 12) + reach([0, 0, 1], side, [side * 57, 22], col, 'grip', { f1: .64, f2: 1 });
+// hai tay chắp trước bụng khi cúi chào
+/** cắt phần dưới y (chân khuất sau chăn, sau giường) */
+let cid = 0;
+export const above = (y, t) => { const id = 'y' + cid++; return `<clipPath id="${id}"><path d="M-99 -99H900V${y}H-99Z"/></clipPath><g clip-path="url(#${id})">${t}</g>`; };
+export const bowArms = (col) => arm(-1, [-4, 160], col, 'grip', { f1: .95, f2: .95 }) + arm(1, [5, 166], col, 'grip', { f1: .95, f2: .95 });
 
 /* đồ vật dùng chung */
 export const hang = (x, w, t, c, fs = 28, h = 50) => L(`M${x + 18} -4V22M${x + w - 18} -4V22`, '#b9a58c', 3) + R(x, 20, w, h, 10, c, 1) + T(x + w / 2, 20 + h / 2 + fs * .36, fs, t, '#fff');
