@@ -538,12 +538,12 @@ section.start{display:flex;flex-direction:column;min-height:100vh;min-height:100
 .boot{position:fixed;inset:0;z-index:50;overflow:hidden;--floor:38vh;background:linear-gradient(#fff8e8 0,#ffeecb 38%,#ffd9a3 70%);color:#4a2410;cursor:pointer;transition:opacity .35s}
 .boot.bye{opacity:0;pointer-events:none}
 .boot>div{position:absolute;right:0;background-repeat:repeat-x;animation:roll linear infinite}
-.boot .b-far{--t:1000px;left:-1000px;height:220px;bottom:calc(var(--floor) + 52px);background-image:url(../img/road/far.svg);animation-duration:70s;background-position-x:600px}
-.boot .b-hills{--t:1000px;left:-1000px;height:160px;bottom:calc(var(--floor) - 4px);background-image:url(../img/road/hills.svg);animation-duration:24s}
-.boot .b-near{--t:1400px;left:-1400px;height:250px;bottom:calc(var(--floor) - 12px);background-image:url(../img/road/near.svg);animation-duration:17s;background-position-x:200px}
-.boot .b-road{--t:600px;left:-600px;height:calc(var(--floor) - 10px);bottom:0;background:#7fbb82 url(../img/road/road.svg) top left repeat-x;animation-duration:6.2s}
+.boot .b-far{--t:1000px;left:-1000px;height:220px;bottom:calc(var(--floor) + 52px);background-image:url(../img/road/far.svg);animation-duration:120s;background-position-x:600px}
+.boot .b-hills{--t:1000px;left:-1000px;height:160px;bottom:calc(var(--floor) - 4px);background-image:url(../img/road/hills.svg);animation-duration:41s}
+.boot .b-near{--t:1400px;left:-1400px;height:250px;bottom:calc(var(--floor) - 12px);background-image:url(../img/road/near.svg);animation-duration:29s;background-position-x:200px}
+.boot .b-road{--t:600px;left:-600px;height:calc(var(--floor) - 10px);bottom:0;background:#7fbb82 url(../img/road/road.svg) top left repeat-x;animation-duration:11.5s}
 @keyframes roll{from{transform:none}to{transform:translateX(var(--t))}}
-.boot .walker{position:absolute;left:50%;bottom:calc(var(--floor) - 66px);width:210px;margin-left:-105px;animation:arrive .8s cubic-bezier(.2,.7,.3,1) backwards}
+.boot .walker{position:absolute;left:50%;bottom:calc(var(--floor) - 62px);width:124px;margin-left:-62px;animation:arrive .8s cubic-bezier(.2,.7,.3,1) backwards}
 @keyframes arrive{from{transform:translateX(70vw)}}
 .boot p{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:19px;font-weight:700;color:#173f28}
 .walker{overflow:visible}
