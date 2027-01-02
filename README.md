@@ -2,7 +2,7 @@
 
 App học tiếng Nhật N5 cho người Việt: bảng chữ, kanji, từ mới, ngữ pháp, câu nói, luyện nghe và thi thử. Chú mèo lữ hành dẫn bạn đi qua 47 tỉnh.
 
-Bản 1.0. JLPT không công bố danh sách chữ và từ chính thức từ năm 2010; bộ chữ ở đây trùng với danh sách cấp 4 của đề cũ.
+Dành cho người mới bắt đầu, từ con số 0 tới N5. Bản 1.1. JLPT không công bố danh sách chữ và từ chính thức từ năm 2010; bộ chữ ở đây trùng với danh sách cấp 4 của đề cũ.
 
 ## App làm gì
 
@@ -12,12 +12,13 @@ Mỗi ngày mở app, trang **Hôm nay** chỉ có một nút lớn: học tiế
 - **Bảng chữ:** 18 bài, có mẹo nhớ, tập viết từng nét, luyện tai, ôn theo lịch.
 - **Viết kanji:** đủ 103 chữ N5, bốn bước xem, tô, viết, nhớ. Chấm theo tiêu chí người khác đọc ra chữ: viết to, nhỏ, lệch trong ô đều được nhận. Nguyên tắc theo 常用漢字表の字体・字形に関する指針 (Cục Văn hóa Nhật, 2016).
 - **Từ mới:** 778 từ theo 39 chủ đề, có âm Hán Việt, hình minh họa cho từ cụ thể, câu ví dụ, thẻ hai chiều, lịch ôn ngắt quãng.
-- **Ngữ pháp:** 41 bài ngắn, có bảng chia, ví dụ, luyện tập; trả lời sai thì nhắc lại quy tắc.
+- **Ngữ pháp:** 41 bài ngắn viết bằng công thức: A tính từ, N danh từ, V động từ; gạch đỏ là bỏ đi, nền vàng là thêm vào, nền xanh là nói lịch sự. Có bảng chia cho từng từ, kana trên chữ Hán, câu ví dụ, luyện tập.
+- **Bảng tính từ:** 80 tính từ đuôi い và 39 đuôi な ở trình độ N5, N4, xếp theo nhóm nghĩa. Chạm vào là thấy định nghĩa, Hán Việt, các thể lịch sự và thân mật; có bài luyện chia.
 - **Câu nói:** 39 tình huống có tranh, từ sân bay, nhận phòng ký túc xá, đổ rác, mua SIM, mở tài khoản, phỏng vấn, ngày đầu đi làm, tới siêu thị, bệnh viện, trường của con.
 - **Tập nói:** nghe câu mẫu, nói theo, ghi âm rồi so đường lên xuống giọng với mẫu. Đoạn ghi chỉ nằm trong máy.
 - **Luyện thi:** hai đề thử 67 câu theo cấu trúc trên [jlpt.jp](https://www.jlpt.jp/guideline/pdf/n5.pdf), 38 câu luyện nghe, 10 bài đọc. Điểm là ước tính: đề thật quy đổi điểm theo độ khó.
 - **Tra cứu và Sổ từ:** tìm bằng romaji, kana, kanji, Hán Việt, nghĩa có dấu hay không dấu; lưu từ, xem nét của hơn 6.600 kanji.
-- **Giọng đọc đi kèm app:** hơn 3.000 đoạn, không dùng giọng máy của điện thoại. 624 từ do người Nhật đọc, còn lại là giọng tổng hợp đã nắn cao độ.
+- **Giọng đọc đi kèm app:** hơn 3.000 đoạn, không dùng giọng máy của điện thoại. 647 từ do người Nhật đọc, còn lại là giọng tổng hợp đã nắn cao độ.
 - **Tiến độ** lưu trong máy, trong Claude thì lưu thêm vào tài khoản và gộp giữa các máy. Có tệp sao lưu. Chạy được khi mất mạng; giọng đọc nghe tới đâu lưu tới đó.
 
 ## Giao diện
@@ -66,7 +67,9 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/phrases.js` | Câu nói, tạo từ `tools/phrases.txt` bằng `node tools/build_phrases.cjs` (cần kuromoji) |
 | `js/text.js` | Romaji cho cả câu, tô đậm từ khóa |
 | `js/conj.js` | Chia thể và sinh câu hỏi chia thể |
-| `js/grammar.js` | Nội dung bài ngữ pháp |
+| `js/grammar.js` | Câu ví dụ và câu luyện tập của bài ngữ pháp |
+| `js/formulas.js`, `js/formula.js`, `js/formview.js` | Công thức của 41 bài; cách đọc ký hiệu và kana trên chữ Hán; vẽ khung công thức, bảng chia |
+| `js/adjdata.js`, `js/adjective.js` | Bảng tính từ: định nghĩa, từ N4 thêm vào; màn hình |
 | `js/vocab.js` | Từ vựng, tạo từ `tools/vocab_n5.txt` bằng `python3 tools/build_vocab.py` |
 | `js/book.js` | Sổ từ và trang chi tiết một từ |
 | `js/numbers.js` | Chỗ đặt số thứ tự nét, tránh đè lên nét |
@@ -102,7 +105,9 @@ Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong `js/
   - [UniDic](https://clrd.ninjal.ac.jp/unidic/) qua gói [unidic-lite](https://pypi.org/project/unidic-lite/): đối chiếu.
   - [Wadoku](https://www.wadoku.de/) qua [anki_add_pitch](https://github.com/IllDepence/anki_add_pitch): đối chiếu.
   - [OJAD](https://www.gavo.t.u-tokyo.ac.jp/ojad/), Đại học Tokyo: tra từng từ ngày 2027-01-02.
-- Giọng đọc: 624 từ do người Nhật đọc. 242 từ của [Kanji alive](https://github.com/kanjialive/kanji-data-media), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (các tệp `data/v/alive*.mp3`, đã cắt khoảng lặng, cân độ to và nối thành gói). 382 từ từ [bộ ghi âm của Tofugu và WaniKani](https://github.com/tofugu/japanese-vocabulary-pronunciation-audio), giấy phép CC BY-SA 4.0 (các tệp `data/v/human*.mp3` theo cùng giấy phép). Phần còn lại: Supertonic 3 của Supertone Inc. (mô hình giấy phép OpenRAIL-M), nắn cao độ theo OpenJTalk. Máy nghe lại từng đoạn bằng Whisper, chưa có người Nhật nghe kiểm.
+- Giọng đọc: 647 từ do người Nhật đọc. 255 từ của [Kanji alive](https://github.com/kanjialive/kanji-data-media), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (các tệp `data/v/alive*.mp3`, đã cắt khoảng lặng, cân độ to và nối thành gói). 392 từ từ [bộ ghi âm của Tofugu và WaniKani](https://github.com/tofugu/japanese-vocabulary-pronunciation-audio), giấy phép CC BY-SA 4.0 (các tệp `data/v/human*.mp3` theo cùng giấy phép). Phần còn lại: Supertonic 3 của Supertone Inc. (mô hình giấy phép OpenRAIL-M), nắn cao độ theo OpenJTalk. Máy nghe lại từng đoạn bằng Whisper, chưa có người Nhật nghe kiểm.
+- Cách chia động từ: cả 1.233 dạng của 137 động từ trong app khớp với [japanese-verb-conjugator-v2](https://pypi.org/project/japanese-verb-conjugator-v2/); loại từ khớp với [SudachiDict](https://github.com/WorksApplications/SudachiDict) và JMdict. Các cách nói phủ định: [Tofugu](https://www.tofugu.com/japanese-grammar/), [Bunpro](https://bunpro.jp), [Japanese Introductory 1](https://oercollective.caul.edu.au/japanese/).
+- Định nghĩa tính từ viết lại bằng tiếng Việt theo nghĩa trong [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) của EDRDG, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Từ N4 chọn theo danh sách của [JLPT Sensei](https://jlptsensei.com/jlpt-n4-adjectives-vocabulary-list/) và Nihongo Ichiban. Âm Hán Việt đối chiếu KANJIDIC2.
 - Danh sách từ N5: đối chiếu với [Open Anki JLPT Decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT).
 - Chuyện 47 tỉnh: món ăn theo 農山漁村の郷土料理百選 (Bộ Nông nghiệp Nhật), nghề thủ công theo danh mục 伝統的工芸品 (Bộ Kinh tế Nhật), di sản thế giới theo Bộ Ngoại giao Nhật. Liên kết ghi dưới từng chuyện. Chuyện nào có phần kể thêm theo kiến thức phổ thông thì app ghi rõ.
 - Đề thi thử do app tự soạn, không lấy từ đề thật.

@@ -63,6 +63,11 @@ def tour(p, w, h, scheme):
     pg.click("[data-tab=table]"); pg.click("[data-kind=word]"); pg.fill("#q", "taberu"); assert "ăn" in pg.inner_text("#list"); fits("tra từ")
     pg.locator("#list [data-keep]").first.click(); pg.click("[data-tab=book]"); assert pg.locator("#list .word").count() == 1; fits("sổ từ")
     pg.click("[data-tab=table]"); pg.click("[data-kind=talk]"); pg.fill("#q", "vé"); assert "Vé" in pg.inner_text("#list")[:12]
+    # bảng tính từ: lọc, tìm, mở từng loại, đổi cách nói, luyện chia
+    pg.click("[data-kind=adj]"); pg.fill("#q", ""); assert pg.locator(".adj button").count() == 119; fits("bảng tính từ")
+    pg.click("[data-adj=na]"); assert pg.locator(".adj button").count() == 39; pg.fill("#q", "takai"); pg.click("[data-adj='']"); pg.click('.adj [data-w="高い"]')
+    assert "takakunai desu" in pg.inner_text("#a-forms"); pg.click("[data-way=s]"); assert "desu" not in pg.inner_text("#a-forms"); fits("thẻ tính từ"); pg.click("#a-close")
+    pg.fill("#q", ""); pg.click("#drill"); pg.locator("[data-o]").first.click(); assert pg.locator(".opts .right").count() == 1; fits("luyện chia")
     # cài đặt: lưu tệp, xóa, mở lại tệp; tệp lạ thì giữ nguyên
     pg.click("[data-tab=today]"); pg.evaluate("(k) => { const d = JSON.parse(localStorage[k]); d.gram.tai = { best: 1, n: 2 }; localStorage[k] = JSON.stringify(d); }", KEY); enter(pg); pg.click("#set"); fits("cài đặt")
     with pg.expect_download() as dl: pg.click("#file")

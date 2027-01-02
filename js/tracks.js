@@ -12,12 +12,16 @@ import { hanviet } from './hanviet.js';
 import { example } from './examples.js';
 import { wordPic } from './wordpic.js';
 import { prep } from './voice.js';
+import { FORMULAS } from './formulas.js';
+import { ruby } from './formula.js';
+import { board, legend, lists, rows, apart } from './formview.js';
+import { ADJ, MORE } from './adjdata.js';
 
 const LESSONS = GRAMMAR.flatMap(([, l]) => l);
 const ALL = VOCAB.flatMap(([, ws]) => ws);
 const PASS = 0.8, ROUND = 8;
-/** Tách đuôi lịch sự ra khỏi từ để romaji dễ đọc: がくせいです → gakusei desu. */
-const apart = (k) => k.replace(/(?<=.)(です|でした)$/, ' $1').replace(/(?<=.)じゃ(あり|な)/, ' じゃ $1').replace(/(?<=.)(だった)$/, ' $1');
+/** Mọi tính từ trong bảng tính từ: từ N5 của app và từ N4 thêm vào. */
+export const ADJS = ADJ.flatMap(([c, , d]) => Object.keys(d).map((k) => [...ALL, ...MORE].find((w) => w[0] === k && w[3] === c)));
 const picOf = (w) => { const p = wordPic(w[0]); return p ? `<span class="wpic" aria-hidden="true">${p}</span>` : ''; };
 
 /** Tên thể hiện cho người học. Động từ không có tương lai riêng nên ghi rõ. */
@@ -62,10 +66,10 @@ export function makeQuestions(lesson, count, r = Math.random) {
       out.push({ word: w, given: from ? conj(w[0], w[3], from) : w[0], givenYomi: from ? conj(w[1], w[3], from) : w[1], ask: formName(f, w[3]), answer: q.answer, yomi: conj(w[1], w[3], f), options: q.options, key });
     }
   }
-  return out.slice(0, count).map((q) => ({ ...q, why: lesson.x[0] }));
+  return out.slice(0, count).map((q) => ({ ...q, why: lesson.x }));
 }
 
-export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, ring, sign, bindSign, verdict, inFlow = () => false }) {
+export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speakBtn, speak, home, flower, head, line, ring, sign, bindSign, verdict, openAdj, inFlow = () => false }) {
   const $ = (id) => document.getElementById(id);
   const id = (w) => store.wordId({ w: w[0], r: w[1] });
   const mine = () => store.words().map((w) => [w.w, w.r, w.vi]);
@@ -73,8 +77,6 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   const rj = (r, w) => `<span class="rj">${w ? romajiHi(w, r) : esc(romajiWord(r))}</span>`;
   // chữ viết của từ: từ toàn kana thì tô ngay trên chữ
   const face = (w) => (w[0] === w[1] ? kanaHi(w[0], w[1]) : esc(w[0]));
-  // tô phần đuôi bị chia: 食べ[ません]
-  const tail = (w, form) => { let n = 0; while (n < w.length && w[n] === form[n]) n++; return n && n < form.length ? `${esc(form.slice(0, n))}<mark>${esc(form.slice(n))}</mark>` : `<mark>${esc(form)}</mark>`; };
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 
   /* ========== Từ mới ========== */
@@ -203,31 +205,35 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   const bindNav = (i, n, go, back) => { on('back', back); on('prev', () => go(i - 1)); on('fwd', () => go(i + 1)); };
   const seg = (m) => `<div class="seg two" role="group" aria-label="Chế độ"><button data-mode="view" aria-pressed="${m === 'view'}">Bài học</button><button data-mode="quiz" aria-pressed="${m === 'quiz'}">Luyện tập</button></div>`;
   // Câu ví dụ, tô đậm phần ngữ pháp của bài
-  const ja = ([jp, yomi, vi], keys = '') => {
-    let a = jp, b = yomi, c = vi;
-    for (const k of keys.split('+')) { const [j, v] = k.split('='), [p, r = p] = j.split('/'); a = star(a, p); b = star(b, r); c = star(c, v); }
-    return `<li><div><p lang="ja">${hi(a)}</p><p class="soft" lang="ja">${hi(kana(b))}</p><p class="rj">${hi(romajiLine(b))}</p><p>${hi(c)}</p></div>${speakBtn(esc(jp))}</li>`;
+  const ja = ([jp, yomi, vi], keys = '', marked) => {
+    let b = yomi, c = vi;
+    for (const k of keys.split('+')) { const [j, v] = k.split('='), [p, r = p] = j.split('/'); b = star(b, r); c = star(c, v); }
+    return `<li><div><p class="rb" lang="ja">${ruby(marked, yomi)}</p><p class="rj">${hi(romajiLine(b))}</p><p>${hi(c)}</p></div>${speakBtn(esc(jp))}</li>`;
   };
 
   function lesson(i) {
     line('grammar');
     const l = LESSONS[i];
-    const samples = l.show ? (l.c.words || ['5', '1', 's', 'k', 'i', 'na'].filter((c) => l.c.cls.includes(c)).flatMap((c) => ALL.filter((w) => w[3] === c).slice(0, l.c.cls.length > 1 ? 2 : 6))).slice(0, 7) : [];
-    show(`<div class="lesson wrap free">${nav(i, LESSONS.length)}${seg('view')}<h1 class="t">${esc(l.t)}</h1><p class="pattern" lang="ja">${esc(l.p)}</p>
-      ${l.x.map((p) => `<p class="para">${boldJa(p)}</p>`).join('')}<div id="table"></div>
-      <h2>Ví dụ</h2><ul class="exs">${l.ex.map((e, n) => ja(e, KEYS[l.k]?.[n])).join('')}</ul>
+    const F = FORMULAS[l.k], m = F.m, find = (x) => l.c?.words?.find((w) => w[0] === x) || ALL.find((w) => w[0] === x), words = (m?.w || []).map(find);
+    const first = F.r.some((x) => x[2]) ? '<p class="soft">Phủ định ở đây dùng cách 1.</p>' : '', lib = l.k.startsWith('adj') && !inFlow();
+    show(`<div class="lesson wrap free gl">${nav(i, LESSONS.length)}${seg('view')}<h1 class="t">${esc(l.t)}</h1>${board(F)}${legend(F)}${F.n ? `<p class="f-note">${boldJa(F.n)}</p>` : ''}
+      ${m ? `<h2>Ví dụ</h2>${m.w ? `${first}<div class="chips" role="group" aria-label="Chọn từ để chia">${words.map((w, n) => `<button data-w="${n}" lang="ja">${ruby(w[0], w[1])}</button>`).join('')}</div><div class="made" id="table"></div>` : lists(m, find)}` : ''}
+      ${lib ? `<button class="tolib" id="lib">${icon('search')}<span><b>Bảng tính từ</b><small>${ADJS.length} từ, chạm vào là thấy nghĩa và cách chia</small></span></button>` : ''}
+      <h2>Trong câu</h2><ul class="exs">${l.ex.map((e, n) => ja(e, KEYS[l.k]?.[n], F.e[n])).join('')}</ul>
       <div class="foot row sticks"><button class="main" id="go">Luyện tập</button></div></div>`);
     bindNav(i, LESSONS.length, lesson, home);
     const quiz = () => start(i);
     on('go', quiz);
+    if (lib) on('lib', openAdj);
     document.querySelector('[data-mode=quiz]').onclick = quiz;
-    if (!l.show) return;
-    const draw = (w) => { // bảng chia: chạm từ khác để xem từ đó chia thế nào
-      $('table').innerHTML = `<div class="chips" role="group" aria-label="Chọn từ để chia">${[l.show, ...samples.filter((s) => s[0] !== l.show[0])].map((s) => `<button data-w="${esc(s[0])}" aria-pressed="${s[0] === w[0]}" lang="ja">${esc(s[0])}</button>`).join('')}</div>
-        <p class="soft"><span lang="ja">${kanaHi(w[0], w[1])}</span> ${rj(w[1], w[0])}: ${esc(w[2])}</p><dl class="forms">${l.forms.map((f) => `<div><dt>${esc('51ks'.includes(w[3]) && /^p[+-]$/.test(f) ? `${FORMS[f]} (hiện tại, tương lai)` : FORMS[f])}</dt><dd lang="ja">${tail(w[0], conj(w[0], w[3], f))}<small>${esc(conj(w[1], w[3], f))}</small><small>${rj(apart(conj(w[1], w[3], f)))}</small></dd></div>`).join('')}</dl>`;
-      $('table').querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => draw([l.show, ...samples].find((s) => s[0] === b.dataset.w)); });
+    if (!m?.w) return;
+    const draw = (n) => { // bảng chia: chạm từ khác để xem từ đó chia thế nào
+      const w = words[n];
+      $('table').innerHTML = `<div class="head"><p><span class="rb" lang="ja">${ruby(w[0], w[1])}</span><span>${esc(w[2])}</span></p>${speakBtn(`${w[0]}|${w[1]}`)}</div><dl>${rows(m, w)}</dl>`;
+      document.querySelectorAll('.gl [data-w]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === n));
     };
-    draw(l.show);
+    document.querySelectorAll('.gl [data-w]').forEach((b) => { b.onclick = () => draw(+b.dataset.w); });
+    draw(0);
   }
   const start = (i) => practice(makeQuestions(LESSONS[i], ROUND), LESSONS[i].t, i, () => lesson(i));
 
@@ -287,9 +293,11 @@ export function trackScreens({ show, on, esc, icon, getDb, save, logToday, speak
   /** Dòng kết quả cho mục Tra cứu, phần Từ. */
   function findWords(q) {
     const seen = new Set(), out = [];
-    for (const w of [...mine(), ...ALL, ...PLACES]) if (!seen.has(id(w)) && wordMatch(w, q)) { seen.add(id(w)); out.push(w); }
+    for (const w of [...mine(), ...ALL, ...PLACES, ...(q.trim() ? MORE : [])]) if (!seen.has(id(w)) && wordMatch(w, q)) { seen.add(id(w)); out.push(w); }
     return out;
   }
+  /** Luyện chia tính từ trong bảng; kind: '' cả hai, 'i' hoặc 'na'. */
+  const drillAdj = (kind, back) => practice(makeQuestions({ c: { words: ADJS.filter((w) => !kind || w[3] === kind), forms: ['p+', 'p-', 'pp+', 'pp-'] }, x: 'Đuôi い: bỏ い rồi thêm くない, かった, くなかった. Đuôi な: giữ nguyên từ, chỉ thay phần です.' }, 10), 'Luyện chia tính từ', null, back);
   const dueWords = () => { const day = dayNumber(), seen = new Set(); return [...mine(), ...ALL, ...PLACES].filter((w) => { const c = card(w), k = id(w); if (!c || c.due > day || seen.has(k)) return false; seen.add(k); return true; }); };
-  return { dueWords, openLesson: (k) => lesson(LESSONS.findIndex((l) => l.k === k)), vocabHome, grammarHome, findWords, wordRow, cards, card, keepBtn, nav, bindNav };
+  return { dueWords, drillAdj, openLesson: (k) => lesson(LESSONS.findIndex((l) => l.k === k)), vocabHome, grammarHome, findWords, wordRow, cards, card, keepBtn, nav, bindNav };
 }

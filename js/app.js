@@ -8,6 +8,7 @@ import { placeScreens, about } from './place.js';
 import { LOGO } from './logo.js';
 import { player } from './music.js';
 import { trackScreens } from './tracks.js';
+import { adjTable, findAdj } from './adjective.js';
 import { talkScreens } from './talk.js';
 import { boldJa, romajiWord } from './text.js';
 import { kanaHi, romajiHi, tell, LEGEND } from './pitch.js';
@@ -262,7 +263,7 @@ const BOOT = document.getElementById('boot'), WALKER = BOOT?.querySelector('svg'
 const booted = new Promise((done) => {
   if (!BOOT) return done();
   BOOT.querySelector('p').remove();
-  BOOT.insertAdjacentHTML('beforeend', `${logoHTML('hello')}${tuneBtn()}<button class="puff go" id="enter">Bắt đầu</button>`);
+  BOOT.insertAdjacentHTML('beforeend', `${logoHTML('hello')}<div class="forwho"><b>Dành cho người mới bắt đầu</b><span>Học tiếng Nhật từ con số 0 tới N5</span></div>${tuneBtn()}<button class="puff go" id="enter">Bắt đầu</button>`);
   wobble(document.getElementById('hello'), 1100);
   app.inert = true;
   setTimeout(() => { if (tune.blocked && BOOT.isConnected && !BOOT.classList.contains('bye')) BOOT.insertAdjacentHTML('beforeend', '<span class="hint">Chạm màn hình để bật nhạc</span>'); }, 1500);
@@ -610,7 +611,7 @@ const INDEX = buildIndex(KANJI);
 const T = { q: '', kind: 'kanji', pick: new Set() }; // giữ lại khi vào xem chữ rồi quay ra
 
 function table() {
-  show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Tra cứu</h1><div class="seg kind" role="group" aria-label="Tìm trong"><button data-kind="kanji">Kanji</button><button data-kind="word">Từ</button><button data-kind="talk">Câu</button></div></div>
+  show(`<div class="table"><div class="sticky"><div class="wrap"><div class="row top solo"><h1>Tra cứu</h1></div><div class="seg kind" role="group" aria-label="Tìm trong"><button data-kind="kanji">Kanji</button><button data-kind="word">Từ</button><button data-kind="adj">Tính từ</button><button data-kind="talk">Câu</button></div>
       <div class="searchbox">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gaku, がく, học, 学" aria-label="Tìm chữ bằng romaji, kana, Hán Việt hoặc nghĩa">
         <button class="icon" id="clear" aria-label="Xóa ô tìm">${icon('close')}</button></div>
       <div class="row count"><span id="n" aria-live="polite"></span><button class="link" id="all"></button></div></div></div>
@@ -630,14 +631,15 @@ function table() {
     $('list').querySelectorAll('input').forEach((x) => { x.checked = T.pick.has(x.value); });
   }
   function draw() {
-    const word = T.kind === 'word', talk = T.kind === 'talk';
-    line({ word: 'vocab', talk: 'talk', kanji: 'kanji' }[T.kind]);
-    found = talk ? C.findPhrases(T.q) : word ? W.findWords(T.q) : search(INDEX, T.q);
-    input.placeholder = talk ? 'thẻ, ポイント, fukuro' : 'gaku, がく, học, 学';
+    const word = T.kind === 'word', talk = T.kind === 'talk', adj = T.kind === 'adj';
+    line({ word: 'vocab', talk: 'talk', kanji: 'kanji', adj: 'grammar' }[T.kind]);
+    found = adj ? findAdj(T.q) : talk ? C.findPhrases(T.q) : word ? W.findWords(T.q) : search(INDEX, T.q);
+    input.placeholder = adj ? 'takai, たかい, cao, đắt' : talk ? 'thẻ, ポイント, fukuro' : 'gaku, がく, học, 学';
     $('clear').hidden = !T.q;
     app.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === T.kind));
     $('list').classList.toggle('words', word);
-    $('n').textContent = T.q.trim() ? `${found.length} kết quả` : `${found.length} ${talk ? 'câu, gõ để tìm' : word ? 'từ' : 'chữ'}`;
+    $('n').textContent = T.q.trim() ? `${found.length} kết quả` : `${found.length} ${talk ? 'câu, gõ để tìm' : word || adj ? 'từ' : 'chữ'}`;
+    if (adj) { adjTable($('list'), found, { esc, icon, speakBtn: sayOf, keepBtn: W.keepBtn, drill: (k) => W.drillAdj(k, table) }); return picks(); }
     if (talk) { $('list').innerHTML = found.slice(0, 60).map(C.phraseRow).join('') || '<li class="empty">Không thấy câu nào. Thử một từ ngắn hơn, như "túi", "trả tiền" hoặc "fukuro".</li>'; return picks(); }
     if (word) { $('list').innerHTML = found.map(W.wordRow).join('') || '<li class="empty">Không thấy từ nào. Thử gõ cách đọc (taberu, たべる) hoặc nghĩa (ăn).</li>'; return picks(); }
     $('list').innerHTML = found.map((c, i) => {
@@ -687,7 +689,7 @@ function settings() {
     <div class="field"><p id="cloud">${CLOUD[store.status()] || CLOUD.local}</p><div class="row"><button id="file">Lưu tệp sao lưu</button><label class="btn" for="pick">Mở tệp sao lưu</label><input type="file" id="pick" accept=".json,application/json,text/plain" hidden></div><p class="say" id="say" aria-live="polite" style="margin:0"></p></div>
     <div class="field"><div class="lab">Học lại từ đầu</div><div class="row" id="wipe-row"><button id="wipe">Xóa tiến độ</button></div></div>
     <h2>Nguồn và giấy phép</h2>
-    <p class="credit">Nét viết: KanjiVG, © Ulrich Apel, CC BY-SA 3.0. Cách đọc: KANJIDIC2, EDRDG, CC BY-SA 4.0.</p>
+    <p class="credit">Nét viết: KanjiVG, © Ulrich Apel, CC BY-SA 3.0. Cách đọc: KANJIDIC2; định nghĩa tính từ viết theo JMdict; đều của EDRDG, CC BY-SA 4.0.</p>
     <p class="credit">Giọng đọc: ${V.counts().tofugu + V.counts().alive} từ do người Nhật nói giọng Tokyo thu, gồm ${V.counts().alive} từ của <a href="https://kanjialive.com" target="_blank" rel="noopener">Kanji alive</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) và ${V.counts().tofugu} từ của Tofugu và WaniKani (CC BY-SA 4.0); đã cắt khoảng lặng và cân độ to. Phần còn lại là giọng tổng hợp Supertonic 3 (Supertone Inc.), được nắn cao độ theo trọng âm trong từ điển bằng OpenJTalk.</p>
     <p class="credit">Giọng cao thấp (chữ đỏ) là giọng Tokyo. Chỉ tô từ có ít nhất hai nguồn khớp nhau, hoặc có trong OJAD; từ chưa đủ nguồn thì để trống. Nguồn: Kanjium của Uros O. (CC BY-SA 4.0), UniDic, Wadoku, và OJAD của Đại học Tokyo.</p>
     <p class="credit">Danh sách từ N5 đối chiếu với Open Anki JLPT Decks (MIT). JLPT không công bố danh sách chính thức. Tranh và nhạc do app tự làm.</p></div>`);
@@ -723,7 +725,7 @@ function settings() {
 /* ---------- Ghép các phần ---------- */
 const base = { show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: CHEER, head: head3, line, verdict, speakBtn: sayOf, inFlow: () => !!flow };
 const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about, walker: WALKER });
-const W = trackScreens({ ...base, topBar, ring, sign, bindSign });
+const W = trackScreens({ ...base, openAdj: () => { T.kind = 'adj'; T.q = ''; Y.table = 0; table(); }, topBar, ring, sign, bindSign });
 const M = placeScreens({ ...base, ring, cards: W.cards, card: W.card, keepBtn: W.keepBtn, nav: W.nav, bindNav: W.bindNav, openWord: (w, back) => P.word(w, null, back, 'place') });
 const S = shadowScreens({ ...base });
 const C = talkScreens({ ...base, shadow: S.shadow });

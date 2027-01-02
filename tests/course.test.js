@@ -6,6 +6,7 @@ import { stages, steps, WHY, N, vid } from '../js/course.js';
 import { VOCAB } from '../js/vocab.js';
 import { KANJI } from '../js/data.js';
 import { GRAMMAR } from '../js/grammar.js';
+import { ADJS } from '../js/tracks.js';
 import { PHRASES } from '../js/phrases.js';
 import { CULTURE, SOURCES } from '../js/culture.js';
 import { ICONS } from '../js/stamps.js';
@@ -65,6 +66,7 @@ test('bảng chữ: chữ nào cũng có nét viết; câu hỏi có một đáp
 test('mọi chỗ có nút loa đều có tiếng thu sẵn', () => {
   const ix = JSON.parse(readFileSync('data/v/index.json', 'utf8')), c = ix.c, strip = (t) => bare(t).replace(/\s/g, '');
   const need = new Set([
+    ...ADJS.map((w) => `${w[0]}|${w[1]}`), ...GRAMMAR.flatMap(([, g]) => g.flatMap((l) => (l.q || []).map((q) => q[0].replace('＿', q[3])))),
     ...WORDS.map((w) => `${w[0]}|${w[1]}`), ...KANA.flatMap((l) => l.cs.map(voiceKey)), ...KANA.flatMap((l) => Array.from({ length: 6 }, () => questions(l)).flat().map((q) => q.key)), ...EXTRA.map((e) => e[0]), ...CULTURE.map((x) => x[6][0].replace(/ /g, '')),
     ...GRAMMAR.flatMap(([, g]) => g.flatMap((l) => l.ex.map((e) => e[0]))), ...PREFS.map((p) => `${p.w}|${p.r}`),
     ...PHRASES.flatMap(([, ss]) => ss.flatMap((s) => [...s.hear.flatMap((h) => [h.s[0], ...h.a.map((a) => a[0])]), ...s.say.flatMap((x) => Object.values(x.w).map((w) => w[0])), ...s.talk.flatMap((t) => t.l.map((l) => l[1]))])),

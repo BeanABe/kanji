@@ -40,7 +40,9 @@ export function conj(w, cls, form) {
 export function mistakes(w, cls, form) {
   const s = w.slice(0, -1);
   if (cls === 'i') {
-    return { 'p+': [s + 'です', w + 'だ'], 'p-': [w + 'じゃありません', s + 'じゃないです'], 'pp+': [w + 'でした', s + 'でした'], 'pp-': [w + 'じゃありませんでした', s + 'くないでした'],
+    // 暖か, 赤, 黄色 tự nó cũng là từ thật: 暖かでした không sai, nên không dùng làm phương án sai
+    const real = /(か|色)い$|^[赤青白黒丸]い$/.test(w);
+    return { 'p+': [real ? w + 'ます' : s + 'です', w + 'だ'], 'p-': [w + 'じゃありません', real ? s + 'いないです' : s + 'じゃないです'], 'pp+': [w + 'でした', real ? s + 'いかったです' : s + 'でした'], 'pp-': [w + 'じゃありませんでした', s + 'くないでした'],
       's+': [w + 'だ'], 's-': [w + 'じゃない', s + 'ない'], 'sp+': [w + 'だった', s + 'いかった'], 'sp-': [w + 'じゃなかった', s + 'くないかった'], te: [w + 'で', s + 'いて'] }[form];
   }
   if (cls === 'na' || cls === 'n') {
