@@ -257,12 +257,10 @@ document.addEventListener('click', (e) => {
   document.querySelectorAll('.tune').forEach((x) => x.setAttribute('aria-pressed', db.set.music));
 }, true);
 
-// Màn hình chào: mèo đi bộ đến khi người học bấm Bắt đầu.
+// Màn hình chào: mèo đi mãi một hướng, cảnh trôi vòng lặp phía sau, đến khi người học bấm Bắt đầu.
 const BOOT = document.getElementById('boot'), WALKER = BOOT?.querySelector('svg').outerHTML || ''; // dùng lại mèo đi bộ ở chỗ khác
 const booted = new Promise((done) => {
   if (!BOOT) return done();
-  const leg = Math.max(5, (innerWidth - 140) / 26);
-  BOOT.style.setProperty('--leg', leg + 's'); BOOT.style.setProperty('--k', leg);
   BOOT.querySelector('p').remove();
   BOOT.insertAdjacentHTML('beforeend', `${logoHTML('hello')}${tuneBtn()}<button class="puff go" id="enter">Bắt đầu</button>`);
   wobble(document.getElementById('hello'), 1100);

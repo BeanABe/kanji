@@ -39,10 +39,7 @@ bag |= rest & ~body & (np.mgrid[0:H, 0:W][1] > 275)  # viền mảnh của bút 
 def cut(a, name, box=None):
     im = Image.fromarray(a); b = box or im.getbbox(); im.crop(b).save(OUT / f"{name}.webp", quality=90, method=6); print(name, b[0], b[1], b[2] - b[0], b[3] - b[1])
 shirt = grow(body, 9, bag); cut(shirt, "body")
-# lúc mèo quay sang phải, cả hình bị lật gương: lật sẵn chữ 漢 trên áo để lật xong vẫn đọc xuôi
-yy, xx = np.mgrid[0:H, 0:W]; mid = 102.5 + (381 - yy) * .06; inside = ((xx - mid) / 16.6) ** 2 + ((yy - 381) / 21.6) ** 2 < 1
-turned = shirt.copy(); src_x = np.clip(np.round(2 * mid - xx).astype(int), 0, W - 1); turned[inside] = shirt[yy[inside], src_x[inside]]; cut(turned, "body2", Image.fromarray(shirt).getbbox())
-cut(grow(bag, 1, body), "bag"); cut(grow(tail, 9, body & (np.mgrid[0:H, 0:W][0] > 500)), "tail")
+cut(grow(bag, 1, body), "bag"); cut(grow(tail, 9, body & (np.mgrid[0:H, 0:W][0] > 500)), "tail")  # đuôi sau đó được bỏ vài sợi viền lẻ bằng cv2.MORPH_OPEN 7x7, giữ mảng lớn nhất
 # bàn chân gần: từ mép ống quần xuống; cổ chân kéo dài lên để giấu trong ống quần
 ft = poly((137, 598), (160, 601), (186, 599), (213, 590), (222, 660), (100, 664), (101, 640), (104, 630), (109, 621), (117, 613), (128, 609), (137, 610)) & (side[..., 3] > 0)
 f = side.copy(); f[..., 3] = np.minimum(side[..., 3], cv2.GaussianBlur(ft.astype(np.float32), (0, 0), .7) * 255); K = 4
