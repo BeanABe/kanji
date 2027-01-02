@@ -21,7 +21,7 @@ function cashier() {
     + paint(shelf(92) + shelf(196) + shelf(300) + goods + L('M548 -4V22M666 -4V22', '#b9a58c', 3) + R(530, 20, 154, 50, 10, '#4f9e94', 1) + T(590, 55, 28, 'レジ', '#fff') + E(650, 45, 17, 17, '#fff') + T(650, 54, 25, '3', '#3f857c')
       + clerk + reg + counter + tray
       + cust + carry([206, 142], -1, [158, 338], '#86b2df', G(-157, -285, bag), 94)
-      + reach([478, 138], -1, [402, 240], '#fffaf2', 'flat') + hold([206, 142], 1, [321, 228], '#86b2df', 'pinch', card, { at: -10 })
+      + reach([478, 138], -1, [391, 238], '#fffaf2', 'flat') + hold([206, 142], 1, [321, 228], '#86b2df', 'pinch', card, { at: -10 })
       + basket), 'Khách đưa thẻ tích điểm cho nhân viên thu ngân');
 }
 

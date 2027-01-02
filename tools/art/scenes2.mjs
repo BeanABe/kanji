@@ -27,7 +27,7 @@ function hospital() {
     + counter(330, '#f2b6b4') + reader + paper(592, 300, -8, 70, 46, 3)
     + person(200, 152, 1, { ...learner, look: .9, worry: true, mask: true, legs: JEAN, top: TOP.crew(BLUE) })
     + hold([200, 152], 1, [305, 234], BLUE, 'pinch', G(338, 226, R(-28, -18, 56, 36, 5, '#f3cfd6', 1) + E(-2, -2, 7, 8, '#fff', '#c9a0a8') + L('M9 -7H22M9 2H22M-2 12H22', '#b5707c', 2.600), 1, -8), { at: -10 }) + reach([200, 152], -1, [150, 158], BLUE, 'flat', { f1: .7, f2: .95, hs: .92 })
-    + reach([520, 158], -1, [402, 246], '#f7bcc0', 'flat') + reach([520, 158], 1, [584, 286], '#f7bcc0', 'flat', { ha: -10 }),
+    + reach([520, 158], -1, [386, 242], '#f7bcc0', 'flat') + reach([520, 158], 1, [584, 286], '#f7bcc0', 'flat', { ha: -10 }),
   'Người bệnh đeo khẩu trang đưa thẻ ở quầy tiếp nhận');
 }
 const shelfBooks = (x, y, w) => R(x, y, w, 9, 3, '#c98f5c', 1);

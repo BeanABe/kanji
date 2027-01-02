@@ -68,48 +68,20 @@ function sleeve(S, K, W, q, f, { cuff, hand, ha, hs, side, thumb, part, w, frame
   const cut = `<clipPath id="${clip}"><path d="M${W[0] + n[0] * 1.2 - n[1] * far} ${W[1] + n[1] * 1.2 + n[0] * far}L${W[0] + n[0] * 1.2 + n[1] * far} ${W[1] + n[1] * 1.2 - n[0] * far}L${W[0] - n[0] * far + n[1] * far} ${W[1] - n[1] * far - n[0] * far}L${W[0] - n[0] * far - n[1] * far} ${W[1] - n[1] * far + n[0] * far}Z"/></clipPath>`;
   const put = `translate(${W[0].toFixed(1)} ${W[1].toFixed(1)}) rotate(${g.toFixed(1)}) scale(${(q * hs).toFixed(3)} ${(flip ? -q * hs : q * hs).toFixed(3)})`, m = q * hs, v = flip ? -m : m;
   if (frame) Object.assign(frame, { deg: g, flip, k: m, g: (t) => `<g transform="${put}">${t}</g>`, p: (a, b) => [W[0] + Math.cos(rd) * a * m - Math.sin(rd) * b * v, W[1] + Math.sin(rd) * a * m + Math.cos(rd) * b * v] });
-  const art = HAND[hand] || (HOLD[hand.slice(0, -2)] || {})[hand.slice(-1)], palm = art ? `<g transform="${put}">${typeof art === 'function' ? art(w) : art}</g>` : '';
+  const art = HAND[hand] ?? (HOLD[hand.slice(0, -2)] || {})[hand.slice(-1)], palm = art ? `<g transform="${put}">${typeof art === 'function' ? art(w) : art}</g>` : '';
   if (part === 'hand') { // lớp trước chỉ hiện từ cổ tay trở ra, không đè lên tay áo
     const c2 = 'c' + uid++, ax = W[0] + n[0] * 1.5, ay = W[1] + n[1] * 1.5;
     return `<clipPath id="${c2}"><path d="M${ax - n[1] * far} ${ay + n[0] * far}L${ax + n[1] * far} ${ay - n[0] * far}L${ax + n[1] * far + n[0] * far} ${ay - n[0] * far + n[1] * far}L${ax - n[1] * far + n[0] * far} ${ay + n[0] * far + n[1] * far}Z"/></clipPath><g clip-path="url(#${c2})">${palm}</g>`;
   }
   return `${part === 'arm' ? '' : palm}${cut}${line((i) => i < top)}<g clip-path="url(#${clip})">${line((i) => i >= top)}</g>${cutAt((i) => i < top).map((i) => disc(i, rad(i) - 1, f)).join('')}<g clip-path="url(#${clip})">${cutAt((i) => i >= top).map((i) => disc(i, rad(i) - 1, f)).join('')}</g>${L(ends, cuff || c, cuff ? 5 : 2)}`;
 }
-/* bàn tay: cổ tay ở gốc, ngón hướng +x, ngón cái phía -y; dài 40 khi xòe, 29 khi nắm */
-const sk = (d) => P(d, SKIN, SKL, 2), fl = (d, w = 1.7) => L(d, SKL, w);
-export const HAND = {
-  rest: sk('M-7 -9C2 -11 12 -12 20 -10C30 -8 38 -3 39 2C40 7 35 9 30 9C22 12 8 12 -7 9Z') + fl('M24 3C29 3 33 4 37 5M22 -3C28 -3 33 -2 38 0') + sk('M1 -9C7 -16 17 -17 23 -12C26 -9 24 -5 20 -5C15 -6 10 -5 6 -2'),
-  grip: sk('M-7 -9C-1 -14 10 -15 18 -13C26 -12 30 -6 29 1C29 9 24 14 15 14C7 14 -1 13 -7 9Z') + fl('M28 -4C23 -5 19 -4 16 -3M29 3C24 2 20 3 17 4M26 9C22 8 19 9 17 10') + sk('M1 -10C5 -17 15 -18 20 -13C23 -9 20 -5 15 -5C11 -6 8 -5 5 -3'),
-  flat: sk('M-7 -9C4 -12 14 -11 24 -8L38 -4C43 -2 42 4 37 4L24 5C17 10 4 12 -7 9Z') + fl('M38 0C32 -2 27 -2 23 -1') + sk('M3 -9C8 -16 15 -21 21 -21C26 -20 25 -14 21 -12C17 -10 14 -7 12 -3'),
-  point: sk('M10 -10L36 -11C42 -11 42 -3 36 -3L18 -1Z') + sk('M-7 -9C0 -13 12 -14 18 -8C22 -4 24 2 22 8C19 14 4 13 -7 9Z') + fl('M22 0C18 -1 14 0 12 1M22 6C18 5 15 6 13 7') + sk('M1 -9C6 -14 14 -14 17 -9C19 -5 15 -3 11 -3'),
-  wave: (() => { const fg = ['M10 -7L28 -17', 'M14 -3L36 -7', 'M14 3L36 4', 'M11 8L30 14'], th = 'M3 -7L9 -23'; return [...fg, th].map((d) => L(d, SKL, 11.6)).join('') + P('M-7 -9C0 -14 14 -14 19 -6C22 2 18 13 8 13C2 13 -3 11 -7 9Z', SKIN, SKL, 2) + [...fg, th].map((d) => L(d, SKIN, 8.2)).join('') + P('M-5 -8C1 -12 13 -12 17 -5C20 2 16 11 8 11C2 11 -2 10 -5 8Z', SKIN) + fl('M4 4C8 6 13 5 15 1', 1.4); })(),
-};
-
-/* ---------- Tay cầm đồ vật: hai lớp, đồ vật kẹp ở giữa ----------
-   b = phần nằm sau đồ vật, f = phần nằm trước. Ngón tay vẽ từng ngón, bề ngang 4 ngón bằng lòng bàn tay.
-   Nguyên tắc: ngón cái và bốn ngón kia luôn ở hai phía của đồ vật (tips.clip-studio.com/en-us/articles/6887, 6941; animeoutline.com, 6 kiểu cầm).
-   Tọa độ như HAND: cổ tay ở gốc, +x theo bàn tay, ngón cái phía -y. w = bề ngang đồ vật. */
-const fin = (pts, r = 2.9) => { const d = 'M' + pts.map((p) => p.join(' ')).join('L'); return L(d, SKL, 2 * r + 3.6) + L(d, SKIN, 2 * r); };
-const skin = (d) => P(d, SKIN); // mảng da không viền, để nối ngón vào bàn tay
-const PALM = sk('M-7 -9C-2 -12 8 -13 15 -11C19 -8 19 9 15 12C8 14 -2 12 -7 9Z');
-const row = (f) => [0, 1, 2, 3].map((i) => f(i, -8 + 5.5 * i)).join('');
-const thumbOn = (pts, r = 3.7) => fin(pts, r) + skin(`M${pts[0][0] - 4} ${pts[0][1] - 3}L${pts[0][0] + 3} ${pts[0][1] - 3.4}L${pts[0][0] + 5} ${pts[0][1] + 5}L${pts[0][0] - 4} ${pts[0][1] + 6}Z`);
-export const HOLD = {
-  // kẹp vật phẳng (thẻ, giấy, hộp): bốn ngón đỡ phía sau, ngón cái đè phía trước
-  pinch: { b: row((i, y) => fin([[12, y], [[33, 36, 34, 29][i], y * .92]])) + PALM, f: thumbOn([[1, -6], [10, -8], [23, -4]]) },
-  // nắm quanh một thanh (quai túi, cán, vô lăng): thanh nằm dọc theo y ở x = 17; bốn ngón vòng ra trước, đầu ngón chạm lòng bàn tay, ngón cái khóa lại
-  fist: { b: PALM, f: row((i, y) => fin([[24, y + .4], [11.5, y + .2]])) + thumbOn([[0, -7], [6, -12.5], [16, -11]]) },
-  // cầm bút: ngón cái và ngón trỏ kẹp thân bút, ngón giữa đỡ dưới, hai ngón còn lại co vào
-  pen: { b: PALM + fin([[13, 9], [19, 10.5]]) + fin([[14, 5], [24, 7]]) + fin([[14, 1], [28, 4]]), f: fin([[11, -8], [22, -8.5], [32, 1]]) + skin('M4 -10L13 -10.4L14 -5L6 0Z') + thumbOn([[2, -1], [13, 1.5], [26, 1]], 3.4) },
-  // ôm vật đứng (ly, hộp sữa): lòng bàn tay áp một bên, bốn ngón vòng qua mặt trước, ngón cái ở mặt sau
-  wrap: { b: fin([[3, -8], [14, -13], [22, -12]], 3.5), f: PALM + row((i, y) => fin([[10, y], [[31, 33, 32, 28][i], y * .95]])) + skin('M-5 -7.5L9 -9.5C13 -4 13 5 9 10.5L-5 8Z') },
-  // tay ở sau vật, bốn ngón vòng qua mép ra mặt trước (bưng thùng): mép vật ở x = 20
-  edge: { b: PALM, f: row((i, y) => fin([[19, y], [[8, 6, 7, 9][i], y]])) },
-  // điện thoại nằm trong lòng bàn tay: bốn ngón ở lưng máy, đầu ngón ló ra mép kia, ngón cái ở mép này
-  phone: { b: row((i, y) => fin([[10, y], [30, y]])) + PALM, f: (w) => row((i, y) => fin([[9 + w + 2.4 - [0, 0, .6, 2][i], y * .95], [9 + w - 1.5, y * .95]], 2.6)) + thumbOn([[0, -6], [8, -10], [19, -9]]) },
-  // điện thoại áp tai: lưng máy tựa vào lòng bàn tay, ngón cái dọc theo mép máy về phía mặt, khớp bốn ngón lộ phía ngoài
-  ear: { b: row((i, y) => fin([[9 + 5.3 * i, 3], [10 + 5.3 * i, 10 - i * .7]], 2.7)) + PALM, f: fin([[3, -10.5], [9, -8], [21, -4.5]], 3.6) + skin('M-5 -11L4 -13.5L7 -8L1 -7.5L-4 -8Z') },
-};
+/* Bàn tay: một hình tròn, không vẽ ngón, giống nhau ở mọi nhân vật. Cổ tay ở gốc, +x theo cánh tay, bán kính lớn hơn cổ tay áo một chút. */
+const ball = (x = 9.5, r = 12.4) => E(x, 0, r, r, SKIN, SKL);
+export const HAND = { rest: ball(), grip: ball(), flat: ball(), point: ball(), wave: ball() + L('M14 -20C20 -19 25 -15 27 -10M14 20C20 19 25 15 27 10', '#e0a27c', 2.600) };
+/* Cầm đồ vật: đồ vật nằm trên tay áo, bàn tay tròn đè lên mép, lên quai hay lên cán. b = lớp sau, f = lớp trước.
+   Mỗi kiểu chỉ khác chỗ đặt đồ vật so với bàn tay: pinch mép ở x = 15, fist thanh ở x = 17 (dọc theo y), edge tay vòng sau vật ló ra ở mép x = 20. */
+export const HOLD = Object.fromEntries(Object.entries({ pinch: 12, fist: 14.5, pen: 11, wrap: 12, phone: 12, ear: 10 }).map(([k, x]) => [k, { b: '', f: ball(x) }]));
+HOLD.edge = { b: '', f: ball(18) };
 /** Vẽ tay cầm đồ vật. thing: chuỗi SVG, hoặc hàm nhận khung bàn tay {g, p, deg, flip, k} để đặt đồ vật đúng chỗ. o.at = góc bàn tay (độ). */
 export function hold(rig, side, to, f, type, thing, o = {}) {
   const h = {}, back = reach(rig, side, to, f, type + '.b', { ...o, frame: h }), front = reach(rig, side, to, f, type + '.f', { ...o, part: 'hand' });

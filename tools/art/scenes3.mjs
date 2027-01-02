@@ -40,7 +40,7 @@ function self() {
   const milk = G(432, 244, P('M-15 -30L-9 -44H9L15 -30V10H-15Z', '#fffefa', '#a9b8c6') + R(-15, -20, 30, 16, 0, '#7fb0de'), 1, 14);
   return scene('#eaf3ea', kiosk + basket
     + person(284, 160, .82, { ...learner, look: .9, mouth: 'talk', brow: 3, legs: JEAN, top: TOP.crew(BLUE, 160), rest: 'L', col: BLUE })
-    + hold([284, 160, .82], 1, [411, 250], BLUE, 'wrap', (h) => G(h.p(21, 0)[0] - 432, h.p(21, 0)[1] - 244, milk), { at: -2 })
+    + hold([284, 160, .82], 1, [411, 250], BLUE, 'wrap', (h) => G(h.p(29, -3)[0] - 432, h.p(29, -3)[1] - 244, milk), { at: -2 })
     + person(668, 164, .8, { hair: 'bun', c: 'brown', look: -.9, mouth: 'open', legs: '#59636f', shoe: '#3b3634', top: TOP.shirt('#fffaf2', 160), over: apron('#6fae8a', 150), arms: arm(-1, [-90, 52], '#fffaf2', 'point', { ha: -36 }), rest: 'R', col: '#fffaf2' }),
   'Nhân viên chỉ cách dùng máy tự tính tiền', floor('#e3e0d6'));
 }
@@ -72,7 +72,7 @@ function chat() {
     + plate(232, 364, [210, 230, 252].map((x) => E(x, 354, 13, 10, '#d9924f', 1)).join('') + E(262, 360, 7, 5, '#8fc49a', 1)) + plate(486, 364, [0, 1, 2].map((i) => L(`M${456 + i * 20} 368L${476 + i * 20} 346`, '#d9a066', 3) + E(470 + i * 20, 352, 8, 6, '#a86238', 1)).join('')) + plate(360, 364, [342, 360, 378].map((x) => P(`M${x - 9} 360C${x - 10} 346 ${x + 10} 346 ${x + 9} 360Z`, '#9ccb7d', 1)).join(''))
     + hold([360, 184, .94], -1, [330, 284], '#a99bd0', 'fist', (h) => G(...h.p(44, 0), `<g transform="scale(-1 1)">${beer(0, 12)}</g>`), { at: 0 })
     + hold([570, 196, .94], -1, [460, 286], '#a6d0b4', 'fist', (h) => beer(h.p(44, 0)[0], h.p(44, 0)[1] + 12, -4), { at: 180 })
-    + hold([150, 196, .94], 1, [276, 282], BLUE, 'wrap', (h) => juice(h.p(22, 0)[0], h.p(22, 0)[1] + 10, 4), { at: -6 }),
+    + hold([150, 196, .94], 1, [276, 282], BLUE, 'wrap', (h) => juice(h.p(29, -2)[0], h.p(29, -2)[1] + 10, 4), { at: -6 }),
   'Cạn ly cùng đồng nghiệp');
 }
 function bring() {
@@ -102,7 +102,7 @@ function bill() {
     + person(566, 158, 1, { hair: 'kid', c: 'black', look: -.9, eyes: 'happy', mouth: 'open', hat: P('M-52 -10C-58 -48 -34 -70 0 -70C34 -70 58 -48 52 -10C30 -28 -30 -28 -52 -10Z', '#fffaf0', '#c9bfae') + P('M-53 -6C-30 -27 30 -27 53 -6L54 -22C32 -42 -32 -42 -54 -22Z', '#6d92c4', 1), top: torso(130, '#6d92c4') + P('M-17 -1L-3 44L17 -1L9 -3C4 5 -4 5 -9 -3Z', '#fffaf2', '#c5cbd6') + L('M-17 0L-3 46M17 0L-8 62', dark('#6d92c4'), 2.400) })
     + bowls + counter(380, '#9db8dc', '#b98355') + G(662, 304, R(-44, -52, 88, 46, 6, '#59636f', 1) + R(-36, -45, 72, 30, 4, '#eaf6f4', '#aebfc0') + T(0, -23, 20, '¥2,400', '#c8503f') + R(-50, -10, 100, 14, 4, '#7d8794', 1)) + G(470, 304, P('M-48 4L-42 -12H42L48 4Z', '#6b4530', 1) + P('M-30 -6H6L10 -14H-26Z', '#a9d0b0', 1) + E(24, -8, 7, 4, '#dfe3e6', '#a5adb5'))
     + person(304, 150, 1, { hair: 'bob', c: 'chest', look: .9, eyes: 'happy', mouth: 'open', legs: '#7f93b8', top: TOP.crew('#ef9aa5'), rest: 'L', col: '#ef9aa5' })
-    + reach([566, 158], -1, [474, 250], '#6d92c4', 'flat') + hold([304, 150], 1, [408, 238], '#ef9aa5', 'pinch', G(434, 228, R(-19, -32, 38, 62, 3, '#fffefa', '#cbbfae') + R(-12, -38, 24, 12, 3, '#8d949c', 1) + T(0, -8, 13, '伝票', '#c8594a') + L('M-11 2H11M-11 12H11M-11 21H3', '#a9b3bd', 2.400), 1, 10), { at: -8 }),
+    + reach([566, 158], -1, [464, 246], '#6d92c4', 'flat') + hold([304, 150], 1, [408, 238], '#ef9aa5', 'pinch', G(434, 228, R(-19, -32, 38, 62, 3, '#fffefa', '#cbbfae') + R(-12, -38, 24, 12, 3, '#8d949c', 1) + T(0, -8, 13, '伝票', '#c8594a') + L('M-11 2H11M-11 12H11M-11 21H3', '#a9b3bd', 2.400), 1, 10), { at: -8 }),
   'Cầm phiếu ra quầy tính tiền ở nhà hàng');
 }
 function sos() {

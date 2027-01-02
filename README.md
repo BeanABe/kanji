@@ -69,7 +69,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/grader.js` | Chấm nét |
 | `js/srs.js` | Lịch ôn |
 | `js/tracks.js` | Màn hình Từ mới và Ngữ pháp |
-| `js/pics.js`, `img/s/` | Tranh minh họa cho cả 32 tình huống; vẽ bằng mã trong `tools/art/`, tạo lại bằng `npm run art`. Tay người dựng theo xương: bắp tay, cẳng tay, bàn tay theo tỷ lệ 5 : 4 : 3 ([Clip Studio](https://www.clipstudio.net/oekaki/archives/164836)), `tests/art.test.js` báo lỗi nếu tay bị kéo dài. Tay cầm đồ vẽ hai lớp, đồ vật kẹp giữa ngón cái và bốn ngón (theo hướng dẫn vẽ của Clip Studio: [cầm điện thoại](https://tips.clip-studio.com/en-us/articles/6887), [cầm bút](https://tips.clip-studio.com/ja-jp/articles/6941)) |
+| `js/pics.js`, `img/s/` | Tranh minh họa cho cả 32 tình huống; vẽ bằng mã trong `tools/art/`, tạo lại bằng `npm run art`. Tay người dựng theo xương: bắp tay, cẳng tay, bàn tay theo tỷ lệ 5 : 4 : 3 ([Clip Studio](https://www.clipstudio.net/oekaki/archives/164836)), `tests/art.test.js` báo lỗi nếu tay bị kéo dài. Bàn tay là một hình tròn, không vẽ ngón, đè lên mép hay quai đồ vật |
 | `img/logo/`, `js/logo.js` | Logo tách thành từng chữ, tạo bằng `tools/build_logo.py` từ hình của chủ app |
 | `img/cat/`, `icons/` | Mèo lữ hành: dáng đứng, dáng vẫy, mảnh rời để đi bộ, biểu tượng app; tạo bằng `tools/build_cat.py` từ hình của chủ app |
 | `js/music.js` | Nhạc nền: giai điệu viết riêng cho app trên âm giai ヨナ抜き長音階, máy tự tạo tiếng gảy dây (Karplus-Strong), không dùng file nhạc nào |

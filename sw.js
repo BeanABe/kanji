@@ -1,6 +1,6 @@
 // Chạy offline: mở từ bộ nhớ đệm trước, đồng thời tải bản mới cho lần mở sau.
 // Đổi VERSION khi thêm hoặc bớt file.
-const VERSION = 'v20';
+const VERSION = 'v21';
 const FONTS = [400, 600, 700].flatMap((w) => ['latin', 'vietnamese'].map((s) => `fonts/signika-${s}-${w}-normal.woff2`));
 const LOGO = ['base', 'K', 'a', 'n', 'j', 'i', 'B', 'u', 'd', 'leaf', 'kan', 'ji', 'ba', 'do'].map((k) => `img/logo/${k}.webp`);
 const CAT = ['hi', 'wave', 'face', 'body', 'bag', 'tail', 'foot'].map((k) => `img/cat/${k}.webp`).concat(['start', 'path', 'far', 'hills', 'near', 'road'].map((k) => `img/road/${k}.svg`));

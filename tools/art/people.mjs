@@ -29,10 +29,10 @@ export const waveArm = (side, col, k = 1) => reach([0, 0, 1, k], side, local(sid
 export const restAt = ([x, y, s], side, out = 0) => [x + side * (47 + out) * s, y + 205 * s];
 // điện thoại áp tai: vẽ sau đầu; khuỷu hơi đưa về phía trước
 export const phoneArm = (side, col, kind = 'smart') => hold([0, 0, 1], side, [side * 60, 24], col, 'ear', (h) => h.g(kind === 'smart' ? R(-10, -9, 47, 15, 4.5, '#4b5563', 1) : P('M-15 -14C-15 -18 -2 -18 -1 -13L1 -7C9 -5 19 -5 27 -7L29 -13C30 -18 43 -18 43 -14C44 -2 42 6 36 7C22 9 6 9 -8 7C-14 6 -16 -2 -15 -14Z', '#59636f', 1)), { at: -90 + side * 9, thumb: side, f1: .64, f2: 1 });
-/** tay cầm bút; đầu bút ở (43, 11) của bàn tay */
-export const PEN = (c, tip = INK) => (h) => h.g(L('M43 11L39.500 8', tip, 3.600) + L('M39 7.500L-4 -25', dark(c, .25), 6) + L('M39 7.500L-4 -25', c, 4));
+/** tay cầm bút: cán bút xuyên qua sau bàn tay, đầu bút ở (41, 14) */
+export const PEN = (c, tip = INK) => (h) => h.g(L('M41 14L37 10.800', tip, 3.600) + L('M37 10.800L-5 -23', dark(c, .25), 6) + L('M37 10.800L-5 -23', c, 4));
 /** tay cầm điện thoại dựng đứng, màn hình quay về người xem; w = bề ngang máy */
-export const phoneHand = (rig, side, to, at, col, screen, w = 29, o = {}) => hold(rig, side, to, col, 'phone', (h) => { const [x, y] = h.p(9 + w / 2, 0); return G(x, y, R(-w / 2, -w * .95, w, w * 1.9, 5, '#4b5563', 1) + R(-w / 2 + 4, -w * .95 + 5, w - 8, w * 1.9 - 12, 2.500, '#e9f4f2') + screen, h.k, Math.abs(at) > 90 ? at - 180 : at); }, { at, w, ...o });
+export const phoneHand = (rig, side, to, at, col, screen, w = 29, o = {}) => hold(rig, side, to, col, 'phone', (h) => { const [x, y] = h.p(16 + w / 2, -4); return G(x, y, R(-w / 2, -w * .95, w, w * 1.9, 5, '#4b5563', 1) + R(-w / 2 + 4, -w * .95 + 5, w - 8, w * 1.9 - 12, 2.500, '#e9f4f2') + screen, h.k, Math.abs(at) > 90 ? at - 180 : at); }, { at, w, ...o });
 /** vật xách tay: điểm giữa quai đặt đúng vào nắm tay; thing vẽ với gốc ở giữa quai */
 export const carry = (rig, side, to, col, thing, at = 92, s = 1, o = {}) => hold(rig, side, to, col, 'fist', (h) => G(...h.p(17, 1), thing, s), { at, ...o });
 // hai tay chắp trước bụng khi cúi chào
