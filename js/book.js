@@ -5,7 +5,7 @@ import { readingKey } from './search.js';
 import { kanaHi, tell, load as loadPitch } from './pitch.js';
 import * as store from './store.js';
 
-export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about }) {
+export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about, walker }) {
   const $ = (id) => document.getElementById(id);
   const day = (t) => new Intl.DateTimeFormat('vi', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(t);
   const thumb = (src, alt = '') => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src || '') ? `<img src="${src}" alt="${esc(alt)}">` : '');
@@ -100,7 +100,7 @@ export function bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, rea
       const st = store.status();
       $('list').innerHTML = hit.map((w) => `<li class="one"><button class="entry word" data-w="${esc(w.id)}"><span class="face pic">${thumb(store.scanOf(w)?.thumb) || `<span lang="ja">${esc(w.w[0])}</span>`}</span>
         <span class="what"><b class="ja" lang="ja">${w.w === w.r ? kanaHi(w.w, w.r) : esc(w.w)}</b> ${w.w === w.r ? '' : `<small lang="ja">${kanaHi(w.w, w.r)}</small> `}<small class="rj">${rj(w.r, w.w)}</small><span class="r">${esc(w.vi)}</span><small>${day(w.at)}</small></span></button></li>`).join('')
-        || `<li class="empty">${st === 'loading' ? 'Đang mở Sổ từ.' : st === 'slow' ? 'Chưa mở được Sổ từ. Kiểm tra mạng, app sẽ tự thử lại.' : all.length ? 'Không thấy từ nào.' : 'Chưa có từ nào. Chạm ngôi sao cạnh một từ trong Từ mới hoặc Tra cứu để lưu vào đây.'}</li>`;
+        || `<li class="empty">${st === 'loading' ? `${walker}Đang mở Sổ từ.` : st === 'slow' ? 'Chưa mở được Sổ từ. Kiểm tra mạng, app sẽ tự thử lại.' : all.length ? 'Không thấy từ nào.' : 'Chưa có từ nào. Chạm ngôi sao cạnh một từ trong Từ mới hoặc Tra cứu để lưu vào đây.'}</li>`;
       if (st === 'local' && all.length) $('list').insertAdjacentHTML('beforeend', '<li class="empty fine">Từ đang được lưu trong máy này.</li>');
     };
     input.oninput = () => { B.q = input.value; draw(); };

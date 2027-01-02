@@ -8,10 +8,10 @@ Bản 0.9 có đủ 103 chữ N5, chia 9 nhóm chủ đề. JLPT không công b�
 
 - **Sổ từ:** chạm ngôi sao cạnh một từ để lưu; sửa nghĩa, xem âm on/kun của từng chữ, tập viết cả chữ ngoài N5 (hơn 6.600 kanji).
 - **Học chữ mới qua 4 bước:** xem thứ tự nét, tô theo nét mờ, viết khi chỉ còn điểm đầu nét, tự viết từ trí nhớ.
-- **Chấm từng nét:** báo sai thứ tự, ngược chiều, sai hình, lệch chỗ, hoặc dài ngắn không đúng tỉ lệ (phân biệt được 土 với 士).
+- **Chấm từng nét theo tiêu chí đọc được chữ:** viết to, nhỏ, lệch trong ô đều được nhận. App so nét với các nét bạn đã viết (đúng phía, cắt hay không cắt nhau), rồi báo sai thứ tự, ngược chiều, sai hình; dài ngắn chỉ xét với chữ dễ nhầm như 土 và 士. Nguyên tắc theo 常用漢字表の字体・字形に関する指針 (Cục Văn hóa Nhật, 2016).
 - **Từ mới:** 344 từ N5 theo 15 chủ đề, học bằng thẻ hai chiều Nhật → Việt và Việt → Nhật, có lịch ôn. Từ bạn lưu vào Sổ từ được học trước.
 - **Ngữ pháp N5:** 28 bài ngắn: chia thể danh từ, tính từ い, tính từ な, động từ; trợ từ; mẫu câu. Mỗi bài có ví dụ và phần luyện tập, câu chia thể được sinh tự động.
-- **Trang mở đầu:** logo KanjiBud với chú gấu; vuốt tay qua thì từng chữ rung, chạm vào gấu thì gấu vẫy tay và chào. Năm nút vào thẳng từng phần.
+- **Trang mở đầu:** logo KanjiBud và chú mèo lữ hành trên đường; vuốt tay qua tên app thì từng chữ rung, chạm vào mèo thì mèo nhảy lên vẫy chào. Lúc app đang mở có hoạt cảnh mèo đi bộ, chạm vào để qua nhanh. Năm nút vào thẳng từng phần.
 - **Câu nói hằng ngày:** 32 tình huống (siêu thị, công ty và lab, Kodomoen và tiểu học, nhà hàng, tàu xe, bệnh viện, ủy ban, lễ tết...). Mỗi tình huống có câu sẽ nghe kèm cách đáp, câu muốn nói theo ba cách (ngắn gọn, lịch sự, thân mật), phần luyện tập và lật thẻ.
 - **Tỉnh và vùng:** tên chữ Hán của 47 tỉnh, 8 vùng và vài tên vùng hay gặp (関西, 東海...), có bản đồ chạm được, cách đọc kèm giọng, Hán Việt, tỉnh lỵ, tập viết từng chữ, thẻ nhớ và đố vui.
 - **Romaji và từ khóa:** câu và từ đều có kana, romaji (tắt được ở Cài đặt); từ khóa được tô đậm.
@@ -70,7 +70,9 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 | `js/srs.js` | Lịch ôn |
 | `js/tracks.js` | Màn hình Từ mới và Ngữ pháp |
 | `js/pics.js`, `img/s/` | Tranh minh họa cho cả 32 tình huống; vẽ bằng mã trong `tools/art/`, tạo lại bằng `npm run art`. Tay người dựng theo xương: bắp tay, cẳng tay, bàn tay theo tỷ lệ 5 : 4 : 3 ([Clip Studio](https://www.clipstudio.net/oekaki/archives/164836)), `tests/art.test.js` báo lỗi nếu tay bị kéo dài |
-| `img/logo/`, `js/logo.js`, `img/bear.webp`, `icons/` | Logo tách thành từng chữ và biểu tượng chú gấu, tạo bằng `tools/build_logo.py` từ hình của chủ app |
+| `img/logo/`, `js/logo.js` | Logo tách thành từng chữ, tạo bằng `tools/build_logo.py` từ hình của chủ app |
+| `img/cat/`, `icons/` | Mèo lữ hành: dáng đứng, dáng vẫy, mảnh rời để đi bộ, biểu tượng app; tạo bằng `tools/build_cat.py` từ hình của chủ app |
+| `img/road/` | Cảnh đường đi ở trang mở đầu và màn hình chờ, vẽ bằng `tools/build_road.mjs` |
 | `js/talk.js` | Màn hình Câu nói |
 | `js/place.js`, `js/places.js`, `js/mapdata.js` | Mục Tỉnh và vùng: màn hình, tên, bản đồ. Sửa tên ở `tools/places.txt` rồi chạy `python3 tools/build_places.py` |
 | `js/phrases.js` | Câu nói, tạo từ `tools/phrases.txt` bằng `node tools/build_phrases.cjs` (cần kuromoji) |
@@ -93,7 +95,7 @@ Tiến độ lưu theo từng chữ, nên thêm hoặc đổi thứ tự chữ k
 
 Tạo lại `data/k/`: xem hướng dẫn đầu file `tools/build_strokes.py`.
 
-Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong hàm `compare` của `js/grader.js`.
+Muốn chỉnh độ khắt khe khi chấm nét, sửa các ngưỡng trong `js/grader.js`, rồi chạy `npm test`: `tests/hand.test.js` đo mức báo lỗi oan trên 101 chữ do người thật viết tay, lấy từ [Kanji Canvas](http://github.com/asdfjkl/kanjicanvas) (MIT, xem `tests/hand.LICENSE.txt`).
 
 ## Nguồn
 

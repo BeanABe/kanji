@@ -93,7 +93,14 @@ def run(p, w, h, scheme):
     assert "5 chữ cần đọc, 5 chữ cần viết, 5 chữ mới" in pg.inner_text(".cover"), pg.inner_text(".cover")
     # xem chữ, luyện tự do, cài đặt, khôi phục, xóa
     pg.click('[data-k="学"]'); pg.wait_for_timeout(200); fits(pg); shot(pg, tag + "-9-chu")
-    pg.click("[data-mode=blank]"); write(pg, "学"); pg.wait_for_timeout(1700); shot(pg, tag + "-10-hoc"); pg.click("#back")
+    # viết nhỏ còn 65% và dồn vào góc: vẫn đọc được nên phải được nhận hết; viết sai một nét thì gợi ý nằm đúng chỗ đang viết
+    pg.click("[data-mode=blank]"); small = [[[x * .65 + 38, y * .65 + 2] for x, y in q] for q in DATA["学"]["p"]]
+    for q in small[:5]: stroke(pg, q); assert pg.locator("#w-ink .bad").count() == 0, pg.inner_text("#say")
+    for _ in range(2): stroke(pg, small[5][::-1])
+    pg.wait_for_timeout(750); hb, pb = pg.locator("#w-hint path").last.bounding_box(), pg.locator(".pad svg").bounding_box(); cx = (hb["x"] + hb["width"] / 2 - pb["x"]) / pb["width"] * 109
+    assert abs(cx - sum(x for x, _ in small[5]) / len(small[5])) < 9, cx; shot(pg, tag + "-10-hoc")
+    for q in small[5:]: stroke(pg, q); assert pg.locator("#w-ink .bad").count() == 0, pg.inner_text("#say")
+    pg.wait_for_timeout(1700); pg.click("#back")
     pg.click("#set"); fits(pg); shot(pg, tag + "-11-caidat")
     code = pg.input_value("#dump"); pg.fill("#dump", "linh tinh"); pg.click("#load")
     assert "giữ nguyên" in pg.inner_text("#say")

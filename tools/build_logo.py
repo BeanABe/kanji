@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Tách hình logo (của chủ app) thành từng lớp: từng chữ rung riêng khi chạm, tay gấu vẫy được.
+"""Tách hình logo (của chủ app) thành từng lớp để từng chữ rung riêng khi chạm.
 Dùng: python3 tools/build_logo.py <hình logo>    Cần: numpy, opencv-python, scipy, Pillow
-Ra: img/logo/*.webp, js/logo.js (chỗ đặt từng lớp), img/bear.webp, icons/*.png"""
+Ra: img/logo/*.webp, js/logo.js (chỗ đặt từng lớp)"""
 import json, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
 from scipy import ndimage
+from scipy.interpolate import CubicSpline
 ROOT = Path(__file__).resolve().parent.parent
 im = np.array(Image.open(sys.argv[1]).convert("RGB")); H, W = im.shape[:2]
 ell = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
@@ -59,21 +60,7 @@ for n, (l, r, t, b) in {"kan": (640, 978, 938, 1292), "ji": (985, 1312, 938, 129
     part[n] = (al > .05) & (uu >= l) & (uu < r) & (vv >= t) & (vv < b)
 part["do"] &= ~((uu > 1800) & (vv > 1230))
 letters = ["K", "a", "n", "j", "i", "B", "u", "d", "leaf", "kan", "ji", "ba", "do"]
-ink = np.any([part[k] for k in letters], 0) | part["hand"]
-
-# --- tay gấu đang vẫy
-z = lambda pts: np.array([[x / 2 + 560, y / 2 + 140] for x, y in pts], np.int32)
-poly = np.zeros((H, W), np.uint8)
-cv2.fillPoly(poly, [z([(928, 522), (960, 485), (1000, 462), (1050, 460), (1095, 485), (1120, 540), (1116, 610), (1085, 690), (1030, 765), (992, 800), (975, 800), (930, 790), (870, 790), (832, 795), (806, 702), (862, 655), (900, 600), (916, 560)])], 1)
-arm = (poly > 0) & part["bear"]; head = part["bear"] & ~arm
-def grow(mask, size, where):
-    """Nới một mảng ra dưới lớp nằm trên nó, lấy màu ở điểm gần nhất bên trong mảng."""
-    core = cv2.erode(mask.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
-    iy, ix = ndimage.distance_transform_edt(~core, return_distances=False, return_indices=True)
-    more = (cv2.dilate(mask.astype(np.uint8), ell(size)) > 0) & where & ~mask
-    rgb = im.copy(); edge = more | ((cv2.dilate(more.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0) & mask)
-    rgb[edge] = im[iy[edge], ix[edge]]
-    return rgb, mask | more
+ink = np.any([part[k] for k in letters], 0)
 
 X0, X1, Y0, Y1 = 60, 2516, 100, 1340; S = 1228 / (X1 - X0); out = {}
 (ROOT / "img/logo").mkdir(parents=True, exist_ok=True)
@@ -85,34 +72,39 @@ def save(rgb, alpha, name, q=90):
     p.resize((round((r - l) * S), round((b - t) * S)), Image.LANCZOS).save(ROOT / f"img/logo/{name}.webp", quality=q, method=6)
     out[name] = [round(100 * x, 3) for x in ((l - X0) / (X1 - X0), (t - Y0) / (Y1 - Y0), (r - l) / (X1 - X0), (b - t) / (Y1 - Y0))]
 near = lambda m: cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-# lớp nền: lấp lánh, lá, mây và thân gấu (nới ra dưới các chữ); bỏ tay
-rgb, body = grow(head, 41, ink | arm)
-wipe = cv2.dilate((ink | arm).astype(np.uint8), ell(13)) > 0; base = np.where(wipe | part["bear"], 0, al); base = np.where(body & (ink | head), np.where(head, al, 1), base)
-save(rgb, base, "base")
-below = ink & (uu < 1040) & (vv > 440); rgb, full = grow(arm, 47, below | head & (vv > 440)); save(rgb, np.where(full & ~arm, 1, np.where(arm, al, 0)), "arm")
-m = head & (uu > 880) & (vv > 300); save(im, np.where(near(m) & ~arm, al, 0), "head")
-for k in letters + ["hand"]:
-    m = near(part[k]); save(im, np.where(m, al, 0), k)
-(ROOT / "js/logo.js").write_text("// Tạo tự động bởi tools/build_logo.py: [trái, trên, rộng, cao] theo phần trăm khung logo\nexport const LOGO = " + json.dumps(out, separators=(",", ":")) + ";\n", encoding="utf-8")
+# lớp nền: lấp lánh, lá, mây; bỏ chú gấu cũ và mấy vạch cạnh tay gấu (mascot giờ là mèo lữ hành, xem tools/build_cat.py)
+old = part["bear"] | part["hand"] | ((uu > 1060) & (uu < 1210) & (vv > 190) & (vv < 350))
+wipe = cv2.dilate((ink | old).astype(np.uint8), ell(13)) > 0
+save(im, np.where(wipe, 0, al), "base")
+for k in letters:
+    save(im, np.where(near(part[k]), al, 0), k)
 
-# --- mặt gấu và icon app
-def bear(size, bgc, side=640, cy=392):
-    """Gấu tựa tay lên gờ vàng, trên nền loang hai màu; side là cạnh khung cắt tính theo hình gốc."""
-    k = 2; n = side * k; x0, y0 = 812 - side // 2, cy - side // 2
-    yy, xx = np.mgrid[0:n, 0:n] / n; w = np.clip(np.hypot(xx - .5, yy - .36) / .8, 0, 1)[..., None]
-    o = Image.fromarray((np.array(bgc[0]) * (1 - w) + np.array(bgc[1]) * w).astype(np.uint8)).convert("RGBA")
-    def put(mask, rgb=im):
-        m = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), .8); q = np.dstack([rgb, (m * 255).astype(np.uint8)])[y0:y0 + side, x0:x0 + side]
-        o.alpha_composite(Image.fromarray(q).resize((n, n), Image.LANCZOS))
-    # mép phải: đi theo viền má rồi viền dây đeo, bỏ phần cánh tay đang vẫy phía sau
-    edge = np.interp(vv, [322, 357, 385, 401, 412, 427, 445, 465, 481, 490, 527, 600], [1012, 1020, 1023.5, 1022, 1018, 1009, 997.5, 981.5, 964, 956, 967, 985])
-    clean = ndimage.binary_opening(head & ((uu < edge) | (vv < 322)), iterations=4) & ((uu < edge) | (vv < 322)); put(np.where(near(clean), al, 0) * (vv < 600) * ((uu < edge) | (vv < 322)))
-    px = np.arange(n) / k + x0; top = (530 + (px - 812) ** 2 * .00042 - y0) * k; Y = np.mgrid[0:n, 0:n][0]; dy = (Y - top[None]) / k
-    t = np.clip(dy / 150, 0, 1)[..., None]; col = np.array((255, 222, 98)) * (1 - t) + np.array((246, 147, 29)) * t
-    col = np.where(dy[..., None] < 9, (206, 112, 14), col); hi = np.exp(-((dy - 24) / 6) ** 2)[..., None] * .55; col = col * (1 - hi) + 255 * hi
-    o.alpha_composite(Image.fromarray(np.dstack([col, np.clip(dy * k + .5, 0, 1) * 255]).astype(np.uint8)))
-    put(np.where(near(part["hand"]), al, 0)); return o.convert("RGB").resize((size, size), Image.LANCZOS)
-CREAM = ((254, 250, 238), (251, 225, 202)); SKY = ((190, 235, 255), (98, 196, 246))
-bear(180, CREAM, 500, 366).save(ROOT / "img/bear.webp", quality=90, method=6)
-for s in (180, 192, 512): bear(s, SKY).save(ROOT / f"icons/icon-{s}.png", optimize=True)
+# --- vá đầu chữ a và n, chỗ trước đây bị gấu che. Tọa độ theo khung logo 1228 x 620, vẽ ở cỡ 4 lần rồi thu lại
+def curve(pts, n=160):
+    p = np.array(pts, float); t = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; q = np.linspace(0, t[-1], n)
+    return np.stack([CubicSpline(t, p[:, 0])(q), CubicSpline(t, p[:, 1])(q)], 1)
+def mend(name, rim, fill=None, shine=None):
+    K = 4; l, t, w, h = out[name]; x, y = round(l * 12.28), round(t * 6.2); old_ = Image.open(ROOT / f"img/logo/{name}.webp").convert("RGBA")
+    up = 12; big = Image.new("RGBA", (old_.width, old_.height + up)); big.paste(old_, (0, up)); y -= up
+    lay = np.array(big.resize((big.width * K, big.height * K), Image.BICUBIC)).astype(np.float32); hh, ww = lay.shape[:2]
+    at = lambda p: np.round((np.asarray(p) - (x, y)) * K).astype(np.int32); blur = lambda m, s: cv2.GaussianBlur(m.astype(np.float32), (0, 0), s)
+    def put(mask, rgb):
+        m = np.clip(mask, 0, 1)[..., None]; lay[..., :3] = lay[..., :3] * (1 - m) + np.asarray(rgb, np.float32) * m; lay[..., 3] = np.maximum(lay[..., 3], m[..., 0] * 255)
+    if fill:
+        m = np.zeros((hh, ww), np.uint8); cv2.fillPoly(m, [at(np.vstack([curve(rim), fill]))], 1)
+        yy = (np.arange(hh) / K + y)[:, None, None]; c = [np.interp(yy, [212, 226, 240, 252], v) for v in ((254, 254, 254, 254), (231, 227, 219, 211), (132, 122, 106, 92))]
+        soft = blur(m, 7) * m; inside = blur(m, 1.2); up_ = np.linspace(0, 1, hh)[:, None] < (np.mean([q[1] for q in rim]) + 8 - y) * K / hh
+        put(np.where(up_, inside, np.clip(soft * 1.6 - .5, 0, 1)), np.concatenate(c, 2))
+    if shine:
+        m = np.zeros((hh, ww), np.uint8); cv2.polylines(m, [at(curve(shine))], False, 1, 4 * K); put(blur(m, 7) * .75, (255, 247, 205))
+    m = np.zeros((hh, ww), np.uint8); cv2.polylines(m, [at(curve(rim))], False, 1, round(4.6 * K)); put(blur(m, 1.4), (226, 142, 38))
+    # bỏ vụn nằm ngoài viền mới
+    edge = curve(rim); xs = np.arange(ww) / K + x; lim = np.interp(xs, edge[:, 0], edge[:, 1], left=-1, right=-1); yy = (np.arange(hh) / K + y)[:, None]
+    lay[..., 3] = np.where((lim[None] > 0) & (yy < lim[None] - 2.4), 0, lay[..., 3])
+    im2 = Image.fromarray(np.clip(lay, 0, 255).astype(np.uint8)).resize(big.size, Image.LANCZOS); b = im2.getbbox(); im2.crop(b).save(ROOT / f"img/logo/{name}.webp", quality=90, method=6)
+    out[name] = [round(v, 3) for v in ((x + b[0]) / 12.28, (y + b[1]) / 6.2, (b[2] - b[0]) / 12.28, (b[3] - b[1]) / 6.2)]
+mend("a", [(252.5, 242), (259, 231.5), (270, 222.5), (287, 215.5), (306, 212.5), (324, 214), (341, 220.5), (356, 231), (367, 244), (374, 258)],
+     [(352, 252), (338, 248), (318, 244), (296, 244), (276, 248), (264, 252)], [(272, 234), (288, 226), (306, 223), (324, 225), (338, 232)])
+mend("n", [(436, 231), (446, 223.5), (458, 218), (472, 215), (486, 215.5), (499, 219.5), (510, 227), (519, 238)])
+(ROOT / "js/logo.js").write_text("// Tạo tự động bởi tools/build_logo.py: [trái, trên, rộng, cao] theo phần trăm khung logo\nexport const LOGO = " + json.dumps(out, separators=(",", ":")) + ";\n", encoding="utf-8")
 print(json.dumps(out))

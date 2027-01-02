@@ -1,5 +1,5 @@
 import { KANJI } from './data.js';
-import { gradeStroke, scoreWriting, LEVELS } from './grader.js';
+import { fit, gradeStroke, scoreWriting, LEVELS } from './grader.js';
 import { buildIndex, search, toRomaji, plain } from './search.js';
 import { placeNumbers, numberedWidth, numberScale, PAD } from './numbers.js';
 import { bookScreens } from './book.js';
@@ -175,7 +175,7 @@ const NAMES = ['chưa học', 'mới học', 'đang nhớ', 'nhớ chắc'];
 
 const TRACKS = [['kanji', 'Kanji'], ['vocab', 'Từ mới'], ['grammar', 'Ngữ pháp'], ['talk', 'Câu nói'], ['place', 'Tỉnh']];
 // Phần đầu trang chính: chọn đang học phần nào. Phần thân nối tiếp ngay sau.
-const head3 = (t) => { const n = streak(); line(t); return `<section class="cover"><div class="wrap"><div class="row top"><button class="icon buddy" id="start" aria-label="Về trang mở đầu"><img src="img/bear.webp" alt="" width="42" height="42"></button><h1>Hôm nay</h1>${n ? `<span class="streak">${icon('fire')}${n} ngày<span class="more">liền</span></span>` : ''}<button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
+const head3 = (t) => { const n = streak(); line(t); return `<section class="cover"><div class="wrap"><div class="row top"><button class="icon buddy" id="start" aria-label="Về trang mở đầu"><img src="img/cat/face.webp" alt="" width="42" height="42"></button><h1>Hôm nay</h1>${n ? `<span class="streak">${icon('fire')}${n} ngày<span class="more">liền</span></span>` : ''}<button class="icon" id="set" aria-label="Cài đặt">${icon('gear')}</button></div>
     <div class="seg tracks" role="group" aria-label="Phần học">${TRACKS.map(([id, n]) => `<button data-track="${id}" aria-pressed="${id === t}">${n}</button>`).join('')}</div>`; };
 // Số ngày học liên tục; hôm nay chưa học thì vẫn giữ chuỗi tính đến hôm qua.
 function streak() {
@@ -207,8 +207,8 @@ function home() {
 // Trang mở đầu: logo và năm lối vào thẳng từng phần.
 const DOORS = [['kanji', '字', 'Viết kanji'], ['vocab', '語', 'Từ mới'], ['grammar', '文', 'Ngữ pháp'], ['talk', '話', 'Câu nói'], ['place', '県', 'Tỉnh và vùng']];
 const LETTERS = ['K', 'a', 'n', 'j', 'i', 'B', 'u', 'd', 'leaf', 'kan', 'ji', 'ba', 'do'];
-const LAYERS = ['base', 'arm', 'head', ...LETTERS.slice(0, 9), 'hand', ...LETTERS.slice(9)];
-// Ngón tay lướt tới chữ nào thì chữ đó rung, từng chữ một. Chạm vào gấu thì gấu vẫy và chào.
+const LAYERS = ['base', ...LETTERS];
+// Ngón tay lướt tới chữ nào thì chữ đó rung, từng chữ một.
 function wobble(logo) {
   const el = Object.fromEntries([...logo.querySelectorAll('[data-l]')].map((x) => [x.dataset.l, x]));
   const shake = (k, wait = 0) => { const x = el[k]; x.getAnimations().forEach((a) => a.cancel()); x.style.setProperty('--d', wait + 'ms'); x.classList.remove('jig'); void x.offsetWidth; x.classList.add('jig'); };
@@ -223,17 +223,24 @@ function wobble(logo) {
   logo.onpointerdown = (e) => { last = null; move(e); if (e.pointerType !== 'mouse') logo.releasePointerCapture?.(e.pointerId); };
   logo.onpointermove = move;
   logo.onpointerleave = logo.onpointercancel = () => { last = null; };
-  logo.onclick = (e) => {
-    if (e.detail && hit(e)) return;
-    if (!e.detail) LETTERS.forEach((k, i) => shake(k, i * 45)); // mở bằng bàn phím: rung lần lượt cả dòng
-    logo.classList.remove('hi'); void logo.offsetWidth; logo.classList.add('hi'); speak('こんにちは');
-  };
-  LETTERS.forEach((k, i) => shake(k, 250 + i * 55)); // lúc mới mở: gợn một lượt từ trái sang phải
+  const ripple = (from) => LETTERS.forEach((k, i) => shake(k, from + i * 55)); // gợn một lượt từ trái sang phải
+  logo.onclick = (e) => { if (!e.detail) ripple(0); }; // bấm bằng bàn phím
+  booted.then(() => { if (logo.isConnected) ripple(150); });
 }
+// Màn hình chờ: mèo đi bộ. Giữ lại đủ lâu để nhìn thấy mèo bước vài bước, chạm vào thì qua luôn.
+const BOOT = document.getElementById('boot'), WALKER = BOOT?.querySelector('svg').outerHTML || '';
+const booted = new Promise((done) => {
+  if (!BOOT) return done();
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const bye = () => { if (BOOT.classList.contains('bye')) return; BOOT.classList.add('bye'); setTimeout(() => BOOT.remove(), 400); done(); };
+  BOOT.onclick = bye;
+  setTimeout(bye, still ? 0 : Math.max(0, 2200 - performance.now()));
+});
 function start() {
   line('kanji');
   show(`<section class="start"><h1 class="sr">KanjiBud</h1>
-    <button class="logo" id="bud" aria-label="KanjiBud, 漢字バド. Chào bạn gấu">${LAYERS.map((k) => { const [l, t, w, h] = LOGO[k]; return `<img${LETTERS.includes(k) ? ` data-l="${k}"` : ` class="${k}"`} src="img/logo/${k}.webp" alt="" draggable="false" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">`; }).join('')}</button>
+    <button class="logo" id="bud" aria-label="KanjiBud, 漢字バド">${LAYERS.map((k) => { const [l, t, w, h] = LOGO[k]; return `<img${LETTERS.includes(k) ? ` data-l="${k}"` : ''} src="img/logo/${k}.webp" alt="" draggable="false" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">`; }).join('')}</button>
+    <div class="stage"><button class="cat" id="cat" aria-label="Chào mèo lữ hành"><img src="img/cat/hi.webp" alt="" draggable="false"><img class="wave" src="img/cat/wave.webp" alt="" draggable="false"></button></div>
     <div class="doors">${DOORS.map(([k, g, n]) => `<button class="puff" data-go="${k}"><b lang="ja" aria-hidden="true">${g}</b><span>${n}</span></button>`).join('')}</div></section>`, 'start');
   app.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => {
     const k = b.dataset.go;
@@ -242,6 +249,8 @@ function start() {
     home();
   }; });
   wobble(document.getElementById('bud'));
+  const cat = document.getElementById('cat');
+  cat.onclick = () => { cat.classList.remove('hi'); void cat.offsetWidth; cat.classList.add('hi'); speak('こんにちは'); clearTimeout(cat.t); cat.t = setTimeout(() => cat.classList.remove('hi'), 1700); };
 }
 function kanjiHome() {
   const today = dayNumber();
@@ -292,12 +301,13 @@ function writer(el, c, mode, { onEnd, say }) {
     e.setAttribute('points', p.map((q) => q.map((v) => v.toFixed(1)).join()).join(' '));
     return g('ink').appendChild(e);
   };
+  // Gợi ý đi theo chữ người học đang viết (to, nhỏ, lệch), không bắt quay về vị trí mẫu.
   function aids() {
-    const more = i < total;
+    const more = i < total, [k, x, y] = mode === 'trace' ? [1, 0, 0] : fit(c.p, drawn);
     g('ghost').innerHTML = mode === 'trace' ? paths(c, i) : '';
-    g('hint').innerHTML = more && hinted ? paths(c, i, i + 1) : '';
+    g('hint').innerHTML = more && hinted ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})">${paths(c, i, i + 1)}</g>` : '';
     const dot = more && (mode !== 'blank' || hinted);
-    g('dot').innerHTML = dot ? `<circle class="start" cx="${c.p[i][0][0]}" cy="${c.p[i][0][1]}" r="3"/>` : '';
+    g('dot').innerHTML = dot ? `<circle class="start" cx="${(c.p[i][0][0] * k + x).toFixed(1)}" cy="${(c.p[i][0][1] * k + y).toFixed(1)}" r="3"/>` : '';
   }
   const at = (e) => {
     const b = s.getBoundingClientRect();
@@ -326,7 +336,7 @@ function writer(el, c, mode, { onEnd, say }) {
     if (e.pointerId !== pid || !live) return;
     const { p, e: node } = live;
     live = null; pid = null;
-    const res = gradeStroke(p, c.p, i, LEVELS[db.set.tol], drawn);
+    const res = gradeStroke(p, c.p, i, LEVELS[db.set.tol], drawn, c.k);
     if (res.ok) {
       drawn.push(p); i++; run = 0; hinted = false; aids();
       if (i === total) return end();
@@ -366,6 +376,7 @@ const HANAMARU = (() => {
 })();
 
 const FLOWER = `<svg class="maru flower" viewBox="2 2 36 36" aria-hidden="true">${HANAMARU}</svg>`;
+const CHEER = `<span class="cheer"><img src="img/cat/wave.webp" alt="" width="610" height="705">${FLOWER}</span>`; // học xong cả bài
 
 /* ---------- Buổi học ---------- */
 let L = null;
@@ -507,7 +518,7 @@ function learn(c, stage) {
 
 function finish() {
   show(`<div class="lesson wrap"><div class="done">
-    ${FLOWER}
+    ${CHEER}
     <h1>Xong bài hôm nay</h1>
     ${L.learned.length ? `<p class="chars" lang="ja">${L.learned.join(' ')}</p>` : ''}
     <div class="stats"><div><b>${L.learned.length}</b><span>chữ mới</span></div><div><b>${L.good}/${L.tries}</b><span>lượt nhớ</span></div><div><b>${streak()}</b><span>ngày liền</span></div></div></div>
@@ -568,7 +579,7 @@ function study(x) {
   app.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { if (b.dataset.mode !== mode) go({ mode: b.dataset.mode }); }; });
 }
 function setDone({ list, mode, back }) {
-  show(`<div class="lesson wrap"><div class="done">${FLOWER}<h1>Đã tập ${list.length} chữ</h1><p class="chars" lang="ja">${list.map((c) => c.k).join(' ')}</p></div>
+  show(`<div class="lesson wrap"><div class="done">${CHEER}<h1>Đã tập ${list.length} chữ</h1><p class="chars" lang="ja">${list.map((c) => c.k).join(' ')}</p></div>
     <div class="foot row"><button id="again">${mode === 'trace' ? 'Giờ tự viết' : 'Tập lại'}</button><button class="main" id="out">Xong</button></div></div>`);
   on('again', () => study({ list, i: 0, mode: 'blank', back, set: true, turn: 1 }));
   on('out', back);
@@ -648,7 +659,7 @@ function settings() {
   const opt = (v, t, cur) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`;
   show(`<div class="lesson wrap">${topBar('Cài đặt')}
     <div class="field"><label for="perDay">Số chữ và số từ mới mỗi ngày</label><select id="perDay">${[3, 5, 8, 10].map((n) => opt(n, `${n} chữ, ${n} từ`, db.set.perDay)).join('')}</select></div>
-    <div class="field"><label for="tol">Độ khắt khe khi chấm nét</label><select id="tol">${opt('easy', 'Dễ', db.set.tol)}${opt('normal', 'Vừa', db.set.tol)}${opt('strict', 'Khắt khe', db.set.tol)}</select></div>
+    <div class="field"><label for="tol">Độ khắt khe khi chấm nét</label><select id="tol">${opt('easy', 'Dễ', db.set.tol)}${opt('normal', 'Vừa', db.set.tol)}${opt('strict', 'Khắt khe', db.set.tol)}</select><p class="soft">Dễ và Vừa: người khác đọc ra chữ là được, viết to nhỏ hay lệch chỗ đều không sao. Khắt khe: nét còn phải cân đối như chữ mẫu.</p></div>
     <div class="field"><label for="rj">Romaji</label><select id="rj">${opt(true, 'Hiện dưới câu và từ', db.set.rj)}${opt(false, 'Ẩn, chỉ đọc kana', db.set.rj)}</select></div>
     <div class="field"><label for="dump">Sao lưu tiến độ</label><p>Tiến độ chỉ nằm trong máy này. Chép đoạn mã dưới đây cất đi, khi đổi máy thì dán vào rồi bấm Khôi phục.</p>
       <textarea id="dump" spellcheck="false" autocomplete="off"></textarea>
@@ -679,11 +690,11 @@ function settings() {
   });
 }
 
-const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about });
-const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
-const M = placeScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : ''), cards: W.cards, card: W.card, keepBtn: W.keepBtn, nav: W.nav, bindNav: W.bindNav, openWord: (w, back) => P.word(w, null, back, 'place') });
+const P = bookScreens({ show, stamp, Y, on, esc, icon, small, BY, TAG, readings, sayBtn, rj, drill, detail, home, topBar, plain, line, about, walker: WALKER });
+const W = trackScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, topBar, flower: CHEER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
+const M = placeScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: CHEER, head: head3, line, ring, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : ''), cards: W.cards, card: W.card, keepBtn: W.keepBtn, nav: W.nav, bindNav: W.bindNav, openWord: (w, back) => P.word(w, null, back, 'place') });
 home.find = () => { T.kind = 'talk'; T.q = ''; Y.table = 0; table(); document.getElementById('q').focus(); };
-const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: FLOWER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
+const C = talkScreens({ show, on, esc, icon, getDb: () => db, save, logToday, speak, home, flower: CHEER, head: head3, line, ring, sign, bindSign, verdict, speakBtn: (t) => (voice ? `<button class="icon" data-say="${t}" aria-label="Nghe">${icon('sound')}</button>` : '') });
 start();
 const newWords = () => { if (root && cur === 'home' && db.track === 'vocab') home(); }; // Sổ từ vừa mở xong: thêm từ đã lưu vào danh sách
 P.onWords(newWords);

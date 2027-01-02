@@ -31,11 +31,11 @@ def run(p, w, h, scheme):
     pg.goto(URL); pg.evaluate("s => { localStorage['kanji-tap-viet'] = s; localStorage['kanji-so-tu'] = JSON.stringify({'w-539f.3052': {w: '北口', r: 'きたぐち', vi: 'cửa bắc', kanji: [], at: 5}}); }", json.dumps(old)); pg.reload()
     # --- trang mở đầu: năm nút vào đúng phần ---
     fits(); one_screen(); shot("00-mo-dau"); assert pg.locator("[data-go]").count() == 5
-    # vuốt ngang qua tên app: từng chữ rung theo thứ tự, không rung cả khối; chạm vào gấu thì gấu vẫy
-    pg.wait_for_timeout(1900); pg.evaluate("window.J = []; document.querySelectorAll('[data-l]').forEach((x) => x.addEventListener('animationstart', () => J.push(x.dataset.l)))"); b = pg.locator("#bud").bounding_box()
+    # vuốt ngang qua tên app: từng chữ rung theo thứ tự, không rung cả khối; chạm vào mèo thì mèo vẫy
+    pg.wait_for_selector("#boot", state="detached"); pg.wait_for_timeout(1500); pg.evaluate("window.J = []; document.querySelectorAll('[data-l]').forEach((x) => x.addEventListener('animationstart', () => J.push(x.dataset.l)))"); b = pg.locator("#bud").bounding_box()
     for i in range(60): pg.mouse.move(b["x"] + 20 + i * (b["width"] - 30) / 59, b["y"] + b["height"] * .5); pg.wait_for_timeout(12)
     assert pg.evaluate("J") == list("KanjiBud"), pg.evaluate("J")
-    pg.mouse.click(b["x"] + b["width"] * .31, b["y"] + b["height"] * .2); assert pg.locator(".logo.hi").count() == 1
+    pg.click("#cat"); assert pg.locator(".cat.hi").count() == 1 and pg.locator("#boot").count() == 0
     for k in ("vocab", "grammar", "talk", "place", "kanji"):
         pg.click(f"[data-go={k}]"); assert pg.locator(".tabs").is_visible()
         assert pg.get_attribute(f"[data-track={k}]", "aria-pressed") == "true"
