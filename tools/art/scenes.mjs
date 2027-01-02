@@ -1,5 +1,5 @@
-import { INK, SKIN, SKL, P, L, R, E, T, G, wash, reach, HAND, head, neck, torso, shade, frame, paint, dark, pale } from './kit.mjs';
-import { person, arm, waveArm, TOP, apron } from './people.mjs';
+import { INK, SKIN, SKL, P, L, R, E, T, G, wash, reach, hold, HAND, head, neck, torso, shade, frame, paint, dark, pale } from './kit.mjs';
+import { person, PEN, phoneHand, carry, arm, waveArm, TOP, apron } from './people.mjs';
 const PAPER = '#fffdf8';
 const jar = (x, y, w, h, f, r = 4) => R(x, y - h, w, h, r, f, 1, 1.600) + R(x + 4, y - h * .68, w - 8, h * .36, 2, pale(f, .65));
 
@@ -8,7 +8,7 @@ function cashier() {
   const goods = jar(28, 92, 26, 44, '#f3b08b') + jar(58, 92, 26, 44, '#f6d488') + jar(90, 92, 18, 52, '#9fcfc0', 8) + jar(112, 92, 18, 52, '#eea3a0', 8)
     + jar(28, 196, 34, 36, '#a9c8ea') + jar(28, 300, 24, 50, '#f6d488') ;
   const cust = person(206, 142, 1, { hair: 'spiky', look: .9, mouth: 'smile', legs: '#5b6f95', top: TOP.crew('#86b2df') });
-  const bag = P('M116 318L198 316L204 424L108 426Z', '#fbf1d8', 1) + L('M134 320C132 276 176 272 180 318', '#c9a36f', 5) + P('M154 352C172 346 180 360 172 378C158 384 144 374 154 352Z', '#8fc49a', 1) + L('M153 388C156 376 162 366 168 360', dark('#8fc49a'), 2);
+  const bag = L('M134 320C132 276 176 272 180 318', '#c9a36f', 5) + P('M116 318L198 316L204 424L108 426Z', '#fbf1d8', 1) + P('M154 352C172 346 180 360 172 378C158 384 144 374 154 352Z', '#8fc49a', 1) + L('M153 388C156 376 162 366 168 360', dark('#8fc49a'), 2);
   const reg = P('M640 292V232H654V292Z', '#7d8794', 1) + R(596, 156, 104, 80, 9, '#59636f', 1) + R(605, 165, 86, 62, 5, '#eaf6f4', '#aebfc0') + T(648, 189, 15, 'お会計', '#4a5560') + T(648, 214, 20, '¥1,280', '#c8503f');
   const clerk = person(478, 138, 1, { hair: 'bun', c: 'brown', look: -.9, mouth: 'open', top: TOP.shirt('#fffaf2', 130), over: apron('#5fa886', 130) + R(8, 62, 26, 14, 2, '#fff', '#a9b8ae', 1.500) + L('M13 69H29', '#8a958f', 2) }) + G(478, 138, P('M-22 -66C-10 -60 10 -60 22 -66C20 -74 -20 -74 -22 -66Z', '#e58a8f', 1, 1.800));
   const counter = P('M286 284H724V318H262Z', '#d8a873', 1) + L('M330 294H470M520 300H690M300 308H400', '#c8935a', 2, 'opacity=".6"') + P('M262 318H724V444H262Z', '#fdf6e6', 1) + P('M262 346H724V366H262Z', '#8cc3a5');
@@ -20,8 +20,8 @@ function cashier() {
   return frame(PAPER, wash('M40 30C200 6 520 10 690 40C712 140 710 300 690 380C480 420 200 410 40 392C16 300 14 120 40 30Z', '#dff1e6')
     + paint(shelf(92) + shelf(196) + shelf(300) + goods + L('M548 -4V22M666 -4V22', '#b9a58c', 3) + R(530, 20, 154, 50, 10, '#4f9e94', 1) + T(590, 55, 28, 'レジ', '#fff') + E(650, 45, 17, 17, '#fff') + T(650, 54, 25, '3', '#3f857c')
       + clerk + reg + counter + tray
-      + cust + G(0, 58, bag) + reach([206, 142], -1, [158, 340], '#86b2df', 'grip')
-      + card + reach([206, 142], 1, [324, 228], '#86b2df') + reach([478, 138], -1, [390, 236], '#fffaf2', 'flat')
+      + cust + carry([206, 142], -1, [158, 338], '#86b2df', G(-157, -285, bag), 94)
+      + reach([478, 138], -1, [402, 240], '#fffaf2', 'flat') + hold([206, 142], 1, [321, 228], '#86b2df', 'pinch', card, { at: -10 })
       + basket), 'Khách đưa thẻ tích điểm cho nhân viên thu ngân');
 }
 
@@ -42,11 +42,11 @@ function restaurant() {
   const pad = G(492, 232, R(-24, -34, 48, 66, 5, '#a8784e', 1) + R(-18, -24, 36, 50, 2, '#fffdf6', '#d8c6aa', 1.500) + L('M-12 -13H12M-12 -2H12M-12 9H3', '#a9b3bd', 2.600) + R(-10, -39, 20, 9, 3, '#8d949c', 1), 1, -10);
   return frame(PAPER, wash('M36 34C220 8 500 12 688 36C710 150 708 290 692 388C480 422 210 414 34 396C12 290 14 140 36 34Z', '#fdecd2')
     + paint(lantern + strip(330, 'カレー', -1.500) + strip(376, 'うどん', 1) + strip(422, 'からあげ', -1) + noren + man
-      + pad + reach([566, 140, .86], -1, [494, 262], '#6d92c4') + L('M528 250L506 226', '#f0b83f', 5) + L('M506 226L502 222', INK, 4) + reach([566, 140, .86], 1, [532, 254], '#6d92c4', 'grip')
+      + hold([566, 140, .86], -1, [476, 246], '#6d92c4', 'edge', pad, { at: 190 }) + hold([566, 140, .86], 1, [528, 236], '#6d92c4', 'pen', PEN('#f0b83f'), { at: 172 })
       + chair + lady
       + reach([232, 176], -1, [132, 200], '#ef9aa5', 'wave', { f1: 1, f2: 1 })
-      + table + sticks + bell + menu
-      + reach([232, 176], 1, [300, 308], '#ef9aa5', 'grip', { e: 1, f1: .72, f2: .72 })
+      + table + sticks + bell
+      + hold([232, 176], 1, [303, 306], '#ef9aa5', 'pinch', menu, { at: 156 })
       + water + towel), 'Khách gọi nhân viên quán ăn để gọi món');
 }
 
@@ -65,8 +65,8 @@ function kodomoen() {
   const sensei = person(544, 122, .86, { hair: 'pony', c: 'chest', look: -.9, eyes: 'happy', mouth: 'open', legs: '#7f93b8', shoe: '#fffdf6', top: TOP.crew('#f4b3b8', 166, '#fff6f2'), over: apron('#f6cb6a', 186) + flower(0, 74, '#ef8f86', 8), rest: 'R', col: '#f4b3b8' }) + G(544, 122, P('M44 -36C52 -44 60 -44 62 -36C58 -26 50 -24 44 -28Z', '#ef8f86', 1), .86);
   return frame(PAPER, wash('M30 40C200 10 520 14 692 40C712 150 708 280 694 340C480 372 210 372 30 350C12 260 12 130 30 40Z', '#dcedf8') + wash('M14 348C200 330 520 336 708 346C712 380 708 400 700 416C480 432 220 430 22 418C10 396 10 372 14 348Z', '#f1dfbd')
     + paint(E(300, 62, 24, 24, '#fbd66d', 1) + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const c = Math.cos(a * Math.PI / 180), q = Math.sin(a * Math.PI / 180); return L(`M${300 + c * 32} ${62 + q * 32}L${300 + c * 41} ${62 + q * 41}`, '#f0b944', 4); }).join('') + tree + house
-      + dad + G(170, 318, L('M-12 -18C-12 -34 10 -34 10 -18', '#7a5a44', 5) + P('M-24 -18H22C26 0 26 18 22 32H-24C-28 18 -28 0 -24 -18Z', '#a67a58', 1) + P('M-25 -18H23C24 -4 14 6 -1 6C-16 6 -26 -4 -25 -18Z', '#b98a66', 1) + E(-1, 5, 4, 4, '#f3cf6e', 1)) + reach([210, 117, .86], -1, [169, 288], '#8cbf9f')
-      + sensei + kid + reach(KID, 1, [404, 268], '#fffdf8', 'wave', { f1: 1, f2: 1 }) + reach(KID, -1, [296, 290], '#fffdf8') + reach([210, 117, .86], 1, [284, 282], '#8cbf9f')
+      + dad + carry([210, 117, .86], -1, [169, 284], '#8cbf9f', G(1, 30, L('M-12 -18C-12 -34 10 -34 10 -18', '#7a5a44', 5) + P('M-24 -18H22C26 0 26 18 22 32H-24C-28 18 -28 0 -24 -18Z', '#a67a58', 1) + P('M-25 -18H23C24 -4 14 6 -1 6C-16 6 -26 -4 -25 -18Z', '#b98a66', 1) + E(-1, 5, 4, 4, '#f3cf6e', 1)))
+      + sensei + kid + reach(KID, 1, [404, 268], '#fffdf8', 'wave', { f1: 1, f2: 1 }) + hold([210, 117, .86], 1, [281, 282], '#8cbf9f', 'fist', reach(KID, -1, [292, 288], '#fffdf8', 'rest'), { at: 62 })
       + reach([544, 122, .86], -1, [456, 152], '#f4b3b8', 'wave', { f1: 1, f2: 1 })), 'Phụ huynh đón con ở trường mầm non, cô giáo vẫy tay chào');
 }
 export const SCENES = { cashier, restaurant, kodomoen };

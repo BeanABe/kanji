@@ -1,5 +1,5 @@
 // Dựng người từ bộ nét: tọa độ riêng, gốc ở giữa mặt; vai (±40, 84), gấu áo y = 52 + h, chân chạm đất y = 338
-import { INK, SKIN, SKL, P, L, R, E, T, G, reach, BODY, head, neck, torso, shade, dark, pale } from './kit.mjs';
+import { INK, SKIN, SKL, P, L, R, E, T, G, reach, hold, BODY, head, neck, torso, shade, dark, pale } from './kit.mjs';
 export const shoes = (f) => P('M-38 6C-40 -9 -24 -13 -5 -9V6ZM5 6V-9C24 -13 40 -9 38 6Z', f, 1);
 export const legs = (c, top, shoe = '#6b5146') => G(0, 334, shoes(shoe)) + P(`M-37 ${top}L-35 328H-6L0 ${top + 24}L6 328H35L37 ${top}Z`, c, 1);
 const hem = (h, c) => L(`M-40 ${h - 10}C-16 ${h - 4} 16 ${h - 4} 40 ${h - 10}`, dark(c), 2);
@@ -28,7 +28,13 @@ export const waveArm = (side, col, k = 1) => reach([0, 0, 1, k], side, local(sid
 /** vị trí bàn tay buông, theo tọa độ cảnh, để treo túi hay giỏ vào đúng chỗ */
 export const restAt = ([x, y, s], side, out = 0) => [x + side * (47 + out) * s, y + 205 * s];
 // điện thoại áp tai: vẽ sau đầu; khuỷu hơi đưa về phía trước
-export const phoneArm = (side, col, kind = 'smart') => G(side * 50, 14, kind === 'smart' ? R(-8, -28, 16, 52, 4, '#4b5563', 1) : P('M-6 -28C6 -32 14 -24 12 -14L6 -12C8 -2 8 6 6 14L12 18C12 28 4 34 -6 30C-14 20 -14 -18 -6 -28Z', '#59636f', 1), 1, side * 12) + reach([0, 0, 1], side, [side * 57, 22], col, 'grip', { f1: .64, f2: 1 });
+export const phoneArm = (side, col, kind = 'smart') => hold([0, 0, 1], side, [side * 60, 24], col, 'ear', (h) => h.g(kind === 'smart' ? R(-10, -9, 47, 15, 4.5, '#4b5563', 1) : P('M-15 -14C-15 -18 -2 -18 -1 -13L1 -7C9 -5 19 -5 27 -7L29 -13C30 -18 43 -18 43 -14C44 -2 42 6 36 7C22 9 6 9 -8 7C-14 6 -16 -2 -15 -14Z', '#59636f', 1)), { at: -90 + side * 9, thumb: side, f1: .64, f2: 1 });
+/** tay cầm bút; đầu bút ở (43, 11) của bàn tay */
+export const PEN = (c, tip = INK) => (h) => h.g(L('M43 11L39.500 8', tip, 3.600) + L('M39 7.500L-4 -25', dark(c, .25), 6) + L('M39 7.500L-4 -25', c, 4));
+/** tay cầm điện thoại dựng đứng, màn hình quay về người xem; w = bề ngang máy */
+export const phoneHand = (rig, side, to, at, col, screen, w = 29, o = {}) => hold(rig, side, to, col, 'phone', (h) => { const [x, y] = h.p(9 + w / 2, 0); return G(x, y, R(-w / 2, -w * .95, w, w * 1.9, 5, '#4b5563', 1) + R(-w / 2 + 4, -w * .95 + 5, w - 8, w * 1.9 - 12, 2.500, '#e9f4f2') + screen, h.k, Math.abs(at) > 90 ? at - 180 : at); }, { at, w, ...o });
+/** vật xách tay: điểm giữa quai đặt đúng vào nắm tay; thing vẽ với gốc ở giữa quai */
+export const carry = (rig, side, to, col, thing, at = 92, s = 1, o = {}) => hold(rig, side, to, col, 'fist', (h) => G(...h.p(17, 1), thing, s), { at, ...o });
 // hai tay chắp trước bụng khi cúi chào
 /** cắt phần dưới y (chân khuất sau chăn, sau giường) */
 let cid = 0;

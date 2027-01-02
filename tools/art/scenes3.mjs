@@ -1,5 +1,5 @@
-import { INK, SKIN, SKL, P, L, R, E, T, G, wash, reach, HAND, head, neck, torso, shade, frame, paint, dark, pale } from './kit.mjs';
-import { person, arm, phoneArm, waveArm, bowArms, above, TOP, vest, apron, cap, softCap, hang, counter, plant, clock, paper, laptop, mug, books, floor, WASH } from './people.mjs';
+import { INK, SKIN, SKL, P, L, R, E, T, G, wash, reach, hold, HAND, head, neck, torso, shade, frame, paint, dark, pale } from './kit.mjs';
+import { person, PEN, phoneHand, carry, arm, phoneArm, waveArm, bowArms, above, TOP, vest, apron, cap, softCap, hang, counter, plant, clock, paper, laptop, mug, books, floor, WASH } from './people.mjs';
 const BG = '#fffdf8', BLUE = '#86b2df', JEAN = '#60759c';
 const scene = (bg, body, label, extra = '') => frame(BG, wash(WASH, bg) + extra + paint(body), label);
 const learner = { hair: 'spiky', c: 'black' };
@@ -16,22 +16,21 @@ function pay() {
     + person(508, 152, 1, { hair: 'low', c: 'chest', look: -.9, mouth: 'open', top: TOP.shirt('#fffaf2', 130), over: apron('#5f8fd0', 130) + R(8, 62, 26, 14, 2, '#fff', '#a9b8ae') })
     + counter(300, '#a9c8ea') + term + reg
     + person(192, 150, 1, { ...learner, look: .9, mouth: 'smile', legs: JEAN, top: TOP.crew(BLUE), rest: 'L', col: BLUE })
-    + G(344, 214, R(-27, -17, 54, 34, 5, '#f0b64e', 1) + R(-18, -8, 11, 9, 2, '#fff3c9', '#a8731f', 1.400) + L('M-16 8H16', '#fffefa', 3), 1, 16)
+    + hold([192, 150], 1, [312, 212], BLUE, 'pinch', G(344, 214, R(-27, -17, 54, 34, 5, '#f0b64e', 1) + R(8, -9, 11, 9, 2, '#fff3c9', '#a8731f', 1.400) + L('M-2 8H18', '#fffefa', 3), 1, 12), { at: 4 })
     + L('M372 218C379 212 379 204 374 198M382 226C393 216 393 200 384 190', '#e58a6a', 4)
-    + reach([192, 150], 1, [316, 220], BLUE) + reach([508, 152], -1, [420, 270], '#fffaf2', 'flat'),
+    + reach([508, 152], -1, [420, 270], '#fffaf2', 'flat'),
   'Chạm thẻ để trả tiền ở quầy thu ngân');
 }
 function bag() {
   const bagW = G(462, 268, P('M-52 -42L-44 48H44L52 -42Z', '#fffefa', '#b9c0c6') + P('M-52 -42C-46 -84 -24 -84 -22 -42M22 -42C24 -84 46 -84 52 -42', 'none', '#b9c0c6', 7) + T(0, 14, 17, 'レジ袋', '#5f8fd0') + L('M-30 30H30', '#a9c8ea', 4), .84);
   const sign = G(648, 300, P('M-46 -62H46V0H-46Z', '#fff3dc', '#e0a15f') + T(0, -38, 17, 'レジ袋', '#5a4636') + T(0, -12, 24, '5円', '#c8594a'));
-  const sticks = G(566, 306, [-14, 0, 14].map((x) => R(x - 5, -46, 10, 46, 3, '#fffefa', '#d3c4ae') + L(`M${x} -38V-22`, '#d9594f', 3)).join('') + R(-24, -22, 48, 24, 4, '#8fc49a', 1) + T(0, -5, 13, 'お箸', '#2f5f46'));
+  const sticks = G(576, 306, [-14, 0, 14].map((x) => R(x - 5, -46, 10, 46, 3, '#fffefa', '#d3c4ae') + L(`M${x} -38V-22`, '#d9594f', 3)).join('') + R(-24, -22, 48, 24, 4, '#8fc49a', 1) + T(0, -5, 13, 'お箸', '#2f5f46'));
   return scene('#fdf0dc', hang(560, 130, 'レジ 2', '#e0955a', 27) + R(28, 92, 110, 9, 3, '#d9a873', 1) + [[38, '#8fc49a'], [64, '#ef9aa5'], [90, '#f6d488'], [114, '#a99bd0']].map(([x, c]) => R(x, 50, 18, 42, 7, c, 1)).join('')
     + person(470, 148, 1, { hair: 'pony', c: 'black', look: -.9, mouth: 'open', top: TOP.shirt('#fffaf2', 130), over: apron('#e0955a', 130) + R(8, 62, 26, 14, 2, '#fff', '#a9b8ae') })
-    + counter(300, '#f3c08f') + sticks + sign
-    + leek(470, 244, .62, 8) + R(436, 216, 20, 34, 4, '#f6d488', 1) + bagW + reach([470, 148], -1, [420, 270], '#fffaf2') + reach([470, 148], 1, [506, 272], '#fffaf2')
+    + counter(300, '#f3c08f') + sign
+    + leek(470, 244, .62, 8) + R(436, 216, 20, 34, 4, '#f6d488', 1) + hold([470, 148], 1, [509, 274], '#fffaf2', 'pinch', hold([470, 148], -1, [415, 274], '#fffaf2', 'pinch', bagW, { at: -4 }), { at: 184 }) + sticks
     + person(186, 152, 1, { hair: 'bob', c: 'chest', look: .9, eyes: 'happy', mouth: 'open', legs: '#7f93b8', top: TOP.crew('#8cbf9f') })
-    + G(-14, 62, P('M248 278L322 274L330 366L244 370Z', '#f4b3b8', 1) + L('M264 278C262 238 302 234 306 276', '#c9717a', 5) + flower5(287, 324, '#fffdf6', 10))
-    + reach([186, 152], 1, [268, 314], '#8cbf9f') + reach([186, 152], -1, [92, 186], '#8cbf9f', 'wave', { f1: 1, f2: 1 }),
+    + carry([186, 152], 1, [254, 334], '#8cbf9f', G(-284, -246, L('M264 278C262 238 302 234 306 276', '#c9717a', 5) + P('M248 278L322 274L330 366L244 370Z', '#f4b3b8', 1) + flower5(287, 324, '#fffdf6', 10)), 80) + reach([186, 152], -1, [92, 186], '#8cbf9f', 'wave', { f1: 1, f2: 1 }),
   'Nhân viên hỏi lấy túi, khách có túi riêng');
 }
 function self() {
@@ -41,7 +40,7 @@ function self() {
   const milk = G(432, 244, P('M-15 -30L-9 -44H9L15 -30V10H-15Z', '#fffefa', '#a9b8c6') + R(-15, -20, 30, 16, 0, '#7fb0de'), 1, 14);
   return scene('#eaf3ea', kiosk + basket
     + person(284, 160, .82, { ...learner, look: .9, mouth: 'talk', brow: 3, legs: JEAN, top: TOP.crew(BLUE, 160), rest: 'L', col: BLUE })
-    + milk + reach([284, 160, .82], 1, [412, 244], BLUE)
+    + hold([284, 160, .82], 1, [411, 250], BLUE, 'wrap', (h) => G(h.p(21, 0)[0] - 432, h.p(21, 0)[1] - 244, milk), { at: -2 })
     + person(668, 164, .8, { hair: 'bun', c: 'brown', look: -.9, mouth: 'open', legs: '#59636f', shoe: '#3b3634', top: TOP.shirt('#fffaf2', 160), over: apron('#6fae8a', 150), arms: arm(-1, [-90, 52], '#fffaf2', 'point', { ha: -36 }), rest: 'R', col: '#fffaf2' }),
   'Nhân viên chỉ cách dùng máy tự tính tiền', floor('#e3e0d6'));
 }
@@ -57,8 +56,8 @@ function officePhone() {
   return scene('#eef0e6', R(40, 30, 156, 108, 5, '#fffefa', '#b4bec8', 4) + T(118, 58, 17, '今日の予定', '#4a5a78') + T(118, 86, 17, '3:00 来客', '#c8594a') + L('M62 104H174M62 120H146', '#a9b3bd', 3) + clock(284, 76)
     + person(214, 176, .96, { ...learner, look: .5, mouth: 'talk', top: TOP.shirt(BLUE, 130), arms: phoneArm(1, BLUE, 'desk') })
     + P('M64 318H406L424 344H44Z', '#c98f5c', 1) + P('M44 344H424V366H44ZM70 366H94V444H70ZM374 366H398V444H374Z', '#b0764a', 1) + G(352, 334, P('M-34 0L-26 -26H26L34 0Z', '#59636f', 1) + [-12, 0, 12].map((x) => [-19, -11, -4].map((y) => E(x, y, 2.800, 2.200, '#dfe6ec')).join('')).join('')) + paper(216, 332, 86, 26, 72, 0) + L('M186 326H244M186 334H226', '#8d98a3', 2.400) + mug(112, 336, '#8fc49a')
-    + L('M212 334L200 300', '#e0604f', 5) + reach([214, 176, .96], -1, [198, 318], BLUE)
-    + person(566, 168, .8, { hair: 'part', c: 'black', look: -.9, mouth: 'smile', legs: '#5d6675', shoe: '#3b3634', top: TOP.suit('#7c8794', 166, '#5f8f7a'), rest: 'L', col: '#7c8794' }) + G(610, 356, R(-34, -22, 68, 48, 6, '#8a5f43', 1) + L('M-14 -22C-14 -38 14 -38 14 -22', '#6b4530', 5) + R(-6, -2, 12, 9, 2, '#f6d266', 1)) + reach([566, 168, .8], 1, [608, 320], '#7c8794') + plant(686, 392, .8),
+    + hold([214, 176, .96], -1, [188, 304], BLUE, 'pen', PEN('#e0604f'), { at: 24 })
+    + person(566, 168, .8, { hair: 'part', c: 'black', look: -.9, mouth: 'smile', legs: '#5d6675', shoe: '#3b3634', top: TOP.suit('#7c8794', 166, '#5f8f7a'), rest: 'L', col: '#7c8794' }) + carry([566, 168, .8], 1, [607, 318], '#7c8794', G(0, 36, L('M-16 -20C-16 -40 16 -40 16 -20', '#6b4530', 5) + R(-34, -22, 68, 48, 6, '#8a5f43', 1) + R(-6, -2, 12, 9, 2, '#f6d266', 1)), 88) + plant(686, 392, .8),
   'Nghe điện thoại ở văn phòng, có khách đến', floor('#e6dccb'));
 }
 function chat() {
@@ -71,8 +70,9 @@ function chat() {
     + person(570, 196, .94, { hair: 'low', c: 'black', look: -.9, eyes: 'happy', mouth: 'open', top: TOP.shirt('#a6d0b4', 130), rest: 'R', col: '#a6d0b4' })
     + P('M60 344H660L696 380H24Z', '#c98f5c', 1) + P('M24 380H696V444H24Z', '#b0764a', 1)
     + plate(232, 364, [210, 230, 252].map((x) => E(x, 354, 13, 10, '#d9924f', 1)).join('') + E(262, 360, 7, 5, '#8fc49a', 1)) + plate(486, 364, [0, 1, 2].map((i) => L(`M${456 + i * 20} 368L${476 + i * 20} 346`, '#d9a066', 3) + E(470 + i * 20, 352, 8, 6, '#a86238', 1)).join('')) + plate(360, 364, [342, 360, 378].map((x) => P(`M${x - 9} 360C${x - 10} 346 ${x + 10} 346 ${x + 9} 360Z`, '#9ccb7d', 1)).join(''))
-    + juice(290, 282, 10) + beer(366, 288, 0) + beer(432, 284, -8)
-    + reach([150, 196, .94], 1, [278, 288], BLUE) + reach([360, 184, .94], -1, [352, 294], '#a99bd0') + reach([570, 196, .94], -1, [448, 290], '#a6d0b4'),
+    + hold([360, 184, .94], -1, [330, 284], '#a99bd0', 'fist', (h) => G(...h.p(44, 0), `<g transform="scale(-1 1)">${beer(0, 12)}</g>`), { at: 0 })
+    + hold([570, 196, .94], -1, [460, 286], '#a6d0b4', 'fist', (h) => beer(h.p(44, 0)[0], h.p(44, 0)[1] + 12, -4), { at: 180 })
+    + hold([150, 196, .94], 1, [276, 282], BLUE, 'wrap', (h) => juice(h.p(22, 0)[0], h.p(22, 0)[1] + 10, 4), { at: -6 }),
   'Cạn ly cùng đồng nghiệp');
 }
 function bring() {
@@ -81,7 +81,7 @@ function bring() {
   return scene('#fdf1e0', shelf + R(34, 34, 96, 74, 3, '#fffdf6', '#e0a15f') + E(62, 62, 12, 12, '#fbd66d', 1) + L('M46 94C62 78 88 78 116 94', '#8fc49a', 5)
     + person(198, 158, .83, { ...learner, look: .9, mouth: 'talk', brow: 3, legs: JEAN, top: TOP.crew(BLUE, 160), rest: 'L', col: BLUE })
     + person(506, 160, .82, { hair: 'pony', c: 'chest', look: -.9, mouth: 'open', legs: '#7f93b8', shoe: '#fffdf6', top: TOP.crew('#f4b3b8', 166, '#fff6f2'), over: apron('#f6cb6a', 172) + flower5(0, 74, '#ef8f86', 7), rest: 'R', col: '#f4b3b8' })
-    + sheet + reach([198, 158, .83], 1, [312, 200], BLUE) + reach([506, 160, .82], -1, [404, 196], '#f4b3b8')
+    + hold([506, 160, .82], -1, [408, 194], '#f4b3b8', 'pinch', hold([198, 158, .83], 1, [309, 200], BLUE, 'pinch', sheet, { at: -20 }), { at: 200 })
     + person(356, 282, .68, { kid: .64, hair: 'kid', c: 'black', look: .2, eyes: 'happy', mouth: 'open', hat: P('M-52 -18C-62 -88 62 -88 52 -18C26 -34 -26 -34 -52 -18Z', '#f7cf5c', 1) + P('M-54 -15C-34 -37 34 -37 54 -15C38 -7 20 -15 0 -15C-20 -15 -38 -7 -54 -15Z', '#f0b944', 1), top: TOP.crew('#fffdf8', 160, '#e9eef4'), legs: '#7d9fd6', rest: 'LR', col: '#fffdf8' }),
   'Cô giáo dặn đồ cần mang theo', floor('#eadccb'));
 }
@@ -102,8 +102,7 @@ function bill() {
     + person(566, 158, 1, { hair: 'kid', c: 'black', look: -.9, eyes: 'happy', mouth: 'open', hat: P('M-52 -10C-58 -48 -34 -70 0 -70C34 -70 58 -48 52 -10C30 -28 -30 -28 -52 -10Z', '#fffaf0', '#c9bfae') + P('M-53 -6C-30 -27 30 -27 53 -6L54 -22C32 -42 -32 -42 -54 -22Z', '#6d92c4', 1), top: torso(130, '#6d92c4') + P('M-17 -1L-3 44L17 -1L9 -3C4 5 -4 5 -9 -3Z', '#fffaf2', '#c5cbd6') + L('M-17 0L-3 46M17 0L-8 62', dark('#6d92c4'), 2.400) })
     + bowls + counter(380, '#9db8dc', '#b98355') + G(662, 304, R(-44, -52, 88, 46, 6, '#59636f', 1) + R(-36, -45, 72, 30, 4, '#eaf6f4', '#aebfc0') + T(0, -23, 20, '¥2,400', '#c8503f') + R(-50, -10, 100, 14, 4, '#7d8794', 1)) + G(470, 304, P('M-48 4L-42 -12H42L48 4Z', '#6b4530', 1) + P('M-30 -6H6L10 -14H-26Z', '#a9d0b0', 1) + E(24, -8, 7, 4, '#dfe3e6', '#a5adb5'))
     + person(304, 150, 1, { hair: 'bob', c: 'chest', look: .9, eyes: 'happy', mouth: 'open', legs: '#7f93b8', top: TOP.crew('#ef9aa5'), rest: 'L', col: '#ef9aa5' })
-    + G(430, 228, R(-19, -32, 38, 62, 3, '#fffefa', '#cbbfae') + R(-12, -38, 24, 12, 3, '#8d949c', 1) + T(0, -8, 13, '伝票', '#c8594a') + L('M-11 2H11M-11 12H11M-11 21H3', '#a9b3bd', 2.400), 1, 10)
-    + reach([304, 150], 1, [414, 238], '#ef9aa5') + reach([566, 158], -1, [452, 244], '#6d92c4', 'flat'),
+    + reach([566, 158], -1, [474, 250], '#6d92c4', 'flat') + hold([304, 150], 1, [408, 238], '#ef9aa5', 'pinch', G(434, 228, R(-19, -32, 38, 62, 3, '#fffefa', '#cbbfae') + R(-12, -38, 24, 12, 3, '#8d949c', 1) + T(0, -8, 13, '伝票', '#c8594a') + L('M-11 2H11M-11 12H11M-11 21H3', '#a9b3bd', 2.400), 1, 10), { at: -8 }),
   'Cầm phiếu ra quầy tính tiền ở nhà hàng');
 }
 function sos() {
@@ -132,9 +131,8 @@ function again() {
   return scene('#f1ebf7', q(116, 90, 1, -14) + q(282, 78, .8, 12) + bubble(438, 30, 240, 50, '分かりますか。', 540, 25)
     + person(200, 164, 1, { ...learner, look: .8, mouth: 'talk', worry: true, legs: JEAN, top: TOP.crew(BLUE) })
     + person(548, 184, 1, { hair: 'bun', c: 'brown', look: -.9, mouth: 'open', legs: '#7f86a8', top: TOP.shirt('#a9d6c4', 160) })
-    + note + G(306, 256, R(-27, -48, 54, 92, 8, '#4b5563', 1) + R(-21, -40, 42, 72, 3, '#fffefa') + T(0, -22, 13, '日本語', '#5f8fd0') + L('M-6 -14L0 -8L6 -14', '#8d98a3', 2.600) + T(0, 9, 15, 'Việt', '#c8594a'), 1, 8)
-    + reach([200, 164], 1, [300, 292], BLUE) + reach([200, 164], -1, [148, 168], BLUE, 'grip', { f1: .7, f2: 1 })
-    + reach([548, 184], -1, [450, 284], '#a9d6c4') + L('M486 264L462 238', '#5f8fd0', 5) + reach([548, 184], 1, [492, 272], '#a9d6c4', 'grip'),
+    + hold([200, 164], 1, [279, 284], BLUE, 'pinch', G(312, 258, R(-27, -48, 54, 92, 8, '#4b5563', 1) + R(-21, -40, 42, 72, 3, '#fffefa') + T(0, -22, 13, '日本語', '#5f8fd0') + L('M-6 -14L0 -8L6 -14', '#8d98a3', 2.600) + T(0, 9, 15, 'Việt', '#c8594a'), 1, 6), { at: -6 }) + reach([200, 164], -1, [148, 168], BLUE, 'grip', { f1: .7, f2: 1 })
+    + hold([548, 184], -1, [441, 281], '#a9d6c4', 'pinch', note, { at: 232 }) + hold([548, 184], 1, [497, 270], '#a9d6c4', 'pen', PEN('#5f8fd0'), { at: 176 }),
   'Chưa hiểu, nhờ viết ra giấy và dùng app dịch');
 }
 export const REST = { pay, bag, self, greet, officePhone, chat, bring, club, bill, sos, basic, again };
